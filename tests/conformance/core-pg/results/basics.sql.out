@@ -1,0 +1,1625 @@
+-- Recorded by tools/oracles/record-oracle.mjs from PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) (container metchurial-pg18, database paris_conformance made afresh, UTF8 with the builtin C.UTF-8 locale: text ordered by code point, as COLLATE "C"; session TimeZone UTC, DateStyle ISO, extra_float_digits 1; one psql session per file, \gdesc + COPY TO STDOUT) on 2026-11-02
+-- command: node tools/oracles/record-oracle.mjs --postgres tests/conformance/core-pg/basics.sql --timeout 5
+
+-- !query
+CREATE TEMP TABLE t (id integer, region text, v integer, d numeric(3,2), dec numeric(10,2), dt date, ts timestamp, flag boolean)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO t VALUES
+  (1, 'north', 10, 1.5, 10.50, DATE '2024-01-31', TIMESTAMP '2024-01-31 10:20:30.123456', true),
+  (2, 'north', 20, 2.5, 20.25, DATE '2024-02-29', TIMESTAMP '2024-02-29 00:00:00', false),
+  (3, 'south', 30, NULL, -3.10, DATE '2023-12-31', TIMESTAMP '2023-12-31 23:59:59.5', true),
+  (4, 'south', NULL, 4.0, NULL, NULL, NULL, NULL),
+  (5, NULL, 50, 5.25, 0.00, DATE '2024-03-15', TIMESTAMP '2024-03-15 12:00:00', false),
+  (6, 'east', 60, -1.0, 99999999.99, DATE '2024-12-31', TIMESTAMP '2024-12-31 23:59:59.999999', true)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+CREATE TEMP TABLE c (region text, owner text, rank integer)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO c VALUES ('north', 'Nora', 1), ('south', 'Sam', 2), ('west', 'Wes', 3)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT id, v + 1 AS v1, v * 2 AS v2, v - id AS v3, v / 4 AS q, v % 7 AS m FROM t ORDER BY id
+-- !query schema
+struct<id:integer,v1:integer,v2:integer,v3:integer,q:integer,m:integer>
+-- !query output
+1	11	20	9	2	3
+2	21	40	18	5	6
+3	31	60	27	7	2
+4	NULL	NULL	NULL	NULL	NULL
+5	51	100	45	12	1
+6	61	120	54	15	4
+
+
+-- !query
+SELECT 7 / 2 AS q, div(7, 2) AS d, -7 / 2 AS nq, 7 % 3 AS m, -7 % 3 AS nm, 2 * 3 + 4 AS p
+-- !query schema
+struct<q:integer,d:numeric,nq:integer,m:integer,nm:integer,p:integer>
+-- !query output
+3	3	-3	1	-1	10
+
+
+-- !query
+SELECT 1 + NULL AS a, NULL * 2 AS b, 'x' || NULL AS c, NULL || 'y' AS d
+-- !query schema
+struct<a:integer,b:integer,c:text,d:text>
+-- !query output
+NULL	NULL	NULL	NULL
+
+
+-- !query
+SELECT dec + 1 AS a, dec * 2 AS b, dec / 3 AS c, dec - dec AS z FROM t WHERE id <= 3 ORDER BY id
+-- !query schema
+struct<a:numeric,b:numeric,c:numeric,z:numeric>
+-- !query output
+11.50	21.00	3.5000000000000000	0.00
+21.25	40.50	6.7500000000000000	0.00
+-2.10	-6.20	-1.03333333333333333333	0.00
+
+
+-- !query
+SELECT CAST(dec AS INT) AS i, CAST(d AS INT) AS di, CAST(v AS DOUBLE PRECISION) AS vd, CAST('12' AS INT) AS s, CAST('1.5' AS DOUBLE PRECISION) AS sd FROM t WHERE id IN (1, 3, 5) ORDER BY id
+-- !query schema
+struct<i:integer,di:integer,vd:double precision,s:integer,sd:double precision>
+-- !query output
+11	2	10	12	1.5
+-3	NULL	30	12	1.5
+0	5	50	12	1.5
+
+
+-- !query
+SELECT CAST(dt AS TEXT) AS s, CAST(ts AS TEXT) AS ts, CAST(ts AS DATE) AS d FROM t WHERE id IN (1, 3, 6) ORDER BY id
+-- !query schema
+struct<s:text,ts:text,d:date>
+-- !query output
+2024-01-31	2024-01-31 10:20:30.123456	2024-01-31
+2023-12-31	2023-12-31 23:59:59.5	2023-12-31
+2024-12-31	2024-12-31 23:59:59.999999	2024-12-31
+
+
+-- !query
+SELECT 1.5E2 AS e, 0.1 + 0.2 AS f, 10 / 4 AS g, CAST(2 AS DOUBLE PRECISION) / 3 AS h
+-- !query schema
+struct<e:numeric,f:numeric,g:integer,h:double precision>
+-- !query output
+150	0.3	2	0.6666666666666666
+
+
+-- !query
+SELECT id, v > 20 AS gt, v = 20 AS eq, v <> 20 AS ne, v IS NULL AS n, v IS NOT NULL AS nn FROM t ORDER BY id
+-- !query schema
+struct<id:integer,gt:boolean,eq:boolean,ne:boolean,n:boolean,nn:boolean>
+-- !query output
+1	false	false	true	false	true
+2	false	true	false	false	true
+3	true	false	true	false	true
+4	NULL	NULL	NULL	true	false
+5	true	false	true	false	true
+6	true	false	true	false	true
+
+
+-- !query
+SELECT id FROM t WHERE v > 15 AND region = 'north' OR id = 6 ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+2
+6
+
+
+-- !query
+SELECT id FROM t WHERE NOT (v > 15) ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT id FROM t WHERE NOT (v > 15 OR v IS NULL) ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT id FROM t WHERE v BETWEEN 20 AND 50 ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+2
+3
+5
+
+
+-- !query
+SELECT id FROM t WHERE v NOT BETWEEN 20 AND 50 ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+6
+
+
+-- !query
+SELECT id FROM t WHERE region IN ('north', 'west') ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+2
+
+
+-- !query
+SELECT id FROM t WHERE region NOT IN ('north', 'west') ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+3
+4
+6
+
+
+-- !query
+SELECT id FROM t WHERE v NOT IN (10, NULL) ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+
+
+
+-- !query
+SELECT id FROM t WHERE region LIKE 'n%' OR region LIKE '%th' ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+2
+3
+4
+
+
+-- !query
+SELECT id FROM t WHERE region LIKE '_ast' ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+6
+
+
+-- !query
+SELECT id FROM t WHERE flag ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+3
+6
+
+
+-- !query
+SELECT id FROM t WHERE NOT flag ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+2
+5
+
+
+-- !query
+SELECT id, flag AND v > 15 AS a, flag OR v > 15 AS o, NOT flag AS n FROM t ORDER BY id
+-- !query schema
+struct<id:integer,a:boolean,o:boolean,n:boolean>
+-- !query output
+1	false	true	false
+2	false	true	true
+3	true	true	false
+4	NULL	NULL	NULL
+5	false	true	true
+6	true	true	false
+
+
+-- !query
+SELECT id FROM t WHERE v IS NOT DISTINCT FROM NULL ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+4
+
+
+-- !query
+SELECT id, CASE WHEN v > 40 THEN 'big' WHEN v > 15 THEN 'mid' ELSE 'small' END AS band FROM t ORDER BY id
+-- !query schema
+struct<id:integer,band:text>
+-- !query output
+1	small
+2	mid
+3	mid
+4	small
+5	big
+6	big
+
+
+-- !query
+SELECT id, CASE region WHEN 'north' THEN 1 WHEN 'south' THEN 2 END AS code FROM t ORDER BY id
+-- !query schema
+struct<id:integer,code:integer>
+-- !query output
+1	1
+2	1
+3	2
+4	2
+5	NULL
+6	NULL
+
+
+-- !query
+SELECT id, COALESCE(v, d, 0) AS c, NULLIF(v, 20) AS n, COALESCE(region, 'none') AS r, COALESCE(d, -1) AS i FROM t ORDER BY id
+-- !query schema
+struct<id:integer,c:numeric,n:integer,r:text,i:numeric>
+-- !query output
+1	10	10	north	1.50
+2	20	NULL	north	2.50
+3	30	30	south	-1
+4	4.00	NULL	south	4.00
+5	50	50	none	5.25
+6	60	60	east	-1.00
+
+
+-- !query
+SELECT GREATEST(1, 5, 3) AS g, LEAST(1, 5, 3) AS l, GREATEST('b', 'a') AS gs, CASE WHEN 1 > 2 THEN 'yes' ELSE 'no' END AS i
+-- !query schema
+struct<g:integer,l:integer,gs:text,i:text>
+-- !query output
+5	1	b	no
+
+
+-- !query
+SELECT id, CASE WHEN v IS NOT NULL THEN 'has' ELSE 'none' END AS n FROM t ORDER BY id
+-- !query schema
+struct<id:integer,n:text>
+-- !query output
+1	has
+2	has
+3	has
+4	none
+5	has
+6	has
+
+
+-- !query
+SELECT UPPER(region) AS u, LOWER('ABC') AS l, LENGTH(region) AS n, LENGTH('héllo') AS n2 FROM t WHERE id = 1
+-- !query schema
+struct<u:text,l:text,n:integer,n2:integer>
+-- !query output
+NORTH	abc	5	5
+
+
+-- !query
+SELECT SUBSTR('abcdef', 2, 3) AS a, SUBSTR('abcdef', 3) AS b, SUBSTRING('abcdef', -2) AS c, LEFT('abcdef', 2) AS l, RIGHT('abcdef', 2) AS r
+-- !query schema
+struct<a:text,b:text,c:text,l:text,r:text>
+-- !query output
+bcd	cdef	abcdef	ab	ef
+
+
+-- !query
+SELECT TRIM('  x  ') AS t, LTRIM('  x  ') AS l, RTRIM('  x  ') AS r, TRIM(BOTH 'x' FROM 'xxaxx') AS b, LENGTH(TRIM('  x  ')) AS n
+-- !query schema
+struct<t:text,l:text,r:text,b:text,n:integer>
+-- !query output
+x	x  	  x	a	1
+
+
+-- !query
+SELECT CONCAT('a', 'b', 'c') AS c, 'a' || 'b' AS p, CONCAT('a', NULL) AS n, CONCAT_WS('-', 'a', 'b', NULL) AS w
+-- !query schema
+struct<c:text,p:text,n:text,w:text>
+-- !query output
+abc	ab	a	a-b
+
+
+-- !query
+SELECT REPLACE('banana', 'an', 'AN') AS r, LPAD('7', 3, '0') AS lp, RPAD('7', 3, '*') AS rp, REPEAT('ab', 3) AS rep, REVERSE('abc') AS rev
+-- !query schema
+struct<r:text,lp:text,rp:text,rep:text,rev:text>
+-- !query output
+bANANa	007	7**	ababab	cba
+
+
+-- !query
+SELECT STRPOS('hello world', 'o') AS i, STRPOS('hello world', 'o') AS l, STRPOS(SUBSTR('hello world', 6), 'o') + 5 AS l2, POSITION('w' IN 'hello world') AS p, STRPOS('x', 'y') AS z
+-- !query schema
+struct<i:integer,l:integer,l2:integer,p:integer,z:integer>
+-- !query output
+5	5	8	7	0
+
+
+-- !query
+SELECT INITCAP('hello world') AS i, ASCII('A') AS a, CHR(66) AS c, REPEAT(' ', 2) || 'x' AS s, STARTS_WITH('abc', 'ab') AS sw, RIGHT('abc', 2) = 'bc' AS ew
+-- !query schema
+struct<i:text,a:integer,c:text,s:text,sw:boolean,ew:boolean>
+-- !query output
+Hello World	65	B	  x	true	true
+
+
+-- !query
+SELECT STRING_TO_ARRAY('a,b,c', ',') AS parts, CARDINALITY(STRING_TO_ARRAY('a,b,c', ',')) AS n, (STRING_TO_ARRAY('a,b,c', ','))[2] AS second
+-- !query schema
+struct<parts:text[],n:integer,second:text>
+-- !query output
+{a,b,c}	3	b
+
+
+-- !query
+SELECT 'abc' = 'abc ' AS eq, 'abc' < 'abd' AS lt, 'B' < 'a' AS caseorder
+-- !query schema
+struct<eq:boolean,lt:boolean,caseorder:boolean>
+-- !query output
+false	true	true
+
+
+-- !query
+SELECT id, region || '-' || CAST(id AS TEXT) AS tag FROM t ORDER BY id
+-- !query schema
+struct<id:integer,tag:text>
+-- !query output
+1	north-1
+2	north-2
+3	south-3
+4	south-4
+5	NULL
+6	east-6
+
+
+-- !query
+SELECT ROUND(2.5) AS a, ROUND(3.5) AS b, ROUND(-2.5) AS c, ROUND(2.345, 2) AS d, ROUND(2.5, 0) AS e, ROUND(1234.5678, -2) AS f
+-- !query schema
+struct<a:numeric,b:numeric,c:numeric,d:numeric,e:numeric,f:numeric>
+-- !query output
+3	4	-3	2.35	3	1200
+
+
+-- !query
+SELECT ROUND(CAST(2.5 AS DOUBLE PRECISION)) AS a, ROUND(CAST(-2.5 AS DOUBLE PRECISION)) AS b, ROUND(CAST(0.5 AS DOUBLE PRECISION)) AS c, ROUND(CAST(3.5 AS DOUBLE PRECISION)) AS d
+-- !query schema
+struct<a:double precision,b:double precision,c:double precision,d:double precision>
+-- !query output
+2	-2	0	4
+
+
+-- !query
+SELECT FLOOR(2.7) AS f, CEIL(2.1) AS c, CEILING(-2.1) AS c2, FLOOR(-2.1) AS f2, ABS(-3) AS a, SIGN(-3) AS s, SIGN(0) AS z
+-- !query schema
+struct<f:numeric,c:numeric,c2:numeric,f2:numeric,a:integer,s:double precision,z:double precision>
+-- !query output
+2	3	-2	-3	3	-1	0
+
+
+-- !query
+SELECT MOD(7, 3) AS m, MOD(-7, 3) AS nm, MOD(MOD(-7, 3) + 3, 3) AS pm, POWER(2, 10) AS p, POWER(2, 0.5) AS ps, SQRT(16) AS s, EXP(0) AS e
+-- !query schema
+struct<m:integer,nm:integer,pm:integer,p:double precision,ps:numeric,s:double precision,e:double precision>
+-- !query output
+1	-1	2	1024	1.4142135623730950	4	1
+
+
+-- !query
+SELECT LN(1) AS l, LOG10(1000) AS l10, LOG(2, 8) AS l2, LOG(2, 8) AS lg2, PI() AS pi
+-- !query schema
+struct<l:double precision,l10:double precision,l2:numeric,lg2:numeric,pi:double precision>
+-- !query output
+0	3	3.0000000000000000	3.0000000000000000	3.141592653589793
+
+
+-- !query
+SELECT CAST(ROUND(dec, 1) AS TEXT) AS r, FLOOR(dec) AS f, ABS(dec) AS a FROM t WHERE id IN (1, 3, 6) ORDER BY id
+-- !query schema
+struct<r:text,f:numeric,a:numeric>
+-- !query output
+10.5	10	10.50
+-3.1	-4	3.10
+100000000.0	99999999	99999999.99
+
+
+-- !query
+SELECT CAST(1 AS DECIMAL(3,1)) + CAST(2.25 AS DECIMAL(5,2)) AS s, CAST(10 AS DECIMAL(4,0)) / CAST(3 AS DECIMAL(4,0)) AS q, CAST(1.1 AS DECIMAL(2,1)) * CAST(1.1 AS DECIMAL(2,1)) AS p
+-- !query schema
+struct<s:numeric,q:numeric,p:numeric>
+-- !query output
+3.25	3.3333333333333333	1.21
+
+
+-- !query
+SELECT 2147483647 + 1 AS overflow
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22003: integer out of range
+
+
+-- !query
+SELECT CAST(2147483647 AS INT) + CAST(1 AS INT) AS int_overflow
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22003: integer out of range
+
+
+-- !query
+SELECT 1 / 0 AS div0
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22012: division by zero
+
+
+-- !query
+SELECT 9223372036854775807 AS big, 9223372036854775807 - 1 AS big1, CAST(9007199254740993 AS BIGINT) AS unsafe
+-- !query schema
+struct<big:bigint,big1:bigint,unsafe:bigint>
+-- !query output
+9223372036854775807	9223372036854775806	9007199254740993
+
+
+-- !query
+SELECT COUNT(*) AS n, COUNT(v) AS nv, COUNT(DISTINCT region) AS nr, SUM(v) AS s, AVG(v) AS a, MIN(v) AS mn, MAX(v) AS mx FROM t
+-- !query schema
+struct<n:bigint,nv:bigint,nr:bigint,s:bigint,a:numeric,mn:integer,mx:integer>
+-- !query output
+6	5	3	170	34.0000000000000000	10	60
+
+
+-- !query
+SELECT region, COUNT(*) AS n, SUM(v) AS s, AVG(d) AS a FROM t GROUP BY region ORDER BY region
+-- !query schema
+struct<region:text,n:bigint,s:bigint,a:numeric>
+-- !query output
+east	1	60	-1.00000000000000000000
+north	2	30	2.0000000000000000
+south	2	30	4.0000000000000000
+NULL	1	50	5.2500000000000000
+
+
+-- !query
+SELECT region, SUM(v) AS s FROM t GROUP BY region HAVING SUM(v) > 40 ORDER BY region
+-- !query schema
+struct<region:text,s:bigint>
+-- !query output
+east	60
+NULL	50
+
+
+-- !query
+SELECT region, COUNT(*) AS n FROM t GROUP BY region HAVING COUNT(*) > 1 ORDER BY n DESC, region
+-- !query schema
+struct<region:text,n:bigint>
+-- !query output
+north	2
+south	2
+
+
+-- !query
+SELECT DISTINCT region FROM t ORDER BY region
+-- !query schema
+struct<region:text>
+-- !query output
+east
+north
+south
+NULL
+
+
+-- !query
+SELECT DISTINCT region, flag FROM t ORDER BY region, flag
+-- !query schema
+struct<region:text,flag:boolean>
+-- !query output
+east	true
+north	false
+north	true
+south	true
+south	NULL
+NULL	false
+
+
+-- !query
+SELECT COUNT(DISTINCT (region, flag)) AS n FROM t
+-- !query schema
+struct<n:bigint>
+-- !query output
+6
+
+
+-- !query
+SELECT SUM(dec) AS s, AVG(dec) AS a, MIN(dec) AS mn, MAX(dec) AS mx FROM t
+-- !query schema
+struct<s:numeric,a:numeric,mn:numeric,mx:numeric>
+-- !query output
+100000027.64	20000005.528000000000	-3.10	99999999.99
+
+
+-- !query
+SELECT STDDEV(v) AS sd, STDDEV_POP(v) AS sdp, STDDEV_SAMP(v) AS sds, VARIANCE(v) AS var, VAR_POP(v) AS vp FROM t
+-- !query schema
+struct<sd:numeric,sdp:numeric,sds:numeric,var:numeric,vp:numeric>
+-- !query output
+20.7364413533277209	18.5472369909914075	20.7364413533277209	430.0000000000000000	344.0000000000000000
+
+
+-- !query
+SELECT MIN(dt) AS mn, MAX(ts) AS mx, MIN(region) AS mr, BOOL_OR(flag) AS mf FROM t
+-- !query schema
+struct<mn:date,mx:timestamp without time zone,mr:text,mf:boolean>
+-- !query output
+2023-12-31	2024-12-31 23:59:59.999999	east	true
+
+
+-- !query
+SELECT SUM(v) FILTER (WHERE region = 'north') AS north, COUNT(*) FILTER (WHERE v IS NULL) AS nulls FROM t
+-- !query schema
+struct<north:bigint,nulls:bigint>
+-- !query output
+30	1
+
+
+-- !query
+SELECT region, SUM(v) AS s FROM t GROUP BY ROLLUP(region) ORDER BY region
+-- !query schema
+struct<region:text,s:bigint>
+-- !query output
+east	60
+north	30
+south	30
+NULL	170
+NULL	50
+
+
+-- !query
+SELECT region, flag, SUM(v) AS s FROM t GROUP BY CUBE(region, flag) ORDER BY region, flag
+-- !query schema
+struct<region:text,flag:boolean,s:bigint>
+-- !query output
+east	true	60
+east	NULL	60
+north	false	20
+north	true	10
+north	NULL	30
+south	true	30
+south	NULL	NULL
+south	NULL	30
+NULL	false	70
+NULL	false	50
+NULL	true	100
+NULL	NULL	50
+NULL	NULL	170
+NULL	NULL	NULL
+
+
+-- !query
+SELECT id % 2 AS parity, COUNT(*) AS n FROM t GROUP BY id % 2 ORDER BY parity
+-- !query schema
+struct<parity:integer,n:bigint>
+-- !query output
+0	3
+1	3
+
+
+-- !query
+SELECT region AS r, COUNT(*) AS n FROM t GROUP BY 1 ORDER BY 1
+-- !query schema
+struct<r:text,n:bigint>
+-- !query output
+east	1
+north	2
+south	2
+NULL	1
+
+
+-- !query
+SELECT COUNT(*) AS n FROM t WHERE 1 = 0
+-- !query schema
+struct<n:bigint>
+-- !query output
+0
+
+
+-- !query
+SELECT SUM(v) AS s, MAX(v) AS m, COUNT(*) AS n FROM t WHERE 1 = 0
+-- !query schema
+struct<s:bigint,m:integer,n:bigint>
+-- !query output
+NULL	NULL	0
+
+
+-- !query
+SELECT ARRAY_AGG(region ORDER BY id) AS l FROM t WHERE id <= 3
+-- !query schema
+struct<l:text[]>
+-- !query output
+{north,north,south}
+
+
+-- !query
+SELECT ANY_VALUE(v) AS a FROM t WHERE id = 1
+-- !query schema
+struct<a:integer>
+-- !query output
+10
+
+
+-- !query
+SELECT BOOL_AND(flag) AS ba, BOOL_OR(flag) AS bo, EVERY(flag) AS e FROM t
+-- !query schema
+struct<ba:boolean,bo:boolean,e:boolean>
+-- !query output
+false	true	false
+
+
+-- !query
+SELECT id, v FROM t ORDER BY v DESC NULLS LAST, id
+-- !query schema
+struct<id:integer,v:integer>
+-- !query output
+6	60
+5	50
+3	30
+2	20
+1	10
+4	NULL
+
+
+-- !query
+SELECT id, v FROM t ORDER BY v ASC NULLS FIRST
+-- !query schema
+struct<id:integer,v:integer>
+-- !query output
+4	NULL
+1	10
+2	20
+3	30
+5	50
+6	60
+
+
+-- !query
+SELECT id, v FROM t ORDER BY v ASC
+-- !query schema
+struct<id:integer,v:integer>
+-- !query output
+1	10
+2	20
+3	30
+5	50
+6	60
+4	NULL
+
+
+-- !query
+SELECT id, v FROM t ORDER BY v DESC
+-- !query schema
+struct<id:integer,v:integer>
+-- !query output
+4	NULL
+6	60
+5	50
+3	30
+2	20
+1	10
+
+
+-- !query
+SELECT id, region FROM t ORDER BY region DESC, id LIMIT 3
+-- !query schema
+struct<id:integer,region:text>
+-- !query output
+5	NULL
+3	south
+4	south
+
+
+-- !query
+SELECT id FROM t ORDER BY id LIMIT 2 OFFSET 2
+-- !query schema
+struct<id:integer>
+-- !query output
+3
+4
+
+
+-- !query
+SELECT id FROM t ORDER BY id OFFSET 4
+-- !query schema
+struct<id:integer>
+-- !query output
+5
+6
+
+
+-- !query
+SELECT id, v FROM t ORDER BY 2 DESC, 1 LIMIT 10
+-- !query schema
+struct<id:integer,v:integer>
+-- !query output
+4	NULL
+6	60
+5	50
+3	30
+2	20
+1	10
+
+
+-- !query
+SELECT id FROM t ORDER BY id LIMIT 0
+-- !query schema
+struct<id:integer>
+-- !query output
+
+
+
+-- !query
+SELECT region FROM t WHERE id <= 2 UNION SELECT region FROM c ORDER BY region
+-- !query schema
+struct<region:text>
+-- !query output
+north
+south
+west
+
+
+-- !query
+SELECT region FROM t WHERE id <= 2 UNION ALL SELECT region FROM c ORDER BY region
+-- !query schema
+struct<region:text>
+-- !query output
+north
+north
+north
+south
+west
+
+
+-- !query
+SELECT region FROM t INTERSECT SELECT region FROM c ORDER BY region
+-- !query schema
+struct<region:text>
+-- !query output
+north
+south
+
+
+-- !query
+SELECT region FROM t EXCEPT SELECT region FROM c ORDER BY region
+-- !query schema
+struct<region:text>
+-- !query output
+east
+NULL
+
+
+-- !query
+SELECT region FROM t INTERSECT ALL SELECT region FROM c ORDER BY region
+-- !query schema
+struct<region:text>
+-- !query output
+north
+south
+
+
+-- !query
+SELECT id, v FROM t WHERE id < 3 UNION ALL SELECT id, v FROM t WHERE id > 4 ORDER BY id
+-- !query schema
+struct<id:integer,v:integer>
+-- !query output
+1	10
+2	20
+5	50
+6	60
+
+
+-- !query
+SELECT 1 AS a UNION SELECT 1.5 AS a ORDER BY a
+-- !query schema
+struct<a:numeric>
+-- !query output
+1
+1.5
+
+
+-- !query
+SELECT t.id, c.owner FROM t JOIN c ON t.region = c.region ORDER BY t.id
+-- !query schema
+struct<id:integer,owner:text>
+-- !query output
+1	Nora
+2	Nora
+3	Sam
+4	Sam
+
+
+-- !query
+SELECT t.id, c.owner FROM t INNER JOIN c ON t.region = c.region AND c.rank < 2 ORDER BY t.id
+-- !query schema
+struct<id:integer,owner:text>
+-- !query output
+1	Nora
+2	Nora
+
+
+-- !query
+SELECT t.id, c.owner FROM t LEFT JOIN c ON t.region = c.region ORDER BY t.id
+-- !query schema
+struct<id:integer,owner:text>
+-- !query output
+1	Nora
+2	Nora
+3	Sam
+4	Sam
+5	NULL
+6	NULL
+
+
+-- !query
+SELECT t.id, c.owner FROM t LEFT OUTER JOIN c ON t.region = c.region WHERE c.owner IS NULL ORDER BY t.id
+-- !query schema
+struct<id:integer,owner:text>
+-- !query output
+5	NULL
+6	NULL
+
+
+-- !query
+SELECT t.id, c.owner FROM t RIGHT JOIN c ON t.region = c.region ORDER BY c.owner, t.id
+-- !query schema
+struct<id:integer,owner:text>
+-- !query output
+1	Nora
+2	Nora
+3	Sam
+4	Sam
+NULL	Wes
+
+
+-- !query
+SELECT t.id, c.owner FROM t FULL OUTER JOIN c ON t.region = c.region ORDER BY t.id, c.owner
+-- !query schema
+struct<id:integer,owner:text>
+-- !query output
+1	Nora
+2	Nora
+3	Sam
+4	Sam
+5	NULL
+6	NULL
+NULL	Wes
+
+
+-- !query
+SELECT t.id, c.owner FROM t CROSS JOIN c WHERE t.id = 1 ORDER BY c.owner
+-- !query schema
+struct<id:integer,owner:text>
+-- !query output
+1	Nora
+1	Sam
+1	Wes
+
+
+-- !query
+SELECT t.id, c.owner FROM t, c WHERE t.region = c.region AND t.id > 2 ORDER BY t.id
+-- !query schema
+struct<id:integer,owner:text>
+-- !query output
+3	Sam
+4	Sam
+
+
+-- !query
+SELECT id, owner FROM t JOIN c USING (region) ORDER BY id
+-- !query schema
+struct<id:integer,owner:text>
+-- !query output
+1	Nora
+2	Nora
+3	Sam
+4	Sam
+
+
+-- !query
+SELECT region, id, owner FROM t JOIN c USING (region) ORDER BY id
+-- !query schema
+struct<region:text,id:integer,owner:text>
+-- !query output
+north	1	Nora
+north	2	Nora
+south	3	Sam
+south	4	Sam
+
+
+-- !query
+SELECT id, owner FROM t NATURAL JOIN c ORDER BY id
+-- !query schema
+struct<id:integer,owner:text>
+-- !query output
+1	Nora
+2	Nora
+3	Sam
+4	Sam
+
+
+-- !query
+SELECT t.id FROM t WHERE EXISTS (SELECT 1 FROM c WHERE t.region = c.region) ORDER BY t.id
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+2
+3
+4
+
+
+-- !query
+SELECT t.id FROM t WHERE NOT EXISTS (SELECT 1 FROM c WHERE t.region = c.region) ORDER BY t.id
+-- !query schema
+struct<id:integer>
+-- !query output
+5
+6
+
+
+-- !query
+SELECT t.id, c.owner FROM t JOIN c ON t.v > c.rank * 10 ORDER BY t.id, c.owner
+-- !query schema
+struct<id:integer,owner:text>
+-- !query output
+2	Nora
+3	Nora
+3	Sam
+5	Nora
+5	Sam
+5	Wes
+6	Nora
+6	Sam
+6	Wes
+
+
+-- !query
+SELECT a.id, b.id AS other FROM t a JOIN t b ON a.region = b.region AND a.id < b.id ORDER BY a.id, other
+-- !query schema
+struct<id:integer,other:integer>
+-- !query output
+1	2
+3	4
+
+
+-- !query
+SELECT t.id, c.owner, x.region AS xr FROM t JOIN c ON t.region = c.region JOIN c x ON x.rank = c.rank ORDER BY t.id
+-- !query schema
+struct<id:integer,owner:text,xr:text>
+-- !query output
+1	Nora	north
+2	Nora	north
+3	Sam	south
+4	Sam	south
+
+
+-- !query
+SELECT t.id, u.v AS uv FROM t JOIN (SELECT id, v FROM t WHERE v > 20) u ON t.id = u.id ORDER BY t.id
+-- !query schema
+struct<id:integer,uv:integer>
+-- !query output
+3	30
+5	50
+6	60
+
+
+-- !query
+WITH big AS (SELECT * FROM t WHERE v > 20) SELECT id FROM big ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+3
+5
+6
+
+
+-- !query
+WITH a AS (SELECT region, SUM(v) AS s FROM t GROUP BY region), b AS (SELECT * FROM a WHERE s > 30) SELECT region, s FROM b ORDER BY region
+-- !query schema
+struct<region:text,s:bigint>
+-- !query output
+east	60
+NULL	50
+
+
+-- !query
+WITH a AS (SELECT id, v FROM t) SELECT x.id, y.id AS yid FROM a x JOIN a y ON x.v = y.v + 10 ORDER BY x.id
+-- !query schema
+struct<id:integer,yid:integer>
+-- !query output
+2	1
+3	2
+6	5
+
+
+-- !query
+WITH a (r, total) AS (SELECT region, SUM(v) FROM t GROUP BY region) SELECT r, total FROM a ORDER BY r
+-- !query schema
+struct<r:text,total:bigint>
+-- !query output
+east	60
+north	30
+south	30
+NULL	50
+
+
+-- !query
+WITH a AS (SELECT 1 AS x), b AS (SELECT x + 1 AS y FROM a) SELECT y FROM b
+-- !query schema
+struct<y:integer>
+-- !query output
+2
+
+
+-- !query
+SELECT id FROM t WHERE region IN (SELECT region FROM c) ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+2
+3
+4
+
+
+-- !query
+SELECT id FROM t WHERE region NOT IN (SELECT region FROM c) ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+6
+
+
+-- !query
+SELECT id FROM t WHERE region NOT IN (SELECT region FROM c UNION ALL SELECT NULL) ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+
+
+
+-- !query
+SELECT id FROM t WHERE EXISTS (SELECT 1 FROM c WHERE c.region = t.region) ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+2
+3
+4
+
+
+-- !query
+SELECT id FROM t WHERE NOT EXISTS (SELECT 1 FROM c WHERE c.region = t.region) ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+5
+6
+
+
+-- !query
+SELECT id, (SELECT MAX(v) FROM t) AS mx FROM t WHERE id < 3 ORDER BY id
+-- !query schema
+struct<id:integer,mx:integer>
+-- !query output
+1	60
+2	60
+
+
+-- !query
+SELECT id FROM t WHERE v > (SELECT AVG(v) FROM t) ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+5
+6
+
+
+-- !query
+SELECT id, (SELECT owner FROM c WHERE c.region = t.region) AS owner FROM t ORDER BY id
+-- !query schema
+struct<id:integer,owner:text>
+-- !query output
+1	Nora
+2	Nora
+3	Sam
+4	Sam
+5	NULL
+6	NULL
+
+
+-- !query
+SELECT s.region, s.n FROM (SELECT region, COUNT(*) AS n FROM t GROUP BY region) s WHERE s.n > 1 ORDER BY s.region
+-- !query schema
+struct<region:text,n:bigint>
+-- !query output
+north	2
+south	2
+
+
+-- !query
+SELECT id, region, ROW_NUMBER() OVER (PARTITION BY region ORDER BY v DESC) AS rn FROM t ORDER BY id
+-- !query schema
+struct<id:integer,region:text,rn:bigint>
+-- !query output
+1	north	2
+2	north	1
+3	south	2
+4	south	1
+5	NULL	1
+6	east	1
+
+
+-- !query
+SELECT id, v, RANK() OVER (ORDER BY region) AS r, DENSE_RANK() OVER (ORDER BY region) AS dr FROM t ORDER BY id
+-- !query schema
+struct<id:integer,v:integer,r:bigint,dr:bigint>
+-- !query output
+1	10	2	2
+2	20	2	2
+3	30	4	3
+4	NULL	4	3
+5	50	6	4
+6	60	1	1
+
+
+-- !query
+SELECT id, v, SUM(v) OVER (ORDER BY id) AS running, SUM(v) OVER () AS total FROM t ORDER BY id
+-- !query schema
+struct<id:integer,v:integer,running:bigint,total:bigint>
+-- !query output
+1	10	10	170
+2	20	30	170
+3	30	60	170
+4	NULL	60	170
+5	50	110	170
+6	60	170	170
+
+
+-- !query
+SELECT id, v, LAG(v) OVER (ORDER BY id) AS prev, LEAD(v, 1, -1) OVER (ORDER BY id) AS next FROM t ORDER BY id
+-- !query schema
+struct<id:integer,v:integer,prev:integer,next:integer>
+-- !query output
+1	10	NULL	20
+2	20	10	30
+3	30	20	NULL
+4	NULL	30	50
+5	50	NULL	60
+6	60	50	-1
+
+
+-- !query
+SELECT id, v, AVG(v) OVER (ORDER BY id ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS ma FROM t ORDER BY id
+-- !query schema
+struct<id:integer,v:integer,ma:numeric>
+-- !query output
+1	10	15.0000000000000000
+2	20	20.0000000000000000
+3	30	25.0000000000000000
+4	NULL	40.0000000000000000
+5	50	55.0000000000000000
+6	60	55.0000000000000000
+
+
+-- !query
+SELECT id, v, SUM(v) OVER (ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cum FROM t ORDER BY id
+-- !query schema
+struct<id:integer,v:integer,cum:bigint>
+-- !query output
+1	10	10
+2	20	30
+3	30	60
+4	NULL	60
+5	50	110
+6	60	170
+
+
+-- !query
+SELECT id, FIRST_VALUE(v) OVER (PARTITION BY region ORDER BY id) AS fv, LAST_VALUE(v) OVER (PARTITION BY region ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS lv FROM t ORDER BY id
+-- !query schema
+struct<id:integer,fv:integer,lv:integer>
+-- !query output
+1	10	20
+2	10	20
+3	30	NULL
+4	30	NULL
+5	50	50
+6	60	60
+
+
+-- !query
+SELECT id, NTILE(2) OVER (ORDER BY id) AS q, PERCENT_RANK() OVER (ORDER BY id) AS pr, CUME_DIST() OVER (ORDER BY id) AS cd FROM t ORDER BY id
+-- !query schema
+struct<id:integer,q:integer,pr:double precision,cd:double precision>
+-- !query output
+1	1	0	0.16666666666666666
+2	1	0.2	0.3333333333333333
+3	1	0.4	0.5
+4	2	0.6	0.6666666666666666
+5	2	0.8	0.8333333333333334
+6	2	1	1
+
+
+-- !query
+SELECT id, COUNT(*) OVER (PARTITION BY region) AS n FROM t ORDER BY id
+-- !query schema
+struct<id:integer,n:bigint>
+-- !query output
+1	2
+2	2
+3	2
+4	2
+5	1
+6	1
+
+
+-- !query
+SELECT id, v, SUM(v) OVER (ORDER BY v RANGE BETWEEN 10 PRECEDING AND CURRENT ROW) AS rs FROM t ORDER BY id
+-- !query schema
+struct<id:integer,v:integer,rs:bigint>
+-- !query output
+1	10	10
+2	20	30
+3	30	50
+4	NULL	NULL
+5	50	50
+6	60	110
+
+
+-- !query
+SELECT id, MAX(v) OVER w AS m FROM t WINDOW w AS (PARTITION BY region) ORDER BY id
+-- !query schema
+struct<id:integer,m:integer>
+-- !query output
+1	20
+2	20
+3	30
+4	30
+5	50
+6	60
+
+
+-- !query
+SELECT EXTRACT(YEAR FROM dt) AS y, EXTRACT(MONTH FROM dt) AS m, EXTRACT(DAY FROM dt) AS d, DATE_PART('day', dt) AS dm, EXTRACT(DOW FROM dt) + 1 AS dw, EXTRACT(DOY FROM dt) AS dy, EXTRACT(QUARTER FROM dt) AS q, EXTRACT(WEEK FROM dt) AS w FROM t WHERE id IN (1, 2, 3) ORDER BY id
+-- !query schema
+struct<y:numeric,m:numeric,d:numeric,dm:double precision,dw:numeric,dy:numeric,q:numeric,w:numeric>
+-- !query output
+2024	1	31	31	4	31	1	5
+2024	2	29	29	5	60	1	9
+2023	12	31	31	1	365	4	52
+
+
+-- !query
+SELECT EXTRACT(HOUR FROM ts) AS h, EXTRACT(MINUTE FROM ts) AS mi, EXTRACT(SECOND FROM ts) AS s, EXTRACT(YEAR FROM ts) AS y, EXTRACT(DAY FROM ts) AS d, DATE_PART('month', ts) AS mo FROM t WHERE id IN (1, 3) ORDER BY id
+-- !query schema
+struct<h:numeric,mi:numeric,s:numeric,y:numeric,d:numeric,mo:double precision>
+-- !query output
+10	20	30.123456	2024	31	1
+23	59	59.500000	2023	31	12
+
+
+-- !query
+SELECT dt + 1 AS a, dt - 31 AS s, CAST(dt + INTERVAL '1 month' AS DATE) AS am, CAST(dt - INTERVAL '1 month' AS DATE) AS am2, CAST(DATE_TRUNC('month', dt) + INTERVAL '1 month' - INTERVAL '1 day' AS DATE) AS ld, dt + CAST(8 - EXTRACT(ISODOW FROM dt) AS INT) AS nd FROM t WHERE id IN (1, 2, 3) ORDER BY id
+-- !query schema
+struct<a:date,s:date,am:date,am2:date,ld:date,nd:date>
+-- !query output
+2024-02-01	2023-12-31	2024-02-29	2023-12-31	2024-01-31	2024-02-05
+2024-03-01	2024-01-29	2024-03-29	2024-01-29	2024-02-29	2024-03-04
+2024-01-01	2023-11-30	2024-01-31	2023-11-30	2023-12-31	2024-01-01
+
+
+-- !query
+SELECT DATE '2024-03-01' - dt AS dd, EXTRACT(YEAR FROM AGE(DATE '2024-03-31', dt)) * 12 + EXTRACT(MONTH FROM AGE(DATE '2024-03-31', dt)) AS mb, dt - DATE '2024-03-01' AS neg FROM t WHERE id IN (1, 2, 3) ORDER BY id
+-- !query schema
+struct<dd:integer,mb:numeric,neg:integer>
+-- !query output
+30	2	-30
+1	1	-1
+61	3	-61
+
+
+-- !query
+SELECT CAST(DATE_TRUNC('month', dt) AS DATE) AS tm, CAST(DATE_TRUNC('year', dt) AS DATE) AS ty, DATE_TRUNC('hour', ts) AS th, DATE_TRUNC('day', ts) AS td FROM t WHERE id IN (1, 3) ORDER BY id
+-- !query schema
+struct<tm:date,ty:date,th:timestamp without time zone,td:timestamp without time zone>
+-- !query output
+2024-01-01	2024-01-01	2024-01-31 10:00:00	2024-01-31 00:00:00
+2023-12-01	2023-01-01	2023-12-31 23:00:00	2023-12-31 00:00:00
+
+
+-- !query
+SELECT TO_CHAR(ts, 'YYYY-MM-DD HH24:MI:SS') AS a, TO_CHAR(ts, 'DD/MM/YYYY') AS b, TO_CHAR(ts, 'FMDay, FMMonth FMDD') AS c, TO_CHAR(ts, 'HH12:MI AM') AS d, TO_CHAR(ts, 'YYYY-MM-DD HH24:MI:SS.MS') AS e FROM t WHERE id IN (1, 3) ORDER BY id
+-- !query schema
+struct<a:text,b:text,c:text,d:text,e:text>
+-- !query output
+2024-01-31 10:20:30	31/01/2024	Wednesday, January 31	10:20 AM	2024-01-31 10:20:30.123
+2023-12-31 23:59:59	31/12/2023	Sunday, December 31	11:59 PM	2023-12-31 23:59:59.500
+
+
+-- !query
+SELECT TO_DATE('2024-02-29', 'YYYY-MM-DD') AS a, TO_DATE('29/02/2024', 'DD/MM/YYYY') AS b, CAST('2024-02-29 13:45:00' AS TIMESTAMP) AS c, TO_TIMESTAMP('29-02-2024 13:45', 'DD-MM-YYYY HH24:MI') AS d
+-- !query schema
+struct<a:date,b:date,c:timestamp without time zone,d:timestamp with time zone>
+-- !query output
+2024-02-29	2024-02-29	2024-02-29 13:45:00	2024-02-29 13:45:00+00
+
+
+-- !query
+SELECT TO_DATE('2024-13-01', 'YYYY-MM-DD') AS bad
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22008: date/time field value out of range: "2024-13-01"
+
+
+-- !query
+SELECT pg_input_is_valid('2024-13-01', 'timestamp') AS tolerated
+-- !query schema
+struct<tolerated:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT dt + INTERVAL '1 day' AS d1, dt - INTERVAL '1 month' AS m1, ts + INTERVAL '90 minutes' AS t1, ts + INTERVAL '1 02:03:04' DAY TO SECOND AS t2 FROM t WHERE id IN (1, 2) ORDER BY id
+-- !query schema
+struct<d1:timestamp without time zone,m1:timestamp without time zone,t1:timestamp without time zone,t2:timestamp without time zone>
+-- !query output
+2024-02-01 00:00:00	2023-12-31 00:00:00	2024-01-31 11:50:30.123456	2024-02-01 12:23:34.123456
+2024-03-01 00:00:00	2024-01-29 00:00:00	2024-02-29 01:30:00	2024-03-01 02:03:04
+
+
+-- !query
+SELECT dt + 1 AS next, dt - 1 AS prev, DATE '2024-03-01' - dt AS gap FROM t WHERE id IN (1, 2) ORDER BY id
+-- !query schema
+struct<next:date,prev:date,gap:integer>
+-- !query output
+2024-02-01	2024-01-30	30
+2024-03-01	2024-02-28	1
+
+
+-- !query
+SELECT EXTRACT(EPOCH FROM ts) AS u, TO_TIMESTAMP(0) AS z, TO_TIMESTAMP(86400) AS s, dt - DATE '1970-01-01' AS ud FROM t WHERE id IN (1, 2) ORDER BY id
+-- !query schema
+struct<u:numeric,z:timestamp with time zone,s:timestamp with time zone,ud:integer>
+-- !query output
+1706696430.123456	1970-01-01 00:00:00+00	1970-01-02 00:00:00+00	19753
+1709164800.000000	1970-01-01 00:00:00+00	1970-01-02 00:00:00+00	19782
+
+
+-- !query
+SELECT MAKE_DATE(2024, 2, 29) AS md, MAKE_TIMESTAMP(2024, 2, 29, 13, 45, 6.5) AS mt, DATE '2024-02-29' AS lit, TIMESTAMP '2024-02-29 13:45:06' AS tlit
+-- !query schema
+struct<md:date,mt:timestamp without time zone,lit:date,tlit:timestamp without time zone>
+-- !query output
+2024-02-29	2024-02-29 13:45:06.5	2024-02-29	2024-02-29 13:45:06
+
+
+-- !query
+SELECT CAST('2024-02-29' AS DATE) AS a, CAST('2024-02-29 13:45:06.123' AS TIMESTAMP) AS b, CAST(DATE '2024-02-29' AS TIMESTAMP) AS c
+-- !query schema
+struct<a:date,b:timestamp without time zone,c:timestamp without time zone>
+-- !query output
+2024-02-29	2024-02-29 13:45:06.123	2024-02-29 00:00:00
+
+
+-- !query
+SELECT CAST('2024-02-30' AS DATE) AS bad
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22008: date/time field value out of range: "2024-02-30"
+
+
+-- !query
+SELECT pg_input_is_valid('2024-02-30', 'date') AS tolerated, pg_input_is_valid('abc', 'integer') AS i
+-- !query schema
+struct<tolerated:boolean,i:boolean>
+-- !query output
+false	false
+
+
+-- !query
+SELECT dt < DATE '2024-02-01' AS before, dt = DATE '2024-02-29' AS same, ts > TIMESTAMP '2024-01-01 00:00:00' AS after FROM t WHERE id IN (1, 2, 4) ORDER BY id
+-- !query schema
+struct<before:boolean,same:boolean,after:boolean>
+-- !query output
+true	false	true
+false	true	true
+NULL	NULL	NULL
+
+
+-- !query
+SELECT id FROM t WHERE dt BETWEEN DATE '2024-01-01' AND DATE '2024-03-31' ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+2
+5
+
+
+-- !query
+SELECT id FROM t WHERE ts >= '2024-02-01' ORDER BY id
+-- !query schema
+struct<id:integer>
+-- !query output
+2
+5
+6
+
+
+-- !query
+SELECT DATE '2024-03-01' - DATE '2024-01-01' AS d, EXTRACT(YEAR FROM AGE(DATE '2024-03-01', DATE '2024-01-31')) * 12 + EXTRACT(MONTH FROM AGE(DATE '2024-03-01', DATE '2024-01-31')) AS m, EXTRACT(EPOCH FROM TIMESTAMP '2024-01-02 06:00:00' - TIMESTAMP '2024-01-01 00:00:00') / 3600 AS h
+-- !query schema
+struct<d:integer,m:numeric,h:numeric>
+-- !query output
+60	1	30.0000000000000000
+
+
+-- !query
+SELECT TO_CHAR(DATE '2024-02-29', 'Dy') AS dn, TO_CHAR(DATE '2024-02-29', 'Mon') AS mn, EXTRACT(ISODOW FROM DATE '2024-02-29') - 1 AS wd, TO_CHAR(DATE '2024-02-29', 'Dy') AS e
+-- !query schema
+struct<dn:text,mn:text,wd:numeric,e:text>
+-- !query output
+Thu	Feb	3	Thu
+
+
+-- !query
+SELECT TO_DATE('2024-02-29', 'YYYY-MM-DD') = DATE '2024-02-29' AS same, DATE '2024-01-31' + INTERVAL '1 month' = DATE '2024-02-29' AS eom, CAST(DATE_TRUNC('month', DATE '2023-02-01') + INTERVAL '1 month' - INTERVAL '1 day' AS DATE) AS ld
+-- !query schema
+struct<same:boolean,eom:boolean,ld:date>
+-- !query output
+true	true	2023-02-28
+
+
+-- !query
+SELECT CURRENT_DATE = CURRENT_DATE AS same_day, EXTRACT(YEAR FROM CURRENT_TIMESTAMP) >= 2024 AS plausible, pg_typeof(NOW())::text AS t
+-- !query schema
+struct<same_day:boolean,plausible:boolean,t:text>
+-- !query output
+true	true	timestamp with time zone
+
+
+-- !query
+SELECT pg_typeof(1)::text AS a, pg_typeof(CAST(1 AS BIGINT))::text AS b, pg_typeof(1.5)::text AS c, pg_typeof(CAST(1.5 AS DOUBLE PRECISION))::text AS d, pg_typeof('x')::text AS e, pg_typeof(true)::text AS f, pg_typeof(DATE '2024-01-01')::text AS g, pg_typeof(NULL)::text AS h
+-- !query schema
+struct<a:text,b:text,c:text,d:text,e:text,f:text,g:text,h:text>
+-- !query output
+integer	bigint	numeric	double precision	unknown	boolean	date	unknown
+
+
+-- !query
+SELECT pg_typeof(v)::text AS a, pg_typeof(d)::text AS b, pg_typeof(dec)::text AS c, pg_typeof(ts)::text AS d, pg_typeof(v + d)::text AS e, pg_typeof(v / 2)::text AS f, pg_typeof(dec * 2)::text AS g, pg_typeof(v + dec)::text AS h FROM t WHERE id = 1
+-- !query schema
+struct<a:text,b:text,c:text,d:text,e:text,f:text,g:text,h:text>
+-- !query output
+integer	numeric	numeric	timestamp without time zone	numeric	integer	numeric	numeric
+
+
+-- !query
+SELECT 'it''s' AS q, 'double' AS dq, LENGTH(E'a\tb') AS tab, '\x41'::bytea AS hex, 1e3 AS e, .5 AS half
+-- !query schema
+struct<q:text,dq:text,tab:integer,hex:bytea,e:numeric,half:numeric>
+-- !query output
+it's	double	3	\x41	1000	0.5
+
+
+-- !query
+SELECT * FROM t WHERE id = 1
+-- !query schema
+struct<id:integer,region:text,v:integer,d:numeric(3,2),dec:numeric(10,2),dt:date,ts:timestamp without time zone,flag:boolean>
+-- !query output
+1	north	10	1.50	10.50	2024-01-31	2024-01-31 10:20:30.123456	true
+
+
+-- !query
+SELECT t.* FROM t WHERE id = 2
+-- !query schema
+struct<id:integer,region:text,v:integer,d:numeric(3,2),dec:numeric(10,2),dt:date,ts:timestamp without time zone,flag:boolean>
+-- !query output
+2	north	20	2.50	20.25	2024-02-29	2024-02-29 00:00:00	false
+
+
+-- !query
+SELECT COUNT(*) AS n FROM t
+-- !query schema
+struct<n:bigint>
+-- !query output
+6
+
+
+-- !query
+SELECT * FROM t WHERE id = 99
+-- !query schema
+struct<id:integer,region:text,v:integer,d:numeric(3,2),dec:numeric(10,2),dt:date,ts:timestamp without time zone,flag:boolean>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM c ORDER BY rank
+-- !query schema
+struct<region:text,owner:text,rank:integer>
+-- !query output
+north	Nora	1
+south	Sam	2
+west	Wes	3
+
+
+-- !query
+SELECT * FROM (VALUES (1, 'a'), (2, 'b')) AS v(x, y) ORDER BY x
+-- !query schema
+struct<x:integer,y:text>
+-- !query output
+1	a
+2	b
+
+
+-- !query
+SELECT id, region FROM t WHERE region IS NULL
+-- !query schema
+struct<id:integer,region:text>
+-- !query output
+5	NULL
+
+
+-- !query
+SELECT MAX(id) AS m FROM t GROUP BY region HAVING region IS NULL
+-- !query schema
+struct<m:integer>
+-- !query output
+5
+
+
+-- !query
+SELECT id, v FROM t WHERE v IS NULL OR v > 55 ORDER BY id
+-- !query schema
+struct<id:integer,v:integer>
+-- !query output
+4	NULL
+6	60
+
+
+-- !query
+SELECT region, MAX(id) AS m FROM t GROUP BY region ORDER BY m DESC LIMIT 2
+-- !query schema
+struct<region:text,m:integer>
+-- !query output
+east	6
+NULL	5
+
+

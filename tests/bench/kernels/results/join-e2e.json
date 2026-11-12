@@ -1,0 +1,357 @@
+{
+ "machine": "Apple M4, macOS",
+ "note": "tools/generators/join-fixture.py: survivors (200M x 5M, 5% of large survives), surv20 (20M x 500k), m2m (1M x 1M over 1,000 keys); the 200M x 5M JS run is not here: the page was closed under it",
+ "runs": [
+  {
+   "app": "index.html",
+   "fileA": "m2m/a.parquet",
+   "fileB": "m2m/b.parquet",
+   "label": "m2m",
+   "engine": "chromium",
+   "type": "inner",
+   "joinOff": false,
+   "budgetMB": 2048,
+   "when": "2026-11-03T11:33:10.112Z",
+   "ms": 439,
+   "nextMs": 1309,
+   "openedMB": 292,
+   "peakMB": 311,
+   "rows": 20000,
+   "total": 1000000000,
+   "report": {
+    "build": "b.parquet",
+    "probe": "a.parquet",
+    "buildRows": 1000000,
+    "probeRows": 1000000,
+    "slices": 1,
+    "phaseK": false,
+    "bloom": {
+     "bytes": 1250016,
+     "tested": 262144,
+     "passed": 262144,
+     "abandoned": true
+    },
+    "pruned": {
+     "kept": 4,
+     "total": 4,
+     "byStats": 0,
+     "byBloom": 0
+    },
+    "keys": 1000,
+    "heavy": 0,
+    "ms": 86,
+    "peakBytes": 19491360
+   },
+   "unequalKeys": null,
+   "said": "a.parquet ⋈ b.parquet on k = k — exactly 1,000,000,000 rows (20,000 shown, the rest as you page) from 1,000,000 (A) and 1,000,000 (B), the Bloom filter kept 262,144 of 262,144 rows (then was dropped: it kept most of them), 0 of 4 row groups ruled out",
+   "error": "",
+   "rowsAfterNext": 40000,
+   "counts": {
+    "joinJs": 0,
+    "bloomRows": 262144,
+    "bloomPassed": 262144
+   },
+   "logs": []
+  },
+  {
+   "app": "index.html",
+   "fileA": "m2m/a.parquet",
+   "fileB": "m2m/b.parquet",
+   "label": "m2m",
+   "engine": "webkit",
+   "type": "inner",
+   "joinOff": false,
+   "budgetMB": 1536,
+   "when": "2026-11-03T11:33:20.173Z",
+   "ms": 186,
+   "nextMs": 56,
+   "openedMB": null,
+   "peakMB": null,
+   "rows": 20000,
+   "total": 1000000000,
+   "report": {
+    "build": "b.parquet",
+    "probe": "a.parquet",
+    "buildRows": 1000000,
+    "probeRows": 1000000,
+    "slices": 1,
+    "phaseK": false,
+    "bloom": {
+     "bytes": 1250016,
+     "tested": 262144,
+     "passed": 262144,
+     "abandoned": true
+    },
+    "pruned": {
+     "kept": 4,
+     "total": 4,
+     "byStats": 0,
+     "byBloom": 0
+    },
+    "keys": 1000,
+    "heavy": 0,
+    "ms": 95,
+    "peakBytes": 19491360
+   },
+   "unequalKeys": null,
+   "said": "a.parquet ⋈ b.parquet on k = k — exactly 1,000,000,000 rows (20,000 shown, the rest as you page) from 1,000,000 (A) and 1,000,000 (B), the Bloom filter kept 262,144 of 262,144 rows (then was dropped: it kept most of them), 0 of 4 row groups ruled out",
+   "error": "",
+   "rowsAfterNext": 40000,
+   "counts": {
+    "joinJs": 0,
+    "bloomRows": 262144,
+    "bloomPassed": 262144
+   },
+   "logs": []
+  },
+  {
+   "app": "index.html",
+   "fileA": "surv/large.parquet",
+   "fileB": "surv/small.parquet",
+   "label": "surv",
+   "engine": "chromium",
+   "type": "inner",
+   "joinOff": false,
+   "budgetMB": 2048,
+   "when": "2026-11-03T11:34:02.896Z",
+   "ms": 15176,
+   "nextMs": 5124,
+   "openedMB": 421,
+   "peakMB": 844,
+   "rows": 20000,
+   "total": 9995219,
+   "report": {
+    "build": "small.parquet",
+    "probe": "large.parquet",
+    "buildRows": 5000000,
+    "probeRows": 200000000,
+    "slices": 1,
+    "phaseK": false,
+    "bloom": {
+     "bytes": 6250016,
+     "tested": 200000000,
+     "passed": 12403472,
+     "abandoned": false
+    },
+    "pruned": {
+     "kept": 191,
+     "total": 191,
+     "byStats": 0,
+     "byBloom": 0
+    },
+    "keys": 5000000,
+    "heavy": 0,
+    "ms": 10722,
+    "peakBytes": 515194546
+   },
+   "unequalKeys": null,
+   "said": "large.parquet ⋈ small.parquet on k = k — exactly 9,995,219 rows (20,000 shown, the rest as you page) from 200,000,000 (A) and 5,000,000 (B), the Bloom filter kept 12,403,472 of 200,000,000 rows, 0 of 191 row groups ruled out",
+   "error": "",
+   "rowsAfterNext": 40000,
+   "counts": {
+    "joinJs": 0,
+    "bloomRows": 200000000,
+    "bloomPassed": 12403472
+   },
+   "logs": []
+  },
+  {
+   "app": "index.html",
+   "fileA": "surv/large.parquet",
+   "fileB": "surv/small.parquet",
+   "label": "surv",
+   "engine": "webkit",
+   "type": "inner",
+   "joinOff": false,
+   "budgetMB": 1536,
+   "when": "2026-11-03T11:34:53.389Z",
+   "ms": 13658,
+   "nextMs": 3193,
+   "openedMB": null,
+   "peakMB": null,
+   "rows": 20000,
+   "total": 9995219,
+   "report": {
+    "build": "small.parquet",
+    "probe": "large.parquet",
+    "buildRows": 5000000,
+    "probeRows": 200000000,
+    "slices": 1,
+    "phaseK": false,
+    "bloom": {
+     "bytes": 6250016,
+     "tested": 200000000,
+     "passed": 12403472,
+     "abandoned": false
+    },
+    "pruned": {
+     "kept": 191,
+     "total": 191,
+     "byStats": 0,
+     "byBloom": 0
+    },
+    "keys": 5000000,
+    "heavy": 0,
+    "ms": 9884,
+    "peakBytes": 515194546
+   },
+   "unequalKeys": null,
+   "said": "large.parquet ⋈ small.parquet on k = k — exactly 9,995,219 rows (20,000 shown, the rest as you page) from 200,000,000 (A) and 5,000,000 (B), the Bloom filter kept 12,403,472 of 200,000,000 rows, 0 of 191 row groups ruled out",
+   "error": "",
+   "rowsAfterNext": 40000,
+   "counts": {
+    "joinJs": 0,
+    "bloomRows": 200000000,
+    "bloomPassed": 12403472
+   },
+   "logs": []
+  },
+  {
+   "app": "index.html",
+   "fileA": "surv/large.parquet",
+   "fileB": "surv/small.parquet",
+   "label": "surv-512",
+   "engine": "chromium",
+   "type": "inner",
+   "joinOff": false,
+   "budgetMB": 512,
+   "when": "2026-11-03T12:11:56.226Z",
+   "ms": 42146,
+   "nextMs": 6114,
+   "openedMB": 417,
+   "peakMB": 761,
+   "rows": 20000,
+   "total": 9995219,
+   "report": {
+    "build": "small.parquet",
+    "probe": "large.parquet",
+    "buildRows": 5000000,
+    "probeRows": 200000000,
+    "slices": 4,
+    "phaseK": true,
+    "bloom": {
+     "bytes": 6250016,
+     "tested": 800000000,
+     "passed": 49613888,
+     "abandoned": false
+    },
+    "pruned": null,
+    "keys": 5000000,
+    "heavy": 0,
+    "ms": 37720,
+    "peakBytes": 329750276,
+    "phaseKMs": 245
+   },
+   "unequalKeys": null,
+   "said": "large.parquet ⋈ small.parquet on k = k — exactly 9,995,219 rows (20,000 shown, the rest as you page) from 200,000,000 (A) and 5,000,000 (B), in 4 slices after phase K, the Bloom filter kept 49,613,888 of 800,000,000 rows",
+   "error": "",
+   "rowsAfterNext": 40000,
+   "counts": {
+    "joinJs": 0,
+    "bloomRows": 800000000,
+    "bloomPassed": 49613888
+   },
+   "logs": []
+  },
+  {
+   "app": "index.html",
+   "fileA": "surv20/large.parquet",
+   "fileB": "surv20/small.parquet",
+   "label": "surv20-js",
+   "engine": "chromium",
+   "type": "inner",
+   "joinOff": true,
+   "budgetMB": 2048,
+   "when": "2026-11-03T12:10:38.622Z",
+   "ms": 172874,
+   "nextMs": null,
+   "openedMB": 317,
+   "peakMB": 484,
+   "rows": 1000548,
+   "total": 1000548,
+   "report": null,
+   "unequalKeys": null,
+   "said": "large.parquet ⋈ small.parquet on k = k — 1,000,548 matched rows out of 20,000,000 (A) and 500,000 (B)",
+   "error": "",
+   "counts": {
+    "joinJs": 1,
+    "bloomRows": 0,
+    "bloomPassed": 0
+   },
+   "logs": []
+  },
+  {
+   "app": "index.html",
+   "fileA": "surv20/large.parquet",
+   "fileB": "surv20/small.parquet",
+   "label": "surv20",
+   "engine": "chromium",
+   "type": "inner",
+   "joinOff": false,
+   "budgetMB": 2048,
+   "when": "2026-11-03T12:10:45.804Z",
+   "ms": 1675,
+   "nextMs": 1620,
+   "openedMB": 338,
+   "peakMB": 398,
+   "rows": 20000,
+   "total": 1000548,
+   "report": {
+    "build": "small.parquet",
+    "probe": "large.parquet",
+    "buildRows": 500000,
+    "probeRows": 20000000,
+    "slices": 1,
+    "phaseK": false,
+    "bloom": {
+     "bytes": 625024,
+     "tested": 20000000,
+     "passed": 1239039,
+     "abandoned": false
+    },
+    "pruned": {
+     "kept": 20,
+     "total": 20,
+     "byStats": 0,
+     "byBloom": 0
+    },
+    "keys": 500000,
+    "heavy": 0,
+    "ms": 952,
+    "peakBytes": 55145930
+   },
+   "unequalKeys": null,
+   "said": "large.parquet ⋈ small.parquet on k = k — exactly 1,000,548 rows (20,000 shown, the rest as you page) from 20,000,000 (A) and 500,000 (B), the Bloom filter kept 1,239,039 of 20,000,000 rows, 0 of 20 row groups ruled out",
+   "error": "",
+   "rowsAfterNext": 40000,
+   "counts": {
+    "joinJs": 0,
+    "bloomRows": 20000000,
+    "bloomPassed": 1239039
+   },
+   "logs": []
+  },
+  {
+   "app": "index.html",
+   "fileA": "m2m/a.parquet",
+   "fileB": "m2m/b.parquet",
+   "label": "m2m-js",
+   "engine": "chromium",
+   "type": "inner",
+   "joinOff": true,
+   "budgetMB": 2048,
+   "when": "2026-11-03T12:27:10.330Z",
+   "ms": 91,
+   "nextMs": null,
+   "openedMB": 296,
+   "peakMB": 274,
+   "error": "Not run: the join would produce 1,000,000,000 rows of 5 columns, about 75 GB once decoded, and with the smaller side (46 MB) and a row group of the larger (12 MB) that is over this page's 2.0 GB memory budget. Join on a more selective key, add a WHERE to either side first, or join fewer columns.×",
+   "counts": {
+    "joinJs": 1,
+    "bloomRows": 0,
+    "bloomPassed": 0
+   },
+   "logs": []
+  }
+ ]
+}

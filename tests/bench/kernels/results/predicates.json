@@ -1,0 +1,812 @@
+{
+ "when": "2026-11-03T01:54:43.015Z",
+ "node": "v26.8.1",
+ "cpu": "Apple M4",
+ "clang": "Homebrew clang version 23.1.4",
+ "runs": 15,
+ "rows": 2000000,
+ "loadAtStart": 3.896484375,
+ "loadAtEnd": 4.14404296875,
+ "results": [
+  {
+   "group": "generated",
+   "name": "dict text = (1%)",
+   "rows": 2000000,
+   "matched": 20173,
+   "share": 0.0101,
+   "today": {
+    "median": 30.513,
+    "p99": 31.69
+   },
+   "js": {
+    "median": 27.137,
+    "p99": 41.29
+   },
+   "scalar": {
+    "median": 1.827,
+    "p99": 2.075
+   },
+   "simd": {
+    "median": 0.657,
+    "p99": 0.811
+   },
+   "speedup": 46.4,
+   "vsScalar": 2.8
+  },
+  {
+   "group": "generated",
+   "name": "dict text = (1%), 1/4 null",
+   "rows": 2000000,
+   "matched": 14878,
+   "share": 0.0074,
+   "today": {
+    "median": 27.108,
+    "p99": 37.472
+   },
+   "js": {
+    "median": 25.029,
+    "p99": 35.473
+   },
+   "scalar": {
+    "median": 1.764,
+    "p99": 11.354
+   },
+   "simd": {
+    "median": 0.741,
+    "p99": 10.535
+   },
+   "speedup": 36.6,
+   "vsScalar": 2.4
+  },
+  {
+   "group": "generated",
+   "name": "dict text IN-like OR of 3 (3%)",
+   "rows": 2000000,
+   "matched": 40231,
+   "share": 0.0201,
+   "today": {
+    "median": 72.73,
+    "p99": 83.138
+   },
+   "js": {
+    "median": 67.102,
+    "p99": 77.419
+   },
+   "scalar": {
+    "median": 2.559,
+    "p99": 12.632
+   },
+   "simd": {
+    "median": 0.826,
+    "p99": 0.951
+   },
+   "speedup": 88.1,
+   "vsScalar": 3.1
+  },
+  {
+   "group": "generated",
+   "name": "dict text LIKE 'w0%' (10%)",
+   "rows": 2000000,
+   "matched": 199954,
+   "share": 0.1,
+   "today": {
+    "median": 47.063,
+    "p99": 57.438
+   },
+   "js": {
+    "median": 45.112,
+    "p99": 56.9
+   },
+   "scalar": {
+    "median": 2.082,
+    "p99": 12.093
+   },
+   "simd": {
+    "median": 1.347,
+    "p99": 1.587
+   },
+   "speedup": 34.9,
+   "vsScalar": 1.5
+  },
+  {
+   "group": "generated",
+   "name": "dict text < 'w50' (50%)",
+   "rows": 2000000,
+   "matched": 999597,
+   "share": 0.4998,
+   "today": {
+    "median": 47.484,
+    "p99": 57.744
+   },
+   "js": {
+    "median": 45.852,
+    "p99": 56.442
+   },
+   "scalar": {
+    "median": 3.119,
+    "p99": 12.785
+   },
+   "simd": {
+    "median": 2.593,
+    "p99": 12.676
+   },
+   "speedup": 18.3,
+   "vsScalar": 1.2
+  },
+  {
+   "group": "generated",
+   "name": "plain text = (1%)",
+   "rows": 2000000,
+   "matched": 20107,
+   "share": 0.0101,
+   "today": {
+    "median": 91.388,
+    "p99": 96.447
+   },
+   "js": {
+    "median": 83.174,
+    "p99": 93.671
+   },
+   "scalar": {
+    "median": 18.567,
+    "p99": 27.666
+   },
+   "simd": {
+    "median": 9.326,
+    "p99": 9.699
+   },
+   "speedup": 9.8,
+   "vsScalar": 2
+  },
+  {
+   "group": "generated",
+   "name": "plain text LIKE 'w0%' (10%)",
+   "rows": 2000000,
+   "matched": 200308,
+   "share": 0.1002,
+   "today": {
+    "median": 108.063,
+    "p99": 110.266
+   },
+   "js": {
+    "median": 98.444,
+    "p99": 108.961
+   },
+   "scalar": {
+    "median": 23.883,
+    "p99": 34.304
+   },
+   "simd": {
+    "median": 23.782,
+    "p99": 24.034
+   },
+   "speedup": 4.5,
+   "vsScalar": 1
+  },
+  {
+   "group": "generated",
+   "name": "plain text LIKE '%-and-%' (34%)",
+   "rows": 2000000,
+   "matched": 680356,
+   "share": 0.3402,
+   "today": {
+    "median": 132.901,
+    "p99": 133.78
+   },
+   "js": {
+    "median": 128.18,
+    "p99": 134.251
+   },
+   "scalar": {
+    "median": 35.075,
+    "p99": 45.311
+   },
+   "simd": {
+    "median": 33.801,
+    "p99": 34.412
+   },
+   "speedup": 3.9,
+   "vsScalar": 1
+  },
+  {
+   "group": "generated",
+   "name": "double < (1%)",
+   "rows": 2000000,
+   "matched": 19989,
+   "share": 0.01,
+   "today": {
+    "median": 27.027,
+    "p99": 27.559
+   },
+   "js": {
+    "median": 17.577,
+    "p99": 30.507
+   },
+   "scalar": {
+    "median": 3.473,
+    "p99": 3.706
+   },
+   "simd": {
+    "median": 1.583,
+    "p99": 1.818
+   },
+   "speedup": 17.1,
+   "vsScalar": 2.2
+  },
+  {
+   "group": "generated",
+   "name": "double BETWEEN (10%)",
+   "rows": 2000000,
+   "matched": 200054,
+   "share": 0.1,
+   "today": {
+    "median": 22.529,
+    "p99": 32.764
+   },
+   "js": {
+    "median": 31.972,
+    "p99": 32.901
+   },
+   "scalar": {
+    "median": 5.59,
+    "p99": 5.74
+   },
+   "simd": {
+    "median": 2.333,
+    "p99": 12.092
+   },
+   "speedup": 9.7,
+   "vsScalar": 2.4
+  },
+  {
+   "group": "generated",
+   "name": "double < (50%)",
+   "rows": 2000000,
+   "matched": 1000696,
+   "share": 0.5003,
+   "today": {
+    "median": 38.107,
+    "p99": 39.297
+   },
+   "js": {
+    "median": 29.688,
+    "p99": 40.757
+   },
+   "scalar": {
+    "median": 7.446,
+    "p99": 15.014
+   },
+   "simd": {
+    "median": 3.619,
+    "p99": 13.346
+   },
+   "speedup": 10.5,
+   "vsScalar": 2.1
+  },
+  {
+   "group": "generated",
+   "name": "int32 = (0.1%)",
+   "rows": 2000000,
+   "matched": 2016,
+   "share": 0.001,
+   "today": {
+    "median": 13.5,
+    "p99": 23.316
+   },
+   "js": {
+    "median": 13.519,
+    "p99": 23.534
+   },
+   "scalar": {
+    "median": 2.76,
+    "p99": 12.704
+   },
+   "simd": {
+    "median": 1.477,
+    "p99": 1.581
+   },
+   "speedup": 9.1,
+   "vsScalar": 1.9
+  },
+  {
+   "group": "generated",
+   "name": "int32 < (10%)",
+   "rows": 2000000,
+   "matched": 200391,
+   "share": 0.1002,
+   "today": {
+    "median": 16.737,
+    "p99": 26.649
+   },
+   "js": {
+    "median": 16.649,
+    "p99": 26.33
+   },
+   "scalar": {
+    "median": 4.196,
+    "p99": 4.358
+   },
+   "simd": {
+    "median": 2.367,
+    "p99": 12.31
+   },
+   "speedup": 7.1,
+   "vsScalar": 1.8
+  },
+  {
+   "group": "generated",
+   "name": "int32 >= (50%)",
+   "rows": 2000000,
+   "matched": 999497,
+   "share": 0.4997,
+   "today": {
+    "median": 23.859,
+    "p99": 33.952
+   },
+   "js": {
+    "median": 23.884,
+    "p99": 33.931
+   },
+   "scalar": {
+    "median": 5.4,
+    "p99": 15.25
+   },
+   "simd": {
+    "median": 3.545,
+    "p99": 13.377
+   },
+   "speedup": 6.7,
+   "vsScalar": 1.5
+  },
+  {
+   "group": "generated",
+   "name": "date BETWEEN (10%)",
+   "rows": 2000000,
+   "matched": 200524,
+   "share": 0.1003,
+   "today": {
+    "median": 32.439,
+    "p99": 37.48
+   },
+   "js": {
+    "median": 22.86,
+    "p99": 32.987
+   },
+   "scalar": {
+    "median": 4.474,
+    "p99": 14.335
+   },
+   "simd": {
+    "median": 2.617,
+    "p99": 12.395
+   },
+   "speedup": 12.4,
+   "vsScalar": 1.7
+  },
+  {
+   "group": "generated",
+   "name": "dict = AND double < (0.5%)",
+   "rows": 2000000,
+   "matched": 10059,
+   "share": 0.005,
+   "today": {
+    "median": 34.451,
+    "p99": 44.503
+   },
+   "js": {
+    "median": 32.97,
+    "p99": 43.597
+   },
+   "scalar": {
+    "median": 4.754,
+    "p99": 14.608
+   },
+   "simd": {
+    "median": 1.704,
+    "p99": 1.818
+   },
+   "speedup": 20.2,
+   "vsScalar": 2.8
+  },
+  {
+   "group": "generated",
+   "name": "dict LIKE AND int < (1%)",
+   "rows": 2000000,
+   "matched": 19949,
+   "share": 0.01,
+   "today": {
+    "median": 48.958,
+    "p99": 55.785
+   },
+   "js": {
+    "median": 46.523,
+    "p99": 57.354
+   },
+   "scalar": {
+    "median": 4.364,
+    "p99": 4.545
+   },
+   "simd": {
+    "median": 1.863,
+    "p99": 2.072
+   },
+   "speedup": 26.3,
+   "vsScalar": 2.3
+  },
+  {
+   "group": "generated",
+   "name": "double < OR dict = (2%)",
+   "rows": 2000000,
+   "matched": 39954,
+   "share": 0.02,
+   "today": {
+    "median": 57.596,
+    "p99": 58.824
+   },
+   "js": {
+    "median": 46.982,
+    "p99": 59.391
+   },
+   "scalar": {
+    "median": 4.897,
+    "p99": 5.144
+   },
+   "simd": {
+    "median": 1.851,
+    "p99": 1.999
+   },
+   "speedup": 31.1,
+   "vsScalar": 2.6
+  },
+  {
+   "group": "generated",
+   "name": "int < AND double < OR text = (5.5%)",
+   "rows": 2000000,
+   "matched": 119364,
+   "share": 0.0597,
+   "today": {
+    "median": 96.181,
+    "p99": 107.807
+   },
+   "js": {
+    "median": 104.848,
+    "p99": 106.321
+   },
+   "scalar": {
+    "median": 25.184,
+    "p99": 26.017
+   },
+   "simd": {
+    "median": 12.151,
+    "p99": 12.29
+   },
+   "speedup": 7.9,
+   "vsScalar": 2.1
+  },
+  {
+   "group": "mixed-10m.parquet",
+   "name": "sparse_005 = 'alpha' (dict, 1.2%)",
+   "rows": 10000000,
+   "matched": 125182,
+   "share": 0.0125,
+   "today": {
+    "median": 177.77,
+    "p99": 213.783
+   },
+   "js": {
+    "median": 172.266,
+    "p99": 198.637
+   },
+   "scalar": {
+    "median": 9.442,
+    "p99": 9.657
+   },
+   "simd": {
+    "median": 4.167,
+    "p99": 4.422
+   },
+   "speedup": 42.7,
+   "vsScalar": 2.3
+  },
+  {
+   "group": "mixed-10m.parquet",
+   "name": "sparse_005 IS NULL (80%)",
+   "rows": 10000000,
+   "matched": 7999661,
+   "share": 0.8,
+   "today": {
+    "median": 154.14,
+    "p99": 168.696
+   },
+   "js": {
+    "median": 162.135,
+    "p99": 175.477
+   },
+   "scalar": {
+    "median": 31.481,
+    "p99": 45.894
+   },
+   "simd": {
+    "median": 18.058,
+    "p99": 49.697
+   },
+   "speedup": 8.5,
+   "vsScalar": 1.7
+  },
+  {
+   "group": "mixed-10m.parquet",
+   "name": "cat_s_003 = 'country-03' (dict, 7.7%)",
+   "rows": 10000000,
+   "matched": 770240,
+   "share": 0.077,
+   "today": {
+    "median": 176.901,
+    "p99": 204.679
+   },
+   "js": {
+    "median": 200.452,
+    "p99": 220.591
+   },
+   "scalar": {
+    "median": 12.519,
+    "p99": 30.147
+   },
+   "simd": {
+    "median": 7.316,
+    "p99": 24.57
+   },
+   "speedup": 24.2,
+   "vsScalar": 1.7
+  },
+  {
+   "group": "mixed-10m.parquet",
+   "name": "cat_s_003 LIKE 'country-1%' (dict, 31%)",
+   "rows": 10000000,
+   "matched": 2307284,
+   "share": 0.2307,
+   "today": {
+    "median": 302.843,
+    "p99": 338.526
+   },
+   "js": {
+    "median": 352.08,
+    "p99": 434.806
+   },
+   "scalar": {
+    "median": 31.624,
+    "p99": 87.532
+   },
+   "simd": {
+    "median": 9.627,
+    "p99": 44.696
+   },
+   "speedup": 31.5,
+   "vsScalar": 3.3
+  },
+  {
+   "group": "mixed-10m.parquet",
+   "name": "metric_f_000 < 10 (1%)",
+   "rows": 10000000,
+   "matched": 100006,
+   "share": 0.01,
+   "today": {
+    "median": 159.001,
+    "p99": 190.479
+   },
+   "js": {
+    "median": 163.144,
+    "p99": 172.589
+   },
+   "scalar": {
+    "median": 17.268,
+    "p99": 17.512
+   },
+   "simd": {
+    "median": 8.336,
+    "p99": 8.866
+   },
+   "speedup": 19.1,
+   "vsScalar": 2.1
+  },
+  {
+   "group": "mixed-10m.parquet",
+   "name": "metric_f_000 BETWEEN 100 AND 199.99 (10%)",
+   "rows": 10000000,
+   "matched": 1001040,
+   "share": 0.1001,
+   "today": {
+    "median": 186.191,
+    "p99": 220.258
+   },
+   "js": {
+    "median": 194.288,
+    "p99": 196.228
+   },
+   "scalar": {
+    "median": 28.052,
+    "p99": 53.085
+   },
+   "simd": {
+    "median": 12.296,
+    "p99": 30.792
+   },
+   "speedup": 15.1,
+   "vsScalar": 2.3
+  },
+  {
+   "group": "mixed-10m.parquet",
+   "name": "metric_f_000 < 500 (50%)",
+   "rows": 10000000,
+   "matched": 4998987,
+   "share": 0.4999,
+   "today": {
+    "median": 222.418,
+    "p99": 277.81
+   },
+   "js": {
+    "median": 219.628,
+    "p99": 244.574
+   },
+   "scalar": {
+    "median": 26.321,
+    "p99": 51.65
+   },
+   "simd": {
+    "median": 17.673,
+    "p99": 44.445
+   },
+   "speedup": 12.6,
+   "vsScalar": 1.5
+  },
+  {
+   "group": "mixed-10m.parquet",
+   "name": "count_l_000 = 3 (22%)",
+   "rows": 10000000,
+   "matched": 2242065,
+   "share": 0.2242,
+   "today": {
+    "median": 149.41,
+    "p99": 174.42
+   },
+   "js": {
+    "median": 166.368,
+    "p99": 211.098
+   },
+   "scalar": {
+    "median": 19.365,
+    "p99": 45.697
+   },
+   "simd": {
+    "median": 13.112,
+    "p99": 38.464
+   },
+   "speedup": 11.4,
+   "vsScalar": 1.5
+  },
+  {
+   "group": "mixed-10m.parquet",
+   "name": "hi_s_000 LIKE 'ab%' (plain, 0.4%)",
+   "rows": 10000000,
+   "matched": 39356,
+   "share": 0.0039,
+   "today": {
+    "median": 441.299,
+    "p99": 447.314
+   },
+   "js": {
+    "median": 438.039,
+    "p99": 442.922
+   },
+   "scalar": {
+    "median": 43.813,
+    "p99": 46.342
+   },
+   "simd": {
+    "median": 46.097,
+    "p99": 52.7
+   },
+   "speedup": 9.6,
+   "vsScalar": 1
+  },
+  {
+   "group": "mixed-10m.parquet",
+   "name": "hi_s_000 < '03' (plain, 1.2%)",
+   "rows": 10000000,
+   "matched": 117708,
+   "share": 0.0118,
+   "today": {
+    "median": 380.862,
+    "p99": 384.515
+   },
+   "js": {
+    "median": 375.748,
+    "p99": 400.074
+   },
+   "scalar": {
+    "median": 37.635,
+    "p99": 38.517
+   },
+   "simd": {
+    "median": 38.663,
+    "p99": 39.12
+   },
+   "speedup": 9.9,
+   "vsScalar": 1
+  },
+  {
+   "group": "mixed-10m.parquet",
+   "name": "day_d_000 BETWEEN (10%)",
+   "rows": 10000000,
+   "matched": 1160818,
+   "share": 0.1161,
+   "today": {
+    "median": 200.68,
+    "p99": 203.209
+   },
+   "js": {
+    "median": 201.88,
+    "p99": 209.227
+   },
+   "scalar": {
+    "median": 22.326,
+    "p99": 48.746
+   },
+   "simd": {
+    "median": 13.066,
+    "p99": 38.022
+   },
+   "speedup": 15.4,
+   "vsScalar": 1.7
+  },
+  {
+   "group": "mixed-10m.parquet",
+   "name": "sparse_005 = AND metric < 500 (0.6%)",
+   "rows": 10000000,
+   "matched": 62468,
+   "share": 0.0062,
+   "today": {
+    "median": 189.535,
+    "p99": 200.12
+   },
+   "js": {
+    "median": 208.375,
+    "p99": 214.814
+   },
+   "scalar": {
+    "median": 23.538,
+    "p99": 23.954
+   },
+   "simd": {
+    "median": 9.108,
+    "p99": 9.475
+   },
+   "speedup": 20.8,
+   "vsScalar": 2.6
+  },
+  {
+   "group": "mixed-10m.parquet",
+   "name": "cat_s_003 = OR metric < 10 (8.6%)",
+   "rows": 10000000,
+   "matched": 862597,
+   "share": 0.0863,
+   "today": {
+    "median": 335.861,
+    "p99": 348.676
+   },
+   "js": {
+    "median": 349.759,
+    "p99": 368.502
+   },
+   "scalar": {
+    "median": 27.84,
+    "p99": 44.867
+   },
+   "simd": {
+    "median": 12.415,
+    "p99": 37.818
+   },
+   "speedup": 27.1,
+   "vsScalar": 2.2
+  }
+ ]
+}

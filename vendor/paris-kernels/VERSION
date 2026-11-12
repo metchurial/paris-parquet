@@ -1,0 +1,5 @@
+repository: metchurial/paris-kernels
+tag: v0.1.0
+commit: d48e1490daed0b39f3d8f9e8871606c296b2086a
+clang: Homebrew clang version 23.1.4
+sha256: b5050138640b1ee4b6306f378441d7557ae90f6afcdc33b016274b4d71081ce0

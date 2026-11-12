@@ -1,0 +1,494 @@
+-- Recorded by tools/oracles/record-oracle.mjs from PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) (container metchurial-pg18, database paris_conf_refused made afresh, UTF8 with the builtin C.UTF-8 locale: text ordered by code point, as COLLATE "C"; session TimeZone UTC, DateStyle ISO, extra_float_digits 1; one psql session per file, \gdesc + COPY TO STDOUT) on 2026-11-04
+-- command: node tools/oracles/record-oracle.mjs --postgres tests/conformance/core-pg/sets-rows-arrays.sql --timeout 20
+
+-- !query
+SELECT g FROM generate_series(1, 3) g ORDER BY g
+-- !query schema
+struct<g:integer>
+-- !query output
+1
+2
+3
+
+
+-- !query
+SELECT g, ordinality FROM generate_series(10, 30, 10) WITH ORDINALITY g ORDER BY g
+-- !query schema
+struct<g:integer,ordinality:bigint>
+-- !query output
+10	1
+20	2
+30	3
+
+
+-- !query
+SELECT x, y FROM generate_series(1, 2) x, generate_series(x, 2) y ORDER BY x, y
+-- !query schema
+struct<x:integer,y:integer>
+-- !query output
+1	1
+1	2
+2	2
+
+
+-- !query
+SELECT t FROM generate_series('2024-01-31'::timestamp, '2024-04-30', '1 month') t ORDER BY t
+-- !query schema
+struct<t:timestamp without time zone>
+-- !query output
+2024-01-31 00:00:00
+2024-02-29 00:00:00
+2024-03-29 00:00:00
+2024-04-29 00:00:00
+
+
+-- !query
+SELECT generate_series(1, 3) AS n
+-- !query schema
+struct<n:integer>
+-- !query output
+1
+2
+3
+
+
+-- !query
+SELECT a, generate_series(1, a) AS n FROM (VALUES (1), (3), (0)) AS v(a) ORDER BY a, n
+-- !query schema
+struct<a:integer,n:integer>
+-- !query output
+1	1
+3	1
+3	2
+3	3
+
+
+-- !query
+SELECT a, generate_series(1, a) * 10 AS n FROM (VALUES (2)) AS v(a) ORDER BY n
+-- !query schema
+struct<a:integer,n:integer>
+-- !query output
+2	10
+2	20
+
+
+-- !query
+SELECT a, generate_series(1, a)::text AS t FROM (VALUES (2)) AS v(a) ORDER BY t
+-- !query schema
+struct<a:integer,t:text>
+-- !query output
+2	1
+2	2
+
+
+-- !query
+SELECT a, s FROM (VALUES (1), (2)) AS v(a), LATERAL generate_series(a, 2) s ORDER BY a, s
+-- !query schema
+struct<a:integer,s:integer>
+-- !query output
+1	1
+1	2
+2	2
+
+
+-- !query
+SELECT regexp_matches('abcabc', '(b)(c)', 'g') AS m
+-- !query schema
+struct<m:text[]>
+-- !query output
+{b,c}
+{b,c}
+
+
+-- !query
+SELECT regexp_matches('foobarbequebaz', '(bar)(beque)') AS m
+-- !query schema
+struct<m:text[]>
+-- !query output
+{bar,beque}
+
+
+-- !query
+SELECT regexp_matches('abc', 'x') AS none
+-- !query schema
+struct<none:text[]>
+-- !query output
+
+
+
+-- !query
+SELECT s, regexp_matches(s, '\d+', 'g') AS n FROM (VALUES ('a1b22'), ('c'), ('333')) AS t(s) ORDER BY s, n
+-- !query schema
+struct<s:text,n:text[]>
+-- !query output
+333	{333}
+a1b22	{1}
+a1b22	{22}
+
+
+-- !query
+SELECT m, n FROM regexp_matches('a1b22c333', '(\d)(\d*)', 'g') WITH ORDINALITY AS r(m, n) ORDER BY n
+-- !query schema
+struct<m:text[],n:bigint>
+-- !query output
+{1,""}	1
+{2,2}	2
+{3,33}	3
+
+
+-- !query
+SELECT u, n FROM unnest(ARRAY['b', NULL, 'a']) WITH ORDINALITY AS t(u, n) ORDER BY n
+-- !query schema
+struct<u:text,n:bigint>
+-- !query output
+b	1
+NULL	2
+a	3
+
+
+-- !query
+SELECT unnest(ARRAY[3, 1, 2]) AS u ORDER BY u
+-- !query schema
+struct<u:integer>
+-- !query output
+1
+2
+3
+
+
+-- !query
+SELECT x FROM unnest('{fred,"jim bob",NULL}'::text[]) AS x ORDER BY x
+-- !query schema
+struct<x:text>
+-- !query output
+fred
+jim bob
+NULL
+
+
+-- !query
+SELECT regexp_split_to_table('a,b,,c', ',') AS part
+-- !query schema
+struct<part:text>
+-- !query output
+a
+b
+
+c
+
+
+-- !query
+SELECT l FROM lower('ABC') AS l
+-- !query schema
+struct<l:text>
+-- !query output
+abc
+
+
+-- !query
+SELECT ROW(1, 'a') AS r, ROW(1, NULL, 'x y', true, '', 2.50, 'q"t') AS quoted, ROW() AS empty
+-- !query schema
+struct<r:record,quoted:record,empty:record>
+-- !query output
+(1,a)	(1,,"x y",t,"",2.50,"q""t")	()
+
+
+-- !query
+SELECT t FROM (SELECT 1 AS a, 'x' AS b) AS t
+-- !query schema
+struct<t:record>
+-- !query output
+(1,x)
+
+
+-- !query
+SELECT t, t IS NULL AS all_null, t IS NOT NULL AS none_null FROM (VALUES (1, NULL), (NULL, NULL), (2, 3)) AS t(a, b) ORDER BY a
+-- !query schema
+struct<t:record,all_null:boolean,none_null:boolean>
+-- !query output
+(1,)	false	false
+(2,3)	false	true
+(,)	true	false
+
+
+-- !query
+SELECT count(DISTINCT (a, b)) AS n FROM (VALUES (1, 2), (1, 2), (1, 3), (NULL, NULL), (NULL, NULL)) AS t(a, b)
+-- !query schema
+struct<n:bigint>
+-- !query output
+3
+
+
+-- !query
+SELECT max(ROW(a, b)) AS hi, min(ROW(b, a)) AS lo FROM (VALUES (1, 2), (2, 1), (2, 0)) AS t(a, b)
+-- !query schema
+struct<hi:record,lo:record>
+-- !query output
+(2,1)	(0,2)
+
+
+-- !query
+SELECT x FROM (VALUES (ROW(1, 2)), (ROW(1, 3))) AS u(x) UNION SELECT x FROM (VALUES (ROW(1, 2)), (ROW(1, 4))) AS w(x) ORDER BY 1
+-- !query schema
+struct<x:record>
+-- !query output
+(1,2)
+(1,3)
+(1,4)
+
+
+-- !query
+SELECT ROW(1, 2) < ROW(1, 3) AS lt, ROW(1, NULL) = ROW(1, NULL) AS unknown_eq
+-- !query schema
+struct<lt:boolean,unknown_eq:boolean>
+-- !query output
+true	NULL
+
+
+-- !query
+SELECT ARRAY[1, 2] || ARRAY[3] AS cat, ARRAY[1] || 2 AS app, 0 || ARRAY[1] AS pre, ARRAY[1, 2] || NULL AS null_array, NULL::int[] || 3 AS onto_null, ARRAY[1] || NULL::int AS null_elem
+-- !query schema
+struct<cat:integer[],app:integer[],pre:integer[],null_array:integer[],onto_null:integer[],null_elem:integer[]>
+-- !query output
+{1,2,3}	{1,2}	{0,1}	{1,2}	{3}	{1,NULL}
+
+
+-- !query
+SELECT ARRAY[1.5] || 2 AS widened, ARRAY['a'] || '{b,c}' AS literal, ARRAY[1] || 2::bigint AS big
+-- !query schema
+struct<widened:numeric[],literal:text[],big:bigint[]>
+-- !query output
+{1.5,2}	{a,b,c}	{1,2}
+
+
+-- !query
+SELECT ARRAY[1, NULL] @> ARRAY[1] AS has, ARRAY[1, NULL] @> ARRAY[NULL::int] AS has_null, ARRAY[1, 2] <@ ARRAY[2, 1, 3] AS within, ARRAY[1, 2] && ARRAY[2] AS overlap, ARRAY[1] && ARRAY[2] AS apart, '{}'::int[] @> '{}' AS empties
+-- !query schema
+struct<has:boolean,has_null:boolean,within:boolean,overlap:boolean,apart:boolean,empties:boolean>
+-- !query output
+true	false	true	true	false	true
+
+
+-- !query
+SELECT '{1, 2 ,NULL}'::int[] AS ints, '{"a b",c\,d, null ,"NULL"}'::text[] AS texts, '{}'::int[] AS empty, ARRAY[1, 2]::text[] AS as_text
+-- !query schema
+struct<ints:integer[],texts:text[],empty:integer[],as_text:text[]>
+-- !query output
+{1,2,NULL}	{"a b","c,d",NULL,"NULL"}	{}	{1,2}
+
+
+-- !query
+SELECT ARRAY[1, 2] = '{1,2}' AS eq, ARRAY[1, 2] < '{1,3}' AS lt
+-- !query schema
+struct<eq:boolean,lt:boolean>
+-- !query output
+true	true
+
+
+-- !query
+SELECT NULL::int = ANY ('{}'::int[]) AS any_empty, NULL::int = ALL ('{}'::int[]) AS all_empty, 1 = ANY (NULL::int[]) AS null_array, 1 = ANY ('{2,NULL}'::int[]) AS unknown, 1 = ANY ('{1,2}') AS found
+-- !query schema
+struct<any_empty:boolean,all_empty:boolean,null_array:boolean,unknown:boolean,found:boolean>
+-- !query output
+false	true	NULL	NULL	true
+
+
+-- !query
+SELECT 1 = ANY (array_agg(f1)) AS found, 5 > ALL (array_agg(f1)) AS above FROM (VALUES (1), (2)) AS t(f1)
+-- !query schema
+struct<found:boolean,above:boolean>
+-- !query output
+true	true
+
+
+-- !query
+SELECT div('inf'::numeric, 2) AS d1, div(2, 'inf'::numeric) AS d2, div('inf'::numeric, 'inf') AS d3, div('nan'::numeric, 1) AS d4
+-- !query schema
+struct<d1:numeric,d2:numeric,d3:numeric,d4:numeric>
+-- !query output
+Infinity	0	NaN	NaN
+
+
+-- !query
+SELECT mod('inf'::numeric, 2) AS m1, mod(5::numeric, '-inf') AS m2, mod('nan'::numeric, 2) AS m3, gcd('nan'::numeric, 1) AS g, lcm(1::numeric, 'inf') AS l
+-- !query schema
+struct<m1:numeric,m2:numeric,m3:numeric,g:numeric,l:numeric>
+-- !query output
+NaN	5	NaN	NaN	NaN
+
+
+-- !query
+SELECT width_bucket('inf'::numeric, 1, 10, 10) AS above, width_bucket('-inf'::numeric, 1, 10, 10) AS below, width_bucket('inf'::numeric, 10, 1, 10) AS down
+-- !query schema
+struct<above:integer,below:integer,down:integer>
+-- !query output
+11	0	0
+
+
+-- !query
+SELECT width_bucket(10.5::float8, -1.797e+308::float8, 1.797e+308::float8, 3) AS huge, width_bucket(0::float8, 1.797e+308::float8, -1.797e+308::float8, 4) AS huge_down
+-- !query schema
+struct<huge:integer,huge_down:integer>
+-- !query output
+2	3
+
+
+-- !query
+SELECT var_pop(x) AS vp, var_samp(x) AS vs, stddev_pop(x) AS sp, stddev_samp(x) AS ss FROM (VALUES (1::numeric), ('inf')) AS t(x)
+-- !query schema
+struct<vp:numeric,vs:numeric,sp:numeric,ss:numeric>
+-- !query output
+NaN	NaN	NaN	NaN
+
+
+-- !query
+SELECT var_samp(x) AS one, var_pop(x) AS pop FROM (VALUES ('nan'::numeric)) AS t(x)
+-- !query schema
+struct<one:numeric,pop:numeric>
+-- !query output
+NULL	NaN
+
+
+-- !query
+SELECT length((9e131071 + 1)::text) AS digits, (9e131071 - 9e131071) AS zero
+-- !query schema
+struct<digits:integer,zero:numeric>
+-- !query output
+131072	0
+
+
+-- !query
+SELECT x, y, s FROM (VALUES (1), (2)) AS a(x) CROSS JOIN (generate_series(10, 10) AS b(y) CROSS JOIN LATERAL (SELECT a.x + b.y AS s) AS ss) ORDER BY x
+-- !query schema
+struct<x:integer,y:integer,s:integer>
+-- !query output
+1	10	11
+2	10	12
+
+
+-- !query
+SELECT a.x, v.y FROM (VALUES (1), (2)) AS a(x), LATERAL (VALUES (a.x * 10), (a.x * 100)) AS v(y) ORDER BY 1, 2
+-- !query schema
+struct<x:integer,y:integer>
+-- !query output
+1	10
+1	100
+2	20
+2	200
+
+
+-- !query
+SELECT substring('abc' SIMILAR 'a#"b#"c' ESCAPE '#') AS sim, substring('abcdef' SIMILAR '%#"c_e#"%' ESCAPE '#') AS mid
+-- !query schema
+struct<sim:text,mid:text>
+-- !query output
+b	cde
+
+
+-- !query
+SELECT p FROM (VALUES (1)) AS t(x) CROSS JOIN LATERAL (SELECT 1 AS p) AS x LIMIT 0
+-- !query schema
+struct<p:integer>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM (VALUES (1)) AS x(a) CROSS JOIN (generate_series(2, 2) AS x(b) CROSS JOIN LATERAL (SELECT x.b) AS ss)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P09: table reference "x" is ambiguous
+
+
+-- !query
+SELECT '{1'::int[] AS broken
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22P02: malformed array literal: "{1"
+
+
+-- !query
+SELECT ARRAY[1]::int[] @> ARRAY[1::bigint] AS mixed
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42883: operator does not exist: integer[] @> bigint[]
+
+
+-- !query
+SELECT width_bucket('NaN', 3.0, 4.0, 888) AS nan_operand
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2201G: operand, lower bound, and upper bound cannot be NaN
+
+
+-- !query
+SELECT width_bucket(0.0::numeric, 'Infinity'::numeric, 5, 10) AS inf_bound
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2201G: lower and upper bounds must be finite
+
+
+-- !query
+SELECT variance(a) FROM (VALUES (9e131071), (-9e131071)) AS t(a)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22003: value overflows numeric format
+
+
+-- !query
+SELECT percentile_cont(0.5 ORDER BY 1) WITHIN GROUP (ORDER BY x) FROM generate_series(1, 5) x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: cannot use multiple ORDER BY clauses with WITHIN GROUP
+
+
+-- !query
+SELECT sum(generate_series(1, 2)) AS inside_aggregate
+-- !query schema
+struct<>
+-- !query output
+ERROR:  0A000: aggregate function calls cannot contain set-returning function calls
+
+
+-- !query
+SELECT count(*), generate_series(1, 2) AS beside_aggregate FROM (VALUES (1)) AS t(a)
+-- !query schema
+struct<count:bigint,beside_aggregate:integer>
+-- !query output
+1	1
+1	2
+
+
+-- !query
+SELECT generate_series(1, 2) AS a, generate_series(1, 3) AS b
+-- !query schema
+struct<a:integer,b:integer>
+-- !query output
+1	1
+2	2
+NULL	3
+
+
+-- !query
+SELECT (1, 2) IN (SELECT 1, 2) AS row_in_subquery
+-- !query schema
+struct<row_in_subquery:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT ARRAY[ARRAY[1, 2], ARRAY[3, 4]] AS two_dimensions
+-- !query schema
+struct<two_dimensions:integer[]>
+-- !query output
+{{1,2},{3,4}}
+
+

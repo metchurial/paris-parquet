@@ -1,0 +1,3808 @@
+-- Recorded by tools/oracles/record-oracle.mjs from PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) (container metchurial-pg18, database paris_conformance made afresh, UTF8 with the builtin C.UTF-8 locale: text ordered by code point, as COLLATE "C"; session TimeZone UTC, DateStyle ISO, extra_float_digits 1; one psql session per file, \gdesc + COPY TO STDOUT) on 2026-11-02
+-- command: node tools/oracles/record-oracle.mjs --postgres tests/conformance/regress-pg/strings.sql --timeout 30
+
+-- !query
+SELECT 'first line'
+' - next line'
+	' - third line'
+	AS "Three lines to one"
+-- !query schema
+struct<Three lines to one:text>
+-- !query output
+first line - next line - third line
+
+
+-- !query
+SELECT 'first line'
+' - next line' /* this comment is not allowed here */
+' - third line'
+	AS "Illegal comment within continuation"
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: syntax error at or near "' - third line'"
+
+
+-- !query
+SELECT U&'d\0061t\+000061' AS U&"d\0061t\+000061"
+-- !query schema
+struct<data:text>
+-- !query output
+data
+
+
+-- !query
+SELECT U&'d!0061t\+000061' UESCAPE '!' AS U&"d*0061t\+000061" UESCAPE '*'
+-- !query schema
+struct<dat\+000061:text>
+-- !query output
+dat\+000061
+
+
+-- !query
+SELECT U&'a\\b' AS "a\b"
+-- !query schema
+struct<a\b:text>
+-- !query output
+a\b
+
+
+-- !query
+SELECT U&' \' UESCAPE '!' AS "tricky"
+-- !query schema
+struct<tricky:text>
+-- !query output
+ \
+
+
+-- !query
+SELECT 'tricky' AS U&"\" UESCAPE '!'
+-- !query schema
+struct<\:text>
+-- !query output
+tricky
+
+
+-- !query
+SELECT U&'wrong: \061'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode escape
+
+
+-- !query
+SELECT U&'wrong: \+0061'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode escape
+
+
+-- !query
+SELECT U&'wrong: +0061' UESCAPE +
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: UESCAPE must be followed by a simple string literal at or near "+"
+
+
+-- !query
+SELECT U&'wrong: +0061' UESCAPE '+'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode escape character at or near "'+'"
+
+
+-- !query
+SELECT U&'wrong: \db99'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode surrogate pair
+
+
+-- !query
+SELECT U&'wrong: \db99xy'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode surrogate pair
+
+
+-- !query
+SELECT U&'wrong: \db99\\'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode surrogate pair
+
+
+-- !query
+SELECT U&'wrong: \db99\0061'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode surrogate pair
+
+
+-- !query
+SELECT U&'wrong: \+00db99\+000061'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode surrogate pair
+
+
+-- !query
+SELECT U&'wrong: \+2FFFFF'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode escape value
+
+
+-- !query
+SELECT E'd\u0061t\U00000061' AS "data"
+-- !query schema
+struct<data:text>
+-- !query output
+data
+
+
+-- !query
+SELECT E'a\\b' AS "a\b"
+-- !query schema
+struct<a\b:text>
+-- !query output
+a\b
+
+
+-- !query
+SELECT E'wrong: \u061'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22025: invalid Unicode escape
+
+
+-- !query
+SELECT E'wrong: \U0061'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22025: invalid Unicode escape
+
+
+-- !query
+SELECT E'wrong: \udb99'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode surrogate pair at or near "'"
+
+
+-- !query
+SELECT E'wrong: \udb99xy'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode surrogate pair at or near "x"
+
+
+-- !query
+SELECT E'wrong: \udb99\\'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode surrogate pair at or near "\"
+
+
+-- !query
+SELECT E'wrong: \udb99\u0061'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode surrogate pair at or near "\u0061"
+
+
+-- !query
+SELECT E'wrong: \U0000db99\U00000061'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode surrogate pair at or near "\U00000061"
+
+
+-- !query
+SELECT E'wrong: \U002FFFFF'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode escape value at or near "\U002FFFFF"
+
+
+-- !query
+SELECT U&'wrong: +0061' UESCAPE '+'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode escape character at or near "'+'"
+
+
+-- !query
+SELECT E'\\xDeAdBeEf'::bytea
+-- !query schema
+struct<bytea:bytea>
+-- !query output
+\xdeadbeef
+
+
+-- !query
+SELECT E'\\x De Ad Be Ef '::bytea
+-- !query schema
+struct<bytea:bytea>
+-- !query output
+\xdeadbeef
+
+
+-- !query
+SELECT E'\\xDeAdBeE'::bytea
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid hexadecimal data: odd number of digits
+
+
+-- !query
+SELECT E'\\xDeAdBeEx'::bytea
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid hexadecimal digit: "x"
+
+
+-- !query
+SELECT E'\\xDe00BeEf'::bytea
+-- !query schema
+struct<bytea:bytea>
+-- !query output
+\xde00beef
+
+
+-- !query
+SELECT E'DeAdBeEf'::bytea
+-- !query schema
+struct<bytea:bytea>
+-- !query output
+\x4465416442654566
+
+
+-- !query
+SELECT E'De\\000dBeEf'::bytea
+-- !query schema
+struct<bytea:bytea>
+-- !query output
+\x4465006442654566
+
+
+-- !query
+SELECT E'De\123dBeEf'::bytea
+-- !query schema
+struct<bytea:bytea>
+-- !query output
+\x4465536442654566
+
+
+-- !query
+SELECT E'De\\123dBeEf'::bytea
+-- !query schema
+struct<bytea:bytea>
+-- !query output
+\x4465536442654566
+
+
+-- !query
+SELECT E'De\\678dBeEf'::bytea
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22P02: invalid input syntax for type bytea
+
+
+-- !query
+SELECT reverse(''::bytea)
+-- !query schema
+struct<reverse:bytea>
+-- !query output
+\x
+
+
+-- !query
+SELECT reverse('\xaa'::bytea)
+-- !query schema
+struct<reverse:bytea>
+-- !query output
+\xaa
+
+
+-- !query
+SELECT reverse('\xabcd'::bytea)
+-- !query schema
+struct<reverse:bytea>
+-- !query output
+\xcdab
+
+
+-- !query
+SELECT E'\\xDeAdBeEf'::bytea
+-- !query schema
+struct<bytea:bytea>
+-- !query output
+\xdeadbeef
+
+
+-- !query
+SELECT E'\\x De Ad Be Ef '::bytea
+-- !query schema
+struct<bytea:bytea>
+-- !query output
+\xdeadbeef
+
+
+-- !query
+SELECT E'\\xDe00BeEf'::bytea
+-- !query schema
+struct<bytea:bytea>
+-- !query output
+\xde00beef
+
+
+-- !query
+SELECT E'DeAdBeEf'::bytea
+-- !query schema
+struct<bytea:bytea>
+-- !query output
+\x4465416442654566
+
+
+-- !query
+SELECT E'De\\000dBeEf'::bytea
+-- !query schema
+struct<bytea:bytea>
+-- !query output
+\x4465006442654566
+
+
+-- !query
+SELECT E'De\\123dBeEf'::bytea
+-- !query schema
+struct<bytea:bytea>
+-- !query output
+\x4465536442654566
+
+
+-- !query
+SELECT CAST(f1 AS text) AS "text(char)" FROM CHAR_TBL
+-- !query schema
+struct<text(char):text>
+-- !query output
+a
+ab
+abcd
+abcd
+
+
+-- !query
+SELECT CAST(f1 AS text) AS "text(varchar)" FROM VARCHAR_TBL
+-- !query schema
+struct<text(varchar):text>
+-- !query output
+a
+ab
+abcd
+abcd
+
+
+-- !query
+SELECT CAST(name 'namefield' AS text) AS "text(name)"
+-- !query schema
+struct<text(name):text>
+-- !query output
+namefield
+
+
+-- !query
+SELECT CAST(f1 AS char(10)) AS "char(text)" FROM TEXT_TBL
+-- !query schema
+struct<char(text):character(10)>
+-- !query output
+doh!      
+hi de ho n
+
+
+-- !query
+SELECT CAST(f1 AS char(20)) AS "char(text)" FROM TEXT_TBL
+-- !query schema
+struct<char(text):character(20)>
+-- !query output
+doh!                
+hi de ho neighbor   
+
+
+-- !query
+SELECT CAST(f1 AS char(10)) AS "char(varchar)" FROM VARCHAR_TBL
+-- !query schema
+struct<char(varchar):character(10)>
+-- !query output
+a         
+ab        
+abcd      
+abcd      
+
+
+-- !query
+SELECT CAST(name 'namefield' AS char(10)) AS "char(name)"
+-- !query schema
+struct<char(name):character(10)>
+-- !query output
+namefield 
+
+
+-- !query
+SELECT CAST(f1 AS varchar) AS "varchar(text)" FROM TEXT_TBL
+-- !query schema
+struct<varchar(text):character varying>
+-- !query output
+doh!
+hi de ho neighbor
+
+
+-- !query
+SELECT CAST(f1 AS varchar) AS "varchar(char)" FROM CHAR_TBL
+-- !query schema
+struct<varchar(char):character varying>
+-- !query output
+a
+ab
+abcd
+abcd
+
+
+-- !query
+SELECT CAST(name 'namefield' AS varchar) AS "varchar(name)"
+-- !query schema
+struct<varchar(name):character varying>
+-- !query output
+namefield
+
+
+-- !query
+SELECT TRIM(BOTH FROM '  bunch o blanks  ') = 'bunch o blanks' AS "bunch o blanks"
+-- !query schema
+struct<bunch o blanks:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT TRIM(LEADING FROM '  bunch o blanks  ') = 'bunch o blanks  ' AS "bunch o blanks  "
+-- !query schema
+struct<bunch o blanks  :boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT TRIM(TRAILING FROM '  bunch o blanks  ') = '  bunch o blanks' AS "  bunch o blanks"
+-- !query schema
+struct<  bunch o blanks:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT TRIM(BOTH 'x' FROM 'xxxxxsome Xsxxxxx') = 'some Xs' AS "some Xs"
+-- !query schema
+struct<some Xs:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT SUBSTRING('1234567890' FROM 3) = '34567890' AS "34567890"
+-- !query schema
+struct<34567890:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT SUBSTRING('1234567890' FROM 4 FOR 3) = '456' AS "456"
+-- !query schema
+struct<456:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT SUBSTRING('string' FROM 2 FOR 2147483646) AS "tring"
+-- !query schema
+struct<tring:text>
+-- !query output
+tring
+
+
+-- !query
+SELECT SUBSTRING('string' FROM -10 FOR 2147483646) AS "string"
+-- !query schema
+struct<string:text>
+-- !query output
+string
+
+
+-- !query
+SELECT SUBSTRING('string' FROM -10 FOR -2147483646) AS "error"
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22011: negative substring length not allowed
+
+
+-- !query
+SELECT SUBSTRING('abcdefg' SIMILAR 'a#"(b_d)#"%' ESCAPE '#') AS "bcd"
+-- !query schema
+struct<bcd:text>
+-- !query output
+bcd
+
+
+-- !query
+SELECT SUBSTRING('abcdefg' FROM 'a#"(b_d)#"%' FOR '#') AS "bcd"
+-- !query schema
+struct<bcd:text>
+-- !query output
+bcd
+
+
+-- !query
+SELECT SUBSTRING('abcdefg' SIMILAR '#"(b_d)#"%' ESCAPE '#') IS NULL AS "True"
+-- !query schema
+struct<True:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT SUBSTRING('abcdefg' SIMILAR '%' ESCAPE NULL) IS NULL AS "True"
+-- !query schema
+struct<True:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT SUBSTRING(NULL SIMILAR '%' ESCAPE '#') IS NULL AS "True"
+-- !query schema
+struct<True:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT SUBSTRING('abcdefg' SIMILAR NULL ESCAPE '#') IS NULL AS "True"
+-- !query schema
+struct<True:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT SUBSTRING('abcdefg' SIMILAR 'a#"%#"g' ESCAPE '#') AS "bcdef"
+-- !query schema
+struct<bcdef:text>
+-- !query output
+bcdef
+
+
+-- !query
+SELECT SUBSTRING('abcdefg' SIMILAR 'a*#"%#"g*' ESCAPE '#') AS "abcdefg"
+-- !query schema
+struct<abcdefg:text>
+-- !query output
+abcdefg
+
+
+-- !query
+SELECT SUBSTRING('abcdefg' SIMILAR 'a|b#"%#"g' ESCAPE '#') AS "bcdef"
+-- !query schema
+struct<bcdef:text>
+-- !query output
+bcdef
+
+
+-- !query
+SELECT SUBSTRING('abcdefg' SIMILAR 'a#"%#"x|g' ESCAPE '#') AS "bcdef"
+-- !query schema
+struct<bcdef:text>
+-- !query output
+bcdef
+
+
+-- !query
+SELECT SUBSTRING('abcdefg' SIMILAR 'a#"%|ab#"g' ESCAPE '#') AS "bcdef"
+-- !query schema
+struct<bcdef:text>
+-- !query output
+bcdef
+
+
+-- !query
+SELECT SUBSTRING('abcdefg' SIMILAR 'a*#"%#"g*#"x' ESCAPE '#') AS "error"
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2200C: SQL regular expression may not contain more than two escape-double-quote separators
+
+
+-- !query
+SELECT SUBSTRING('abcdefg' SIMILAR 'a#"%g' ESCAPE '#') AS "bcdefg"
+-- !query schema
+struct<bcdefg:text>
+-- !query output
+bcdefg
+
+
+-- !query
+SELECT SUBSTRING('abcdefg' SIMILAR 'a%g' ESCAPE '#') AS "abcdefg"
+-- !query schema
+struct<abcdefg:text>
+-- !query output
+abcdefg
+
+
+-- !query
+SELECT SUBSTRING('abcdefg' FROM 'c.e') AS "cde"
+-- !query schema
+struct<cde:text>
+-- !query output
+cde
+
+
+-- !query
+SELECT SUBSTRING('abcdefg' FROM 'b(.*)f') AS "cde"
+-- !query schema
+struct<cde:text>
+-- !query output
+cde
+
+
+-- !query
+SELECT SUBSTRING('foo' FROM 'foo(bar)?') IS NULL AS t
+-- !query schema
+struct<t:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'abcdefg' SIMILAR TO '_bcd%' AS true
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'abcdefg' SIMILAR TO 'bcd%' AS false
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'abcdefg' SIMILAR TO '_bcd#%' ESCAPE '#' AS false
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'abcd%' SIMILAR TO '_bcd#%' ESCAPE '#' AS true
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'abcdefg' SIMILAR TO '_bcd\%' AS false
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'abcd\efg' SIMILAR TO '_bcd\%' ESCAPE '' AS true
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'abcdefg' SIMILAR TO '_bcd%' ESCAPE NULL AS null
+-- !query schema
+struct<null:boolean>
+-- !query output
+NULL
+
+
+-- !query
+SELECT 'abcdefg' SIMILAR TO '_bcd#%' ESCAPE '##' AS error
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22025: invalid escape string
+
+
+-- !query
+SELECT regexp_replace('1112223333', E'(\\d{3})(\\d{3})(\\d{4})', E'(\\1) \\2-\\3')
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+(111) 222-3333
+
+
+-- !query
+SELECT regexp_replace('foobarrbazz', E'(.)\\1', E'X\\&Y', 'g')
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+fXooYbaXrrYbaXzzY
+
+
+-- !query
+SELECT regexp_replace('foobarrbazz', E'(.)\\1', E'X\\\\Y', 'g')
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+fX\YbaX\YbaX\Y
+
+
+-- !query
+SELECT regexp_replace('foobarrbazz', E'(.)\\1', E'X\\Y\\1Z\\')
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+fX\YoZ\barrbazz
+
+
+-- !query
+SELECT regexp_replace('AAA   BBB   CCC   ', E'\\s+', ' ', 'g')
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+AAA BBB CCC 
+
+
+-- !query
+SELECT regexp_replace('AAA', '^|$', 'Z', 'g')
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+ZAAAZ
+
+
+-- !query
+SELECT regexp_replace('AAA aaa', 'A+', 'Z', 'gi')
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+Z Z
+
+
+-- !query
+SELECT regexp_replace('AAA aaa', 'A+', 'Z', 'z')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid regular expression option: "z"
+
+
+-- !query
+SELECT regexp_replace('A PostgreSQL function', 'A|e|i|o|u', 'X', 1)
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+X PostgreSQL function
+
+
+-- !query
+SELECT regexp_replace('A PostgreSQL function', 'A|e|i|o|u', 'X', 1, 2)
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+A PXstgreSQL function
+
+
+-- !query
+SELECT regexp_replace('A PostgreSQL function', 'a|e|i|o|u', 'X', 1, 0, 'i')
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+X PXstgrXSQL fXnctXXn
+
+
+-- !query
+SELECT regexp_replace('A PostgreSQL function', 'a|e|i|o|u', 'X', 1, 1, 'i')
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+X PostgreSQL function
+
+
+-- !query
+SELECT regexp_replace('A PostgreSQL function', 'a|e|i|o|u', 'X', 1, 2, 'i')
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+A PXstgreSQL function
+
+
+-- !query
+SELECT regexp_replace('A PostgreSQL function', 'a|e|i|o|u', 'X', 1, 3, 'i')
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+A PostgrXSQL function
+
+
+-- !query
+SELECT regexp_replace('A PostgreSQL function', 'a|e|i|o|u', 'X', 1, 9, 'i')
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+A PostgreSQL function
+
+
+-- !query
+SELECT regexp_replace('A PostgreSQL function', 'A|e|i|o|u', 'X', 7, 0, 'i')
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+A PostgrXSQL fXnctXXn
+
+
+-- !query
+SELECT regexp_replace('A PostgreSQL function', 'a|e|i|o|u', 'X', 1, 1, 'g')
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+A PXstgreSQL function
+
+
+-- !query
+SELECT regexp_replace('A PostgreSQL function', 'a|e|i|o|u', 'X', -1, 0, 'i')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid value for parameter "start": -1
+
+
+-- !query
+SELECT regexp_replace('A PostgreSQL function', 'a|e|i|o|u', 'X', 1, -1, 'i')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid value for parameter "n": -1
+
+
+-- !query
+SELECT regexp_replace('A PostgreSQL function', 'a|e|i|o|u', 'X', '1')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid regular expression option: "1"
+
+
+-- !query
+SELECT regexp_count('123123123123123', '(12)3')
+-- !query schema
+struct<regexp_count:integer>
+-- !query output
+5
+
+
+-- !query
+SELECT regexp_count('123123123123', '123', 1)
+-- !query schema
+struct<regexp_count:integer>
+-- !query output
+4
+
+
+-- !query
+SELECT regexp_count('123123123123', '123', 3)
+-- !query schema
+struct<regexp_count:integer>
+-- !query output
+3
+
+
+-- !query
+SELECT regexp_count('123123123123', '123', 33)
+-- !query schema
+struct<regexp_count:integer>
+-- !query output
+0
+
+
+-- !query
+SELECT regexp_count('ABCABCABCABC', 'Abc', 1, '')
+-- !query schema
+struct<regexp_count:integer>
+-- !query output
+0
+
+
+-- !query
+SELECT regexp_count('ABCABCABCABC', 'Abc', 1, 'i')
+-- !query schema
+struct<regexp_count:integer>
+-- !query output
+4
+
+
+-- !query
+SELECT regexp_count('123123123123', '123', 0)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid value for parameter "start": 0
+
+
+-- !query
+SELECT regexp_count('123123123123', '123', -3)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid value for parameter "start": -3
+
+
+-- !query
+SELECT regexp_like('Steven', '^Ste(v|ph)en$')
+-- !query schema
+struct<regexp_like:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT regexp_like('a'||CHR(10)||'d', 'a.d', 'n')
+-- !query schema
+struct<regexp_like:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT regexp_like('a'||CHR(10)||'d', 'a.d', 's')
+-- !query schema
+struct<regexp_like:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT regexp_like('abc', ' a . c ', 'x')
+-- !query schema
+struct<regexp_like:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT regexp_like('abc', 'a.c', 'g')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: regexp_like() does not support the "global" option
+
+
+-- !query
+SELECT regexp_instr('abcdefghi', 'd.f')
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+4
+
+
+-- !query
+SELECT regexp_instr('abcdefghi', 'd.q')
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+0
+
+
+-- !query
+SELECT regexp_instr('abcabcabc', 'a.c')
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT regexp_instr('abcabcabc', 'a.c', 2)
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+4
+
+
+-- !query
+SELECT regexp_instr('abcabcabc', 'a.c', 1, 3)
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+7
+
+
+-- !query
+SELECT regexp_instr('abcabcabc', 'a.c', 1, 4)
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+0
+
+
+-- !query
+SELECT regexp_instr('abcabcabc', 'A.C', 1, 2, 0, 'i')
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+4
+
+
+-- !query
+SELECT regexp_instr('1234567890', '(123)(4(56)(78))', 1, 1, 0, 'i', 0)
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT regexp_instr('1234567890', '(123)(4(56)(78))', 1, 1, 0, 'i', 1)
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT regexp_instr('1234567890', '(123)(4(56)(78))', 1, 1, 0, 'i', 2)
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+4
+
+
+-- !query
+SELECT regexp_instr('1234567890', '(123)(4(56)(78))', 1, 1, 0, 'i', 3)
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+5
+
+
+-- !query
+SELECT regexp_instr('1234567890', '(123)(4(56)(78))', 1, 1, 0, 'i', 4)
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+7
+
+
+-- !query
+SELECT regexp_instr('1234567890', '(123)(4(56)(78))', 1, 1, 0, 'i', 5)
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+0
+
+
+-- !query
+SELECT regexp_instr('1234567890', '(123)(4(56)(78))', 1, 1, 1, 'i', 0)
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+9
+
+
+-- !query
+SELECT regexp_instr('1234567890', '(123)(4(56)(78))', 1, 1, 1, 'i', 1)
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+4
+
+
+-- !query
+SELECT regexp_instr('1234567890', '(123)(4(56)(78))', 1, 1, 1, 'i', 2)
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+9
+
+
+-- !query
+SELECT regexp_instr('1234567890', '(123)(4(56)(78))', 1, 1, 1, 'i', 3)
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+7
+
+
+-- !query
+SELECT regexp_instr('1234567890', '(123)(4(56)(78))', 1, 1, 1, 'i', 4)
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+9
+
+
+-- !query
+SELECT regexp_instr('1234567890', '(123)(4(56)(78))', 1, 1, 1, 'i', 5)
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+0
+
+
+-- !query
+SELECT regexp_instr('foo', 'foo(bar)?', 1, 1, 0, '', 1)
+-- !query schema
+struct<regexp_instr:integer>
+-- !query output
+0
+
+
+-- !query
+SELECT regexp_instr('abcabcabc', 'a.c', 0, 1)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid value for parameter "start": 0
+
+
+-- !query
+SELECT regexp_instr('abcabcabc', 'a.c', 1, 0)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid value for parameter "n": 0
+
+
+-- !query
+SELECT regexp_instr('abcabcabc', 'a.c', 1, 1, -1)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid value for parameter "endoption": -1
+
+
+-- !query
+SELECT regexp_instr('abcabcabc', 'a.c', 1, 1, 2)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid value for parameter "endoption": 2
+
+
+-- !query
+SELECT regexp_instr('abcabcabc', 'a.c', 1, 1, 0, 'g')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: regexp_instr() does not support the "global" option
+
+
+-- !query
+SELECT regexp_instr('abcabcabc', 'a.c', 1, 1, 0, '', -1)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid value for parameter "subexpr": -1
+
+
+-- !query
+SELECT regexp_substr('abcdefghi', 'd.f')
+-- !query schema
+struct<regexp_substr:text>
+-- !query output
+def
+
+
+-- !query
+SELECT regexp_substr('abcdefghi', 'd.q') IS NULL AS t
+-- !query schema
+struct<t:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT regexp_substr('abcabcabc', 'a.c')
+-- !query schema
+struct<regexp_substr:text>
+-- !query output
+abc
+
+
+-- !query
+SELECT regexp_substr('abcabcabc', 'a.c', 2)
+-- !query schema
+struct<regexp_substr:text>
+-- !query output
+abc
+
+
+-- !query
+SELECT regexp_substr('abcabcabc', 'a.c', 1, 3)
+-- !query schema
+struct<regexp_substr:text>
+-- !query output
+abc
+
+
+-- !query
+SELECT regexp_substr('abcabcabc', 'a.c', 1, 4) IS NULL AS t
+-- !query schema
+struct<t:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT regexp_substr('abcabcabc', 'A.C', 1, 2, 'i')
+-- !query schema
+struct<regexp_substr:text>
+-- !query output
+abc
+
+
+-- !query
+SELECT regexp_substr('1234567890', '(123)(4(56)(78))', 1, 1, 'i', 0)
+-- !query schema
+struct<regexp_substr:text>
+-- !query output
+12345678
+
+
+-- !query
+SELECT regexp_substr('1234567890', '(123)(4(56)(78))', 1, 1, 'i', 1)
+-- !query schema
+struct<regexp_substr:text>
+-- !query output
+123
+
+
+-- !query
+SELECT regexp_substr('1234567890', '(123)(4(56)(78))', 1, 1, 'i', 2)
+-- !query schema
+struct<regexp_substr:text>
+-- !query output
+45678
+
+
+-- !query
+SELECT regexp_substr('1234567890', '(123)(4(56)(78))', 1, 1, 'i', 3)
+-- !query schema
+struct<regexp_substr:text>
+-- !query output
+56
+
+
+-- !query
+SELECT regexp_substr('1234567890', '(123)(4(56)(78))', 1, 1, 'i', 4)
+-- !query schema
+struct<regexp_substr:text>
+-- !query output
+78
+
+
+-- !query
+SELECT regexp_substr('1234567890', '(123)(4(56)(78))', 1, 1, 'i', 5) IS NULL AS t
+-- !query schema
+struct<t:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT regexp_substr('foo', 'foo(bar)?', 1, 1, '', 1) IS NULL AS t
+-- !query schema
+struct<t:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT regexp_substr('abcabcabc', 'a.c', 0, 1)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid value for parameter "start": 0
+
+
+-- !query
+SELECT regexp_substr('abcabcabc', 'a.c', 1, 0)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid value for parameter "n": 0
+
+
+-- !query
+SELECT regexp_substr('abcabcabc', 'a.c', 1, 1, 'g')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: regexp_substr() does not support the "global" option
+
+
+-- !query
+SELECT regexp_substr('abcabcabc', 'a.c', 1, 1, '', -1)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid value for parameter "subexpr": -1
+
+
+-- !query
+SELECT regexp_matches('foobarbequebaz', $re$(bar)(beque)$re$)
+-- !query schema
+struct<regexp_matches:text[]>
+-- !query output
+{bar,beque}
+
+
+-- !query
+SELECT regexp_matches('foObARbEqUEbAz', $re$(bar)(beque)$re$, 'i')
+-- !query schema
+struct<regexp_matches:text[]>
+-- !query output
+{bAR,bEqUE}
+
+
+-- !query
+SELECT regexp_matches('foobarbequebazilbarfbonk', $re$(b[^b]+)(b[^b]+)$re$, 'g')
+-- !query schema
+struct<regexp_matches:text[]>
+-- !query output
+{bar,beque}
+{bazil,barf}
+
+
+-- !query
+SELECT regexp_matches('foobarbequebaz', $re$(bar)(.*)(beque)$re$)
+-- !query schema
+struct<regexp_matches:text[]>
+-- !query output
+{bar,"",beque}
+
+
+-- !query
+SELECT regexp_matches('foobarbequebaz', $re$(bar)(.+)(beque)$re$)
+-- !query schema
+struct<regexp_matches:text[]>
+-- !query output
+
+
+
+-- !query
+SELECT regexp_matches('foobarbequebaz', $re$(bar)(.+)?(beque)$re$)
+-- !query schema
+struct<regexp_matches:text[]>
+-- !query output
+{bar,NULL,beque}
+
+
+-- !query
+SELECT regexp_matches('foobarbequebaz', $re$barbeque$re$)
+-- !query schema
+struct<regexp_matches:text[]>
+-- !query output
+{barbeque}
+
+
+-- !query
+SELECT regexp_matches('foo' || chr(10) || 'bar' || chr(10) || 'bequq' || chr(10) || 'baz', '^', 'mg')
+-- !query schema
+struct<regexp_matches:text[]>
+-- !query output
+{""}
+{""}
+{""}
+{""}
+
+
+-- !query
+SELECT regexp_matches('foo' || chr(10) || 'bar' || chr(10) || 'bequq' || chr(10) || 'baz', '$', 'mg')
+-- !query schema
+struct<regexp_matches:text[]>
+-- !query output
+{""}
+{""}
+{""}
+{""}
+
+
+-- !query
+SELECT regexp_matches('1' || chr(10) || '2' || chr(10) || '3' || chr(10) || '4' || chr(10), '^.?', 'mg')
+-- !query schema
+struct<regexp_matches:text[]>
+-- !query output
+{1}
+{2}
+{3}
+{4}
+{""}
+
+
+-- !query
+SELECT regexp_matches(chr(10) || '1' || chr(10) || '2' || chr(10) || '3' || chr(10) || '4' || chr(10), '.?$', 'mg')
+-- !query schema
+struct<regexp_matches:text[]>
+-- !query output
+{""}
+{1}
+{""}
+{2}
+{""}
+{3}
+{""}
+{4}
+{""}
+{""}
+
+
+-- !query
+SELECT regexp_matches(chr(10) || '1' || chr(10) || '2' || chr(10) || '3' || chr(10) || '4', '.?$', 'mg')
+-- !query schema
+struct<regexp_matches:text[]>
+-- !query output
+{""}
+{1}
+{""}
+{2}
+{""}
+{3}
+{""}
+{4}
+{""}
+
+
+-- !query
+SELECT regexp_matches('foobarbequebaz', $re$(bar)(beque)$re$, 'gz')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid regular expression option: "z"
+
+
+-- !query
+SELECT regexp_matches('foobarbequebaz', $re$(barbeque$re$)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2201B: invalid regular expression: parentheses () not balanced
+
+
+-- !query
+SELECT regexp_matches('foobarbequebaz', $re$(bar)(beque){2,1}$re$)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2201B: invalid regular expression: invalid repetition count(s)
+
+
+-- !query
+SELECT foo, length(foo) FROM regexp_split_to_table('the quick brown fox jumps over the lazy dog', $re$\s+$re$) AS foo
+-- !query schema
+struct<foo:text,length:integer>
+-- !query output
+the	3
+quick	5
+brown	5
+fox	3
+jumps	5
+over	4
+the	3
+lazy	4
+dog	3
+
+
+-- !query
+SELECT regexp_split_to_array('the quick brown fox jumps over the lazy dog', $re$\s+$re$)
+-- !query schema
+struct<regexp_split_to_array:text[]>
+-- !query output
+{the,quick,brown,fox,jumps,over,the,lazy,dog}
+
+
+-- !query
+SELECT foo, length(foo) FROM regexp_split_to_table('the quick brown fox jumps over the lazy dog', $re$\s*$re$) AS foo
+-- !query schema
+struct<foo:text,length:integer>
+-- !query output
+t	1
+h	1
+e	1
+q	1
+u	1
+i	1
+c	1
+k	1
+b	1
+r	1
+o	1
+w	1
+n	1
+f	1
+o	1
+x	1
+j	1
+u	1
+m	1
+p	1
+s	1
+o	1
+v	1
+e	1
+r	1
+t	1
+h	1
+e	1
+l	1
+a	1
+z	1
+y	1
+d	1
+o	1
+g	1
+
+
+-- !query
+SELECT regexp_split_to_array('the quick brown fox jumps over the lazy dog', $re$\s*$re$)
+-- !query schema
+struct<regexp_split_to_array:text[]>
+-- !query output
+{t,h,e,q,u,i,c,k,b,r,o,w,n,f,o,x,j,u,m,p,s,o,v,e,r,t,h,e,l,a,z,y,d,o,g}
+
+
+-- !query
+SELECT foo, length(foo) FROM regexp_split_to_table('the quick brown fox jumps over the lazy dog', '') AS foo
+-- !query schema
+struct<foo:text,length:integer>
+-- !query output
+t	1
+h	1
+e	1
+ 	1
+q	1
+u	1
+i	1
+c	1
+k	1
+ 	1
+b	1
+r	1
+o	1
+w	1
+n	1
+ 	1
+f	1
+o	1
+x	1
+ 	1
+j	1
+u	1
+m	1
+p	1
+s	1
+ 	1
+o	1
+v	1
+e	1
+r	1
+ 	1
+t	1
+h	1
+e	1
+ 	1
+l	1
+a	1
+z	1
+y	1
+ 	1
+d	1
+o	1
+g	1
+
+
+-- !query
+SELECT regexp_split_to_array('the quick brown fox jumps over the lazy dog', '')
+-- !query schema
+struct<regexp_split_to_array:text[]>
+-- !query output
+{t,h,e," ",q,u,i,c,k," ",b,r,o,w,n," ",f,o,x," ",j,u,m,p,s," ",o,v,e,r," ",t,h,e," ",l,a,z,y," ",d,o,g}
+
+
+-- !query
+SELECT foo, length(foo) FROM regexp_split_to_table('thE QUick bROWn FOx jUMPs ovEr The lazy dOG', 'e', 'i') AS foo
+-- !query schema
+struct<foo:text,length:integer>
+-- !query output
+th	2
+ QUick bROWn FOx jUMPs ov	25
+r Th	4
+ lazy dOG	9
+
+
+-- !query
+SELECT regexp_split_to_array('thE QUick bROWn FOx jUMPs ovEr The lazy dOG', 'e', 'i')
+-- !query schema
+struct<regexp_split_to_array:text[]>
+-- !query output
+{th," QUick bROWn FOx jUMPs ov","r Th"," lazy dOG"}
+
+
+-- !query
+SELECT foo, length(foo) FROM regexp_split_to_table('the quick brown fox jumps over the lazy dog', 'nomatch') AS foo
+-- !query schema
+struct<foo:text,length:integer>
+-- !query output
+the quick brown fox jumps over the lazy dog	43
+
+
+-- !query
+SELECT regexp_split_to_array('the quick brown fox jumps over the lazy dog', 'nomatch')
+-- !query schema
+struct<regexp_split_to_array:text[]>
+-- !query output
+{"the quick brown fox jumps over the lazy dog"}
+
+
+-- !query
+SELECT regexp_split_to_array('123456','1')
+-- !query schema
+struct<regexp_split_to_array:text[]>
+-- !query output
+{"",23456}
+
+
+-- !query
+SELECT regexp_split_to_array('123456','6')
+-- !query schema
+struct<regexp_split_to_array:text[]>
+-- !query output
+{12345,""}
+
+
+-- !query
+SELECT regexp_split_to_array('123456','.')
+-- !query schema
+struct<regexp_split_to_array:text[]>
+-- !query output
+{"","","","","","",""}
+
+
+-- !query
+SELECT regexp_split_to_array('123456','')
+-- !query schema
+struct<regexp_split_to_array:text[]>
+-- !query output
+{1,2,3,4,5,6}
+
+
+-- !query
+SELECT regexp_split_to_array('123456','(?:)')
+-- !query schema
+struct<regexp_split_to_array:text[]>
+-- !query output
+{1,2,3,4,5,6}
+
+
+-- !query
+SELECT regexp_split_to_array('1','')
+-- !query schema
+struct<regexp_split_to_array:text[]>
+-- !query output
+{1}
+
+
+-- !query
+SELECT foo, length(foo) FROM regexp_split_to_table('thE QUick bROWn FOx jUMPs ovEr The lazy dOG', 'e', 'zippy') AS foo
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid regular expression option: "z"
+
+
+-- !query
+SELECT regexp_split_to_array('thE QUick bROWn FOx jUMPs ovEr The lazy dOG', 'e', 'iz')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid regular expression option: "z"
+
+
+-- !query
+SELECT foo, length(foo) FROM regexp_split_to_table('thE QUick bROWn FOx jUMPs ovEr The lazy dOG', 'e', 'g') AS foo
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: regexp_split_to_table() does not support the "global" option
+
+
+-- !query
+SELECT regexp_split_to_array('thE QUick bROWn FOx jUMPs ovEr The lazy dOG', 'e', 'g')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: regexp_split_to_array() does not support the "global" option
+
+
+-- !query
+SELECT POSITION('4' IN '1234567890') = '4' AS "4"
+-- !query schema
+struct<4:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT POSITION('5' IN '1234567890') = '5' AS "5"
+-- !query schema
+struct<5:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT POSITION('\x11'::bytea IN ''::bytea) = 0 AS "0"
+-- !query schema
+struct<0:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT POSITION('\x33'::bytea IN '\x1122'::bytea) = 0 AS "0"
+-- !query schema
+struct<0:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT POSITION(''::bytea IN '\x1122'::bytea) = 1 AS "1"
+-- !query schema
+struct<1:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT POSITION('\x22'::bytea IN '\x1122'::bytea) = 2 AS "2"
+-- !query schema
+struct<2:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT POSITION('\x5678'::bytea IN '\x1234567890'::bytea) = 3 AS "3"
+-- !query schema
+struct<3:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT OVERLAY('abcdef' PLACING '45' FROM 4) AS "abc45f"
+-- !query schema
+struct<abc45f:text>
+-- !query output
+abc45f
+
+
+-- !query
+SELECT OVERLAY('yabadoo' PLACING 'daba' FROM 5) AS "yabadaba"
+-- !query schema
+struct<yabadaba:text>
+-- !query output
+yabadaba
+
+
+-- !query
+SELECT OVERLAY('yabadoo' PLACING 'daba' FROM 5 FOR 0) AS "yabadabadoo"
+-- !query schema
+struct<yabadabadoo:text>
+-- !query output
+yabadabadoo
+
+
+-- !query
+SELECT OVERLAY('babosa' PLACING 'ubb' FROM 2 FOR 4) AS "bubba"
+-- !query schema
+struct<bubba:text>
+-- !query output
+bubba
+
+
+-- !query
+SELECT 'hawkeye' LIKE 'h%' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'hawkeye' NOT LIKE 'h%' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'hawkeye' LIKE 'H%' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'hawkeye' NOT LIKE 'H%' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'hawkeye' LIKE 'indio%' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'hawkeye' NOT LIKE 'indio%' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'hawkeye' LIKE 'h%eye' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'hawkeye' NOT LIKE 'h%eye' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'indio' LIKE '_ndio' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'indio' NOT LIKE '_ndio' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'indio' LIKE 'in__o' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'indio' NOT LIKE 'in__o' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'indio' LIKE 'in_o' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'indio' NOT LIKE 'in_o' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'abc'::name LIKE '_b_' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'abc'::name NOT LIKE '_b_' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'abc'::bytea LIKE '_b_'::bytea AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'abc'::bytea NOT LIKE '_b_'::bytea AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'hawkeye' LIKE 'h%' ESCAPE '#' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'hawkeye' NOT LIKE 'h%' ESCAPE '#' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'indio' LIKE 'ind_o' ESCAPE '$' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'indio' NOT LIKE 'ind_o' ESCAPE '$' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'h%' LIKE 'h#%' ESCAPE '#' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'h%' NOT LIKE 'h#%' ESCAPE '#' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'h%wkeye' LIKE 'h#%' ESCAPE '#' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'h%wkeye' NOT LIKE 'h#%' ESCAPE '#' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'h%wkeye' LIKE 'h#%%' ESCAPE '#' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'h%wkeye' NOT LIKE 'h#%%' ESCAPE '#' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'h%awkeye' LIKE 'h#%a%k%e' ESCAPE '#' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'h%awkeye' NOT LIKE 'h#%a%k%e' ESCAPE '#' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'indio' LIKE '_ndio' ESCAPE '$' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'indio' NOT LIKE '_ndio' ESCAPE '$' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'i_dio' LIKE 'i$_d_o' ESCAPE '$' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'i_dio' NOT LIKE 'i$_d_o' ESCAPE '$' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'i_dio' LIKE 'i$_nd_o' ESCAPE '$' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'i_dio' NOT LIKE 'i$_nd_o' ESCAPE '$' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'i_dio' LIKE 'i$_d%o' ESCAPE '$' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'i_dio' NOT LIKE 'i$_d%o' ESCAPE '$' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'a_c'::bytea LIKE 'a$__'::bytea ESCAPE '$'::bytea AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'a_c'::bytea NOT LIKE 'a$__'::bytea ESCAPE '$'::bytea AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'maca' LIKE 'm%aca' ESCAPE '%' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'maca' NOT LIKE 'm%aca' ESCAPE '%' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'ma%a' LIKE 'm%a%%a' ESCAPE '%' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'ma%a' NOT LIKE 'm%a%%a' ESCAPE '%' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'bear' LIKE 'b_ear' ESCAPE '_' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'bear' NOT LIKE 'b_ear' ESCAPE '_' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'be_r' LIKE 'b_e__r' ESCAPE '_' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'be_r' NOT LIKE 'b_e__r' ESCAPE '_' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'be_r' LIKE '__e__r' ESCAPE '_' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'be_r' NOT LIKE '__e__r' ESCAPE '_' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'hawkeye' ILIKE 'h%' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'hawkeye' NOT ILIKE 'h%' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'hawkeye' ILIKE 'H%' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'hawkeye' NOT ILIKE 'H%' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'hawkeye' ILIKE 'H%Eye' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'hawkeye' NOT ILIKE 'H%Eye' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'Hawkeye' ILIKE 'h%' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'Hawkeye' NOT ILIKE 'h%' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'ABC'::name ILIKE '_b_' AS "true"
+-- !query schema
+struct<true:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 'ABC'::name NOT ILIKE '_b_' AS "false"
+-- !query schema
+struct<false:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 'foo' LIKE '_%' as t, 'f' LIKE '_%' as t, '' LIKE '_%' as f
+-- !query schema
+struct<t:boolean,t:boolean,f:boolean>
+-- !query output
+true	true	false
+
+
+-- !query
+SELECT 'foo' LIKE '%_' as t, 'f' LIKE '%_' as t, '' LIKE '%_' as f
+-- !query schema
+struct<t:boolean,t:boolean,f:boolean>
+-- !query output
+true	true	false
+
+
+-- !query
+SELECT 'foo' LIKE '__%' as t, 'foo' LIKE '___%' as t, 'foo' LIKE '____%' as f
+-- !query schema
+struct<t:boolean,t:boolean,f:boolean>
+-- !query output
+true	true	false
+
+
+-- !query
+SELECT 'foo' LIKE '%__' as t, 'foo' LIKE '%___' as t, 'foo' LIKE '%____' as f
+-- !query schema
+struct<t:boolean,t:boolean,f:boolean>
+-- !query output
+true	true	false
+
+
+-- !query
+SELECT 'jack' LIKE '%____%' AS t
+-- !query schema
+struct<t:boolean>
+-- !query output
+true
+
+
+-- !query
+CREATE TEMP TABLE texttest (a text PRIMARY KEY, b int)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM texttest WHERE a LIKE '%1%'
+-- !query schema
+struct<a:text,b:integer>
+-- !query output
+
+
+
+-- !query
+CREATE TEMP TABLE byteatest (a bytea PRIMARY KEY, b int)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM byteatest WHERE a LIKE '%1%'
+-- !query schema
+struct<a:bytea,b:integer>
+-- !query output
+
+
+
+-- !query
+DROP TABLE texttest, byteatest
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT 'unknown' || ' and unknown' AS "Concat unknown types"
+-- !query schema
+struct<Concat unknown types:text>
+-- !query output
+unknown and unknown
+
+
+-- !query
+SELECT text 'text' || ' and unknown' AS "Concat text to unknown type"
+-- !query schema
+struct<Concat text to unknown type:text>
+-- !query output
+text and unknown
+
+
+-- !query
+SELECT char(20) 'characters' || ' and text' AS "Concat char to unknown type"
+-- !query schema
+struct<Concat char to unknown type:text>
+-- !query output
+characters and text
+
+
+-- !query
+SELECT text 'text' || char(20) ' and characters' AS "Concat text to char"
+-- !query schema
+struct<Concat text to char:text>
+-- !query output
+text and characters
+
+
+-- !query
+SELECT text 'text' || varchar ' and varchar' AS "Concat text to varchar"
+-- !query schema
+struct<Concat text to varchar:text>
+-- !query output
+text and varchar
+
+
+-- !query
+CREATE TEMP TABLE toasttest(f1 text)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into toasttest values(repeat('1234567890',10000))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into toasttest values(repeat('1234567890',10000))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into toasttest values(repeat('1234567890',10000))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into toasttest values(repeat('1234567890',10000))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT substr(f1, -1, 5) from toasttest
+-- !query schema
+struct<substr:text>
+-- !query output
+123
+123
+123
+123
+
+
+-- !query
+SELECT substr(f1, 5, -1) from toasttest
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22011: negative substring length not allowed
+
+
+-- !query
+SELECT substr(f1, 99995) from toasttest
+-- !query schema
+struct<substr:text>
+-- !query output
+567890
+567890
+567890
+567890
+
+
+-- !query
+SELECT substr(f1, 99995, 10) from toasttest
+-- !query schema
+struct<substr:text>
+-- !query output
+567890
+567890
+567890
+567890
+
+
+-- !query
+INSERT INTO toasttest values (repeat('1234567890',300))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO toasttest values (repeat('1234567890',300))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO toasttest values (repeat('1234567890',300))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO toasttest values (repeat('1234567890',300))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO toasttest values (repeat('1234567890',300))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO toasttest values (repeat('1234567890',300))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO toasttest values (repeat('1234567890',300))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO toasttest values (repeat('1234567890',300))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+DROP TABLE toasttest
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+CREATE TEMP TABLE toasttest(f1 bytea)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into toasttest values(decode(repeat('1234567890',10000),'escape'))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into toasttest values(decode(repeat('1234567890',10000),'escape'))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into toasttest values(decode(repeat('1234567890',10000),'escape'))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into toasttest values(decode(repeat('1234567890',10000),'escape'))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT substr(f1, -1, 5) from toasttest
+-- !query schema
+struct<substr:bytea>
+-- !query output
+\x313233
+\x313233
+\x313233
+\x313233
+
+
+-- !query
+SELECT substr(f1, 5, -1) from toasttest
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22011: negative substring length not allowed
+
+
+-- !query
+SELECT substr(f1, 99995) from toasttest
+-- !query schema
+struct<substr:bytea>
+-- !query output
+\x353637383930
+\x353637383930
+\x353637383930
+\x353637383930
+
+
+-- !query
+SELECT substr(f1, 99995, 10) from toasttest
+-- !query schema
+struct<substr:bytea>
+-- !query output
+\x353637383930
+\x353637383930
+\x353637383930
+\x353637383930
+
+
+-- !query
+DROP TABLE toasttest
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+CREATE TEMP TABLE toasttest (c char(4096))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO toasttest VALUES('x')
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT length(c), c::text FROM toasttest
+-- !query schema
+struct<length:integer,c:text>
+-- !query output
+1	x
+
+
+-- !query
+SELECT c FROM toasttest
+-- !query schema
+struct<c:character(4096)>
+-- !query output
+x                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+
+
+-- !query
+DROP TABLE toasttest
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT length('abcdef') AS "length_6"
+-- !query schema
+struct<length_6:integer>
+-- !query output
+6
+
+
+-- !query
+SELECT strpos('abcdef', 'cd') AS "pos_3"
+-- !query schema
+struct<pos_3:integer>
+-- !query output
+3
+
+
+-- !query
+SELECT strpos('abcdef', 'xy') AS "pos_0"
+-- !query schema
+struct<pos_0:integer>
+-- !query output
+0
+
+
+-- !query
+SELECT strpos('abcdef', '') AS "pos_1"
+-- !query schema
+struct<pos_1:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT strpos('', 'xy') AS "pos_0"
+-- !query schema
+struct<pos_0:integer>
+-- !query output
+0
+
+
+-- !query
+SELECT strpos('', '') AS "pos_1"
+-- !query schema
+struct<pos_1:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT replace('abcdef', 'de', '45') AS "abc45f"
+-- !query schema
+struct<abc45f:text>
+-- !query output
+abc45f
+
+
+-- !query
+SELECT replace('yabadabadoo', 'ba', '123') AS "ya123da123doo"
+-- !query schema
+struct<ya123da123doo:text>
+-- !query output
+ya123da123doo
+
+
+-- !query
+SELECT replace('yabadoo', 'bad', '') AS "yaoo"
+-- !query schema
+struct<yaoo:text>
+-- !query output
+yaoo
+
+
+-- !query
+select split_part('','@',1) AS "empty string"
+-- !query schema
+struct<empty string:text>
+-- !query output
+
+
+
+-- !query
+select split_part('','@',-1) AS "empty string"
+-- !query schema
+struct<empty string:text>
+-- !query output
+
+
+
+-- !query
+select split_part('joeuser@mydatabase','',1) AS "joeuser@mydatabase"
+-- !query schema
+struct<joeuser@mydatabase:text>
+-- !query output
+joeuser@mydatabase
+
+
+-- !query
+select split_part('joeuser@mydatabase','',2) AS "empty string"
+-- !query schema
+struct<empty string:text>
+-- !query output
+
+
+
+-- !query
+select split_part('joeuser@mydatabase','',-1) AS "joeuser@mydatabase"
+-- !query schema
+struct<joeuser@mydatabase:text>
+-- !query output
+joeuser@mydatabase
+
+
+-- !query
+select split_part('joeuser@mydatabase','',-2) AS "empty string"
+-- !query schema
+struct<empty string:text>
+-- !query output
+
+
+
+-- !query
+select split_part('joeuser@mydatabase','@',0) AS "an error"
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: field position must not be zero
+
+
+-- !query
+select split_part('joeuser@mydatabase','@@',1) AS "joeuser@mydatabase"
+-- !query schema
+struct<joeuser@mydatabase:text>
+-- !query output
+joeuser@mydatabase
+
+
+-- !query
+select split_part('joeuser@mydatabase','@@',2) AS "empty string"
+-- !query schema
+struct<empty string:text>
+-- !query output
+
+
+
+-- !query
+select split_part('joeuser@mydatabase','@',1) AS "joeuser"
+-- !query schema
+struct<joeuser:text>
+-- !query output
+joeuser
+
+
+-- !query
+select split_part('joeuser@mydatabase','@',2) AS "mydatabase"
+-- !query schema
+struct<mydatabase:text>
+-- !query output
+mydatabase
+
+
+-- !query
+select split_part('joeuser@mydatabase','@',3) AS "empty string"
+-- !query schema
+struct<empty string:text>
+-- !query output
+
+
+
+-- !query
+select split_part('@joeuser@mydatabase@','@',2) AS "joeuser"
+-- !query schema
+struct<joeuser:text>
+-- !query output
+joeuser
+
+
+-- !query
+select split_part('joeuser@mydatabase','@',-1) AS "mydatabase"
+-- !query schema
+struct<mydatabase:text>
+-- !query output
+mydatabase
+
+
+-- !query
+select split_part('joeuser@mydatabase','@',-2) AS "joeuser"
+-- !query schema
+struct<joeuser:text>
+-- !query output
+joeuser
+
+
+-- !query
+select split_part('joeuser@mydatabase','@',-3) AS "empty string"
+-- !query schema
+struct<empty string:text>
+-- !query output
+
+
+
+-- !query
+select split_part('@joeuser@mydatabase@','@',-2) AS "mydatabase"
+-- !query schema
+struct<mydatabase:text>
+-- !query output
+mydatabase
+
+
+-- !query
+select to_bin(-1234) AS "11111111111111111111101100101110"
+-- !query schema
+struct<11111111111111111111101100101110:text>
+-- !query output
+11111111111111111111101100101110
+
+
+-- !query
+select to_bin(-1234::bigint)
+-- !query schema
+struct<to_bin:text>
+-- !query output
+1111111111111111111111111111111111111111111111111111101100101110
+
+
+-- !query
+select to_bin(256*256*256 - 1) AS "111111111111111111111111"
+-- !query schema
+struct<111111111111111111111111:text>
+-- !query output
+111111111111111111111111
+
+
+-- !query
+select to_bin(256::bigint*256::bigint*256::bigint*256::bigint - 1) AS "11111111111111111111111111111111"
+-- !query schema
+struct<11111111111111111111111111111111:text>
+-- !query output
+11111111111111111111111111111111
+
+
+-- !query
+select to_oct(-1234) AS "37777775456"
+-- !query schema
+struct<37777775456:text>
+-- !query output
+37777775456
+
+
+-- !query
+select to_oct(-1234::bigint) AS "1777777777777777775456"
+-- !query schema
+struct<1777777777777777775456:text>
+-- !query output
+1777777777777777775456
+
+
+-- !query
+select to_oct(256*256*256 - 1) AS "77777777"
+-- !query schema
+struct<77777777:text>
+-- !query output
+77777777
+
+
+-- !query
+select to_oct(256::bigint*256::bigint*256::bigint*256::bigint - 1) AS "37777777777"
+-- !query schema
+struct<37777777777:text>
+-- !query output
+37777777777
+
+
+-- !query
+select to_hex(-1234) AS "fffffb2e"
+-- !query schema
+struct<fffffb2e:text>
+-- !query output
+fffffb2e
+
+
+-- !query
+select to_hex(-1234::bigint) AS "fffffffffffffb2e"
+-- !query schema
+struct<fffffffffffffb2e:text>
+-- !query output
+fffffffffffffb2e
+
+
+-- !query
+select to_hex(256*256*256 - 1) AS "ffffff"
+-- !query schema
+struct<ffffff:text>
+-- !query output
+ffffff
+
+
+-- !query
+select to_hex(256::bigint*256::bigint*256::bigint*256::bigint - 1) AS "ffffffff"
+-- !query schema
+struct<ffffffff:text>
+-- !query output
+ffffffff
+
+
+-- !query
+SELECT sha224('')
+-- !query schema
+struct<sha224:bytea>
+-- !query output
+\xd14a028c2a3a2bc9476102bb288234c415a2b01f828ea62ac5b3e42f
+
+
+-- !query
+SELECT sha224('The quick brown fox jumps over the lazy dog.')
+-- !query schema
+struct<sha224:bytea>
+-- !query output
+\x619cba8e8e05826e9b8c519c0a5c68f4fb653e8a3d8aa04bb2c8cd4c
+
+
+-- !query
+SELECT sha256('')
+-- !query schema
+struct<sha256:bytea>
+-- !query output
+\xe3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+
+-- !query
+SELECT sha256('The quick brown fox jumps over the lazy dog.')
+-- !query schema
+struct<sha256:bytea>
+-- !query output
+\xef537f25c895bfa782526529a9b63d97aa631564d5d789c2b765448c8635fb6c
+
+
+-- !query
+SELECT sha384('')
+-- !query schema
+struct<sha384:bytea>
+-- !query output
+\x38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b
+
+
+-- !query
+SELECT sha384('The quick brown fox jumps over the lazy dog.')
+-- !query schema
+struct<sha384:bytea>
+-- !query output
+\xed892481d8272ca6df370bf706e4d7bc1b5739fa2177aae6c50e946678718fc67a7af2819a021c2fc34e91bdb63409d7
+
+
+-- !query
+SELECT sha512('')
+-- !query schema
+struct<sha512:bytea>
+-- !query output
+\xcf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e
+
+
+-- !query
+SELECT sha512('The quick brown fox jumps over the lazy dog.')
+-- !query schema
+struct<sha512:bytea>
+-- !query output
+\x91ea1245f20d46ae9a037a989f54f1f790f0a47607eeb8a14d12890cea77a1bbc6c7ed9cf205e67b7f2b8fd4c7dfd3a7a8617e45f3c463d481c7e586c39ac1ed
+
+
+-- !query
+SELECT crc32('')
+-- !query schema
+struct<crc32:bigint>
+-- !query output
+0
+
+
+-- !query
+SELECT crc32('The quick brown fox jumps over the lazy dog.')
+-- !query schema
+struct<crc32:bigint>
+-- !query output
+1368401385
+
+
+-- !query
+SELECT crc32c('')
+-- !query schema
+struct<crc32c:bigint>
+-- !query output
+0
+
+
+-- !query
+SELECT crc32c('The quick brown fox jumps over the lazy dog.')
+-- !query schema
+struct<crc32c:bigint>
+-- !query output
+419469235
+
+
+-- !query
+SELECT crc32c(repeat('A', 127)::bytea)
+-- !query schema
+struct<crc32c:bigint>
+-- !query output
+291820082
+
+
+-- !query
+SELECT crc32c(repeat('A', 128)::bytea)
+-- !query schema
+struct<crc32c:bigint>
+-- !query output
+816091258
+
+
+-- !query
+SELECT crc32c(repeat('A', 129)::bytea)
+-- !query schema
+struct<crc32c:bigint>
+-- !query output
+4213642571
+
+
+-- !query
+SELECT crc32c(repeat('A', 800)::bytea)
+-- !query schema
+struct<crc32c:bigint>
+-- !query output
+3134039419
+
+
+-- !query
+SELECT encode('\x1234567890abcdef00', 'hex')
+-- !query schema
+struct<encode:text>
+-- !query output
+1234567890abcdef00
+
+
+-- !query
+SELECT decode('1234567890abcdef00', 'hex')
+-- !query schema
+struct<decode:bytea>
+-- !query output
+\x1234567890abcdef00
+
+
+-- !query
+SELECT decode(encode(('\x' || repeat('1234567890abcdef0001', 7))::bytea,
+                     'base64'), 'base64')
+-- !query schema
+struct<decode:bytea>
+-- !query output
+\x1234567890abcdef00011234567890abcdef00011234567890abcdef00011234567890abcdef00011234567890abcdef00011234567890abcdef00011234567890abcdef0001
+
+
+-- !query
+SELECT encode('\x1234567890abcdef00', 'escape')
+-- !query schema
+struct<encode:text>
+-- !query output
+4Vx\220\253\315\357\000
+
+
+-- !query
+SELECT decode(encode('\x1234567890abcdef00', 'escape'), 'escape')
+-- !query schema
+struct<decode:bytea>
+-- !query output
+\x1234567890abcdef00
+
+
+-- !query
+SELECT get_bit('\x1234567890abcdef00'::bytea, 43)
+-- !query schema
+struct<get_bit:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT get_bit('\x1234567890abcdef00'::bytea, 99)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2202E: index 99 out of valid range, 0..71
+
+
+-- !query
+SELECT set_bit('\x1234567890abcdef00'::bytea, 43, 0)
+-- !query schema
+struct<set_bit:bytea>
+-- !query output
+\x1234567890a3cdef00
+
+
+-- !query
+SELECT set_bit('\x1234567890abcdef00'::bytea, 99, 0)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2202E: index 99 out of valid range, 0..71
+
+
+-- !query
+SELECT get_byte('\x1234567890abcdef00'::bytea, 3)
+-- !query schema
+struct<get_byte:integer>
+-- !query output
+120
+
+
+-- !query
+SELECT get_byte('\x1234567890abcdef00'::bytea, 99)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2202E: index 99 out of valid range, 0..8
+
+
+-- !query
+SELECT set_byte('\x1234567890abcdef00'::bytea, 7, 11)
+-- !query schema
+struct<set_byte:bytea>
+-- !query output
+\x1234567890abcd0b00
+
+
+-- !query
+SELECT set_byte('\x1234567890abcdef00'::bytea, 99, 11)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2202E: index 99 out of valid range, 0..8
+
+
+-- !query
+SELECT 0x1234::int2::bytea AS "\x1234", (-0x1234)::int2::bytea AS "\xedcc"
+-- !query schema
+struct<\x1234:bytea,\xedcc:bytea>
+-- !query output
+\x1234	\xedcc
+
+
+-- !query
+SELECT 0x12345678::int4::bytea AS "\x12345678", (-0x12345678)::int4::bytea AS "\xedcba988"
+-- !query schema
+struct<\x12345678:bytea,\xedcba988:bytea>
+-- !query output
+\x12345678	\xedcba988
+
+
+-- !query
+SELECT 0x1122334455667788::int8::bytea AS "\x1122334455667788",
+       (-0x1122334455667788)::int8::bytea AS "\xeeddccbbaa998878"
+-- !query schema
+struct<\x1122334455667788:bytea,\xeeddccbbaa998878:bytea>
+-- !query output
+\x1122334455667788	\xeeddccbbaa998878
+
+
+-- !query
+SELECT ''::bytea::int2 AS "0"
+-- !query schema
+struct<0:smallint>
+-- !query output
+0
+
+
+-- !query
+SELECT '\x12'::bytea::int2 AS "18"
+-- !query schema
+struct<18:smallint>
+-- !query output
+18
+
+
+-- !query
+SELECT '\x1234'::bytea::int2 AS "4460"
+-- !query schema
+struct<4460:smallint>
+-- !query output
+4660
+
+
+-- !query
+SELECT '\x123456'::bytea::int2
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22003: smallint out of range
+
+
+-- !query
+SELECT ''::bytea::int4 AS "0"
+-- !query schema
+struct<0:integer>
+-- !query output
+0
+
+
+-- !query
+SELECT '\x12'::bytea::int4 AS "18"
+-- !query schema
+struct<18:integer>
+-- !query output
+18
+
+
+-- !query
+SELECT '\x12345678'::bytea::int4 AS "305419896"
+-- !query schema
+struct<305419896:integer>
+-- !query output
+305419896
+
+
+-- !query
+SELECT '\x123456789A'::bytea::int4
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22003: integer out of range
+
+
+-- !query
+SELECT ''::bytea::int8 AS "0"
+-- !query schema
+struct<0:bigint>
+-- !query output
+0
+
+
+-- !query
+SELECT '\x12'::bytea::int8 AS "18"
+-- !query schema
+struct<18:bigint>
+-- !query output
+18
+
+
+-- !query
+SELECT '\x1122334455667788'::bytea::int8 AS "1234605616436508552"
+-- !query schema
+struct<1234605616436508552:bigint>
+-- !query output
+1234605616436508552
+
+
+-- !query
+SELECT '\x112233445566778899'::bytea::int8
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22003: bigint out of range
+
+
+-- !query
+SELECT '\x8000'::bytea::int2 AS "-32768", '\x7FFF'::bytea::int2 AS "32767"
+-- !query schema
+struct<-32768:smallint,32767:smallint>
+-- !query output
+-32768	32767
+
+
+-- !query
+SELECT '\x80000000'::bytea::int4 AS "-2147483648", '\x7FFFFFFF'::bytea::int4 AS "2147483647"
+-- !query schema
+struct<-2147483648:integer,2147483647:integer>
+-- !query output
+-2147483648	2147483647
+
+
+-- !query
+SELECT '\x8000000000000000'::bytea::int8 AS "-9223372036854775808",
+       '\x7FFFFFFFFFFFFFFF'::bytea::int8 AS "9223372036854775807"
+-- !query schema
+struct<-9223372036854775808:bigint,9223372036854775807:bigint>
+-- !query output
+-9223372036854775808	9223372036854775807
+
+
+-- !query
+select 'a\bcd' as f1, 'a\b''cd' as f2, 'a\b''''cd' as f3, 'abcd\'   as f4, 'ab\''cd' as f5, '\\' as f6
+-- !query schema
+struct<f1:text,f2:text,f3:text,f4:text,f5:text,f6:text>
+-- !query output
+a\bcd	a\b'cd	a\b''cd	abcd\	ab\'cd	\\
+
+
+-- !query
+select 'a\bcd' as f1, 'a\b''cd' as f2, 'a\b''''cd' as f3, 'abcd\'   as f4, 'ab\''cd' as f5, '\\' as f6
+-- !query schema
+struct<f1:text,f2:text,f3:text,f4:text,f5:text,f6:text>
+-- !query output
+a\bcd	a\b'cd	a\b''cd	abcd\	ab\'cd	\\
+
+
+-- !query
+SELECT initcap('hi THOMAS')
+-- !query schema
+struct<initcap:text>
+-- !query output
+Hi Thomas
+
+
+-- !query
+SELECT lpad('hi', 5, 'xy')
+-- !query schema
+struct<lpad:text>
+-- !query output
+xyxhi
+
+
+-- !query
+SELECT lpad('hi', 5)
+-- !query schema
+struct<lpad:text>
+-- !query output
+   hi
+
+
+-- !query
+SELECT lpad('hi', -5, 'xy')
+-- !query schema
+struct<lpad:text>
+-- !query output
+
+
+
+-- !query
+SELECT lpad('hello', 2)
+-- !query schema
+struct<lpad:text>
+-- !query output
+he
+
+
+-- !query
+SELECT lpad('hi', 5, '')
+-- !query schema
+struct<lpad:text>
+-- !query output
+hi
+
+
+-- !query
+SELECT rpad('hi', 5, 'xy')
+-- !query schema
+struct<rpad:text>
+-- !query output
+hixyx
+
+
+-- !query
+SELECT rpad('hi', 5)
+-- !query schema
+struct<rpad:text>
+-- !query output
+hi   
+
+
+-- !query
+SELECT rpad('hi', -5, 'xy')
+-- !query schema
+struct<rpad:text>
+-- !query output
+
+
+
+-- !query
+SELECT rpad('hello', 2)
+-- !query schema
+struct<rpad:text>
+-- !query output
+he
+
+
+-- !query
+SELECT rpad('hi', 5, '')
+-- !query schema
+struct<rpad:text>
+-- !query output
+hi
+
+
+-- !query
+SELECT ltrim('zzzytrim', 'xyz')
+-- !query schema
+struct<ltrim:text>
+-- !query output
+trim
+
+
+-- !query
+SELECT translate('', '14', 'ax')
+-- !query schema
+struct<translate:text>
+-- !query output
+
+
+
+-- !query
+SELECT translate('12345', '14', 'ax')
+-- !query schema
+struct<translate:text>
+-- !query output
+a23x5
+
+
+-- !query
+SELECT translate('12345', '134', 'a')
+-- !query schema
+struct<translate:text>
+-- !query output
+a25
+
+
+-- !query
+SELECT ascii('x')
+-- !query schema
+struct<ascii:integer>
+-- !query output
+120
+
+
+-- !query
+SELECT ascii('')
+-- !query schema
+struct<ascii:integer>
+-- !query output
+0
+
+
+-- !query
+SELECT chr(65)
+-- !query schema
+struct<chr:text>
+-- !query output
+A
+
+
+-- !query
+SELECT chr(0)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  54000: null character not permitted
+
+
+-- !query
+SELECT repeat('Pg', 4)
+-- !query schema
+struct<repeat:text>
+-- !query output
+PgPgPgPg
+
+
+-- !query
+SELECT repeat('Pg', -4)
+-- !query schema
+struct<repeat:text>
+-- !query output
+
+
+
+-- !query
+SELECT SUBSTRING('1234567890'::bytea FROM 3) "34567890"
+-- !query schema
+struct<34567890:bytea>
+-- !query output
+\x3334353637383930
+
+
+-- !query
+SELECT SUBSTRING('1234567890'::bytea FROM 4 FOR 3) AS "456"
+-- !query schema
+struct<456:bytea>
+-- !query output
+\x343536
+
+
+-- !query
+SELECT SUBSTRING('string'::bytea FROM 2 FOR 2147483646) AS "tring"
+-- !query schema
+struct<tring:bytea>
+-- !query output
+\x7472696e67
+
+
+-- !query
+SELECT SUBSTRING('string'::bytea FROM -10 FOR 2147483646) AS "string"
+-- !query schema
+struct<string:bytea>
+-- !query output
+\x737472696e67
+
+
+-- !query
+SELECT SUBSTRING('string'::bytea FROM -10 FOR -2147483646) AS "error"
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22011: negative substring length not allowed
+
+
+-- !query
+SELECT trim(E'\\000'::bytea from E'\\000Tom\\000'::bytea)
+-- !query schema
+struct<btrim:bytea>
+-- !query output
+\x546f6d
+
+
+-- !query
+SELECT trim(leading E'\\000'::bytea from E'\\000Tom\\000'::bytea)
+-- !query schema
+struct<ltrim:bytea>
+-- !query output
+\x546f6d00
+
+
+-- !query
+SELECT trim(trailing E'\\000'::bytea from E'\\000Tom\\000'::bytea)
+-- !query schema
+struct<rtrim:bytea>
+-- !query output
+\x00546f6d
+
+
+-- !query
+SELECT btrim(E'\\000trim\\000'::bytea, E'\\000'::bytea)
+-- !query schema
+struct<btrim:bytea>
+-- !query output
+\x7472696d
+
+
+-- !query
+SELECT btrim(''::bytea, E'\\000'::bytea)
+-- !query schema
+struct<btrim:bytea>
+-- !query output
+\x
+
+
+-- !query
+SELECT btrim(E'\\000trim\\000'::bytea, ''::bytea)
+-- !query schema
+struct<btrim:bytea>
+-- !query output
+\x007472696d00
+
+
+-- !query
+SELECT encode(overlay(E'Th\\000omas'::bytea placing E'Th\\001omas'::bytea from 2),'escape')
+-- !query schema
+struct<encode:text>
+-- !query output
+TThomas
+
+
+-- !query
+SELECT encode(overlay(E'Th\\000omas'::bytea placing E'\\002\\003'::bytea from 8),'escape')
+-- !query schema
+struct<encode:text>
+-- !query output
+Th\000omas
+
+
+-- !query
+SELECT encode(overlay(E'Th\\000omas'::bytea placing E'\\002\\003'::bytea from 5 for 3),'escape')
+-- !query schema
+struct<encode:text>
+-- !query output
+Th\000o
+
+
+-- !query
+SELECT bit_count('\x1234567890'::bytea)
+-- !query schema
+struct<bit_count:bigint>
+-- !query output
+15
+
+
+-- !query
+SELECT unistr('\0064at\+0000610')
+-- !query schema
+struct<unistr:text>
+-- !query output
+data0
+
+
+-- !query
+SELECT unistr('d\u0061t\U000000610')
+-- !query schema
+struct<unistr:text>
+-- !query output
+data0
+
+
+-- !query
+SELECT unistr('a\\b')
+-- !query schema
+struct<unistr:text>
+-- !query output
+a\b
+
+
+-- !query
+SELECT unistr('wrong: \db99')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode surrogate pair
+
+
+-- !query
+SELECT unistr('wrong: \db99\0061')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode surrogate pair
+
+
+-- !query
+SELECT unistr('wrong: \+00db99\+000061')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode surrogate pair
+
+
+-- !query
+SELECT unistr('wrong: \+2FFFFF')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid Unicode code point: 2FFFFF
+
+
+-- !query
+SELECT unistr('wrong: \udb99\u0061')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode surrogate pair
+
+
+-- !query
+SELECT unistr('wrong: \U0000db99\U00000061')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode surrogate pair
+
+
+-- !query
+SELECT unistr('wrong: \U002FFFFF')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22023: invalid Unicode code point: 2FFFFF
+
+
+-- !query
+SELECT unistr('wrong: \xyz')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: invalid Unicode escape
+
+

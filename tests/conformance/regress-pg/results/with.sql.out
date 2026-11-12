@@ -1,0 +1,2872 @@
+-- Recorded by tools/oracles/record-oracle.mjs from PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) (container metchurial-pg18, database paris_conformance made afresh, UTF8 with the builtin C.UTF-8 locale: text ordered by code point, as COLLATE "C"; session TimeZone UTC, DateStyle ISO, extra_float_digits 1; one psql session per file, \gdesc + COPY TO STDOUT) on 2026-11-02
+-- command: node tools/oracles/record-oracle.mjs --postgres tests/conformance/regress-pg/with.sql --timeout 30
+
+-- !query
+WITH q1(x,y) AS (SELECT 1,2)
+SELECT * FROM q1, q1 AS q2
+-- !query schema
+struct<x:integer,y:integer,x:integer,y:integer>
+-- !query output
+1	2	1	2
+
+
+-- !query
+WITH RECURSIVE t(n) AS (
+    VALUES (1)
+UNION ALL
+    SELECT n+1 FROM t WHERE n < 100
+)
+SELECT sum(n) FROM t
+-- !query schema
+struct<sum:bigint>
+-- !query output
+5050
+
+
+-- !query
+WITH RECURSIVE t(n) AS (
+    SELECT (VALUES(1))
+UNION ALL
+    SELECT n+1 FROM t WHERE n < 5
+)
+SELECT * FROM t
+-- !query schema
+struct<n:integer>
+-- !query output
+1
+2
+3
+4
+5
+
+
+-- !query
+WITH RECURSIVE t(n) AS (
+    VALUES ('01'::varbit)
+UNION
+    SELECT n || '10'::varbit FROM t WHERE n < '100'::varbit
+)
+SELECT n FROM t
+-- !query schema
+struct<>
+-- !query output
+ERROR:  0A000: could not implement recursive UNION
+
+
+-- !query
+WITH RECURSIVE t(n) AS (
+    SELECT 1
+UNION
+    SELECT 10-n FROM t)
+SELECT * FROM t
+-- !query schema
+struct<n:integer>
+-- !query output
+1
+9
+
+
+-- !query
+WITH RECURSIVE t(n) AS (
+    VALUES (1)
+UNION ALL
+    SELECT n+1 FROM t)
+SELECT * FROM t LIMIT 10
+-- !query schema
+struct<n:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+
+-- !query
+WITH RECURSIVE t(n) AS (
+    SELECT 1
+UNION
+    SELECT n+1 FROM t)
+SELECT * FROM t LIMIT 10
+-- !query schema
+struct<n:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+
+-- !query
+WITH RECURSIVE w1(c1) AS
+ (WITH w2(c2) AS
+  (WITH w3(c3) AS
+   (WITH w4(c4) AS
+    (WITH w5(c5) AS
+     (WITH RECURSIVE w6(c6) AS
+      (WITH w6(c6) AS
+       (WITH w8(c8) AS
+        (SELECT 1)
+        SELECT * FROM w8)
+       SELECT * FROM w6)
+      SELECT * FROM w6)
+     SELECT * FROM w5)
+    SELECT * FROM w4)
+   SELECT * FROM w3)
+  SELECT * FROM w2)
+SELECT * FROM w1
+-- !query schema
+struct<c1:integer>
+-- !query output
+1
+
+
+-- !query
+WITH RECURSIVE outermost(x) AS (
+ SELECT 1
+ UNION (WITH innermost1 AS (
+  SELECT 2
+  UNION (WITH innermost2 AS (
+   SELECT 3
+   UNION (WITH innermost3 AS (
+    SELECT 4
+    UNION (WITH innermost4 AS (
+     SELECT 5
+     UNION (WITH innermost5 AS (
+      SELECT 6
+      UNION (WITH innermost6 AS
+       (SELECT 7)
+       SELECT * FROM innermost6))
+      SELECT * FROM innermost5))
+     SELECT * FROM innermost4))
+    SELECT * FROM innermost3))
+   SELECT * FROM innermost2))
+  SELECT * FROM outermost
+  UNION SELECT * FROM innermost1)
+ )
+ SELECT * FROM outermost ORDER BY 1
+-- !query schema
+struct<x:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+
+
+-- !query
+CREATE TEMP TABLE department (
+	id INTEGER PRIMARY KEY,  -- department ID
+	parent_department INTEGER REFERENCES department, -- upper department ID
+	name TEXT -- department name
+)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO department VALUES (0, NULL, 'ROOT')
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO department VALUES (1, 0, 'A')
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO department VALUES (2, 1, 'B')
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO department VALUES (3, 2, 'C')
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO department VALUES (4, 2, 'D')
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO department VALUES (5, 0, 'E')
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO department VALUES (6, 4, 'F')
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO department VALUES (7, 5, 'G')
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+WITH RECURSIVE subdepartment AS
+(
+	SELECT name as root_name, * FROM department WHERE name = 'A'
+	UNION ALL
+	SELECT sd.root_name, d.* FROM department AS d, subdepartment AS sd
+		WHERE d.parent_department = sd.id
+)
+SELECT * FROM subdepartment ORDER BY name
+-- !query schema
+struct<root_name:text,id:integer,parent_department:integer,name:text>
+-- !query output
+A	1	0	A
+A	2	1	B
+A	3	2	C
+A	4	2	D
+A	6	4	F
+
+
+-- !query
+WITH RECURSIVE subdepartment(level, id, parent_department, name) AS
+(
+	SELECT 1, * FROM department WHERE name = 'A'
+	UNION ALL
+	SELECT sd.level + 1, d.* FROM department AS d, subdepartment AS sd
+		WHERE d.parent_department = sd.id
+)
+SELECT * FROM subdepartment ORDER BY name
+-- !query schema
+struct<level:integer,id:integer,parent_department:integer,name:text>
+-- !query output
+1	1	0	A
+2	2	1	B
+3	3	2	C
+3	4	2	D
+4	6	4	F
+
+
+-- !query
+WITH RECURSIVE subdepartment(level, id, parent_department, name) AS
+(
+	SELECT 1, * FROM department WHERE name = 'A'
+	UNION ALL
+	SELECT sd.level + 1, d.* FROM department AS d, subdepartment AS sd
+		WHERE d.parent_department = sd.id
+)
+SELECT * FROM subdepartment WHERE level >= 2 ORDER BY name
+-- !query schema
+struct<level:integer,id:integer,parent_department:integer,name:text>
+-- !query output
+2	2	1	B
+3	3	2	C
+3	4	2	D
+4	6	4	F
+
+
+-- !query
+WITH RECURSIVE subdepartment AS
+(
+	SELECT * FROM department WHERE name = 'A'
+)
+SELECT * FROM subdepartment ORDER BY name
+-- !query schema
+struct<id:integer,parent_department:integer,name:text>
+-- !query output
+1	0	A
+
+
+-- !query
+WITH RECURSIVE subdepartment AS
+(
+	SELECT id, parent_department, name FROM department WHERE name = 'A'
+	UNION
+	SELECT d.id, d.parent_department, d.name FROM department AS d
+	INNER JOIN subdepartment AS sd ON d.parent_department = sd.id
+)
+SELECT * FROM subdepartment ORDER BY name
+-- !query schema
+struct<id:integer,parent_department:integer,name:text>
+-- !query output
+1	0	A
+2	1	B
+3	2	C
+4	2	D
+6	4	F
+
+
+-- !query
+SELECT count(*) FROM (
+    WITH RECURSIVE t(n) AS (
+        SELECT 1 UNION ALL SELECT n + 1 FROM t WHERE n < 500
+    )
+    SELECT * FROM t) AS t WHERE n < (
+        SELECT count(*) FROM (
+            WITH RECURSIVE t(n) AS (
+                   SELECT 1 UNION ALL SELECT n + 1 FROM t WHERE n < 100
+                )
+            SELECT * FROM t WHERE n < 50000
+         ) AS t WHERE n < 100)
+-- !query schema
+struct<count:bigint>
+-- !query output
+98
+
+
+-- !query
+WITH q1(x,y) AS (
+    SELECT hundred, sum(ten) FROM tenk1 GROUP BY hundred
+  )
+SELECT count(*) FROM q1 WHERE y > (SELECT sum(y)/100 FROM q1 qsub)
+-- !query schema
+struct<count:bigint>
+-- !query output
+50
+
+
+-- !query
+with recursive q as (
+      select * from department
+    union all
+      (with x as (select * from q)
+       select * from x)
+    )
+select * from q limit 24
+-- !query schema
+struct<id:integer,parent_department:integer,name:text>
+-- !query output
+0	NULL	ROOT
+1	0	A
+2	1	B
+3	2	C
+4	2	D
+5	0	E
+6	4	F
+7	5	G
+0	NULL	ROOT
+1	0	A
+2	1	B
+3	2	C
+4	2	D
+5	0	E
+6	4	F
+7	5	G
+0	NULL	ROOT
+1	0	A
+2	1	B
+3	2	C
+4	2	D
+5	0	E
+6	4	F
+7	5	G
+
+
+-- !query
+with recursive q as (
+      select * from department
+    union all
+      (with recursive x as (
+           select * from department
+         union all
+           (select * from q union all select * from x)
+        )
+       select * from x)
+    )
+select * from q limit 32
+-- !query schema
+struct<id:integer,parent_department:integer,name:text>
+-- !query output
+0	NULL	ROOT
+1	0	A
+2	1	B
+3	2	C
+4	2	D
+5	0	E
+6	4	F
+7	5	G
+0	NULL	ROOT
+1	0	A
+2	1	B
+3	2	C
+4	2	D
+5	0	E
+6	4	F
+7	5	G
+0	NULL	ROOT
+1	0	A
+2	1	B
+3	2	C
+4	2	D
+5	0	E
+6	4	F
+7	5	G
+0	NULL	ROOT
+1	0	A
+2	1	B
+3	2	C
+4	2	D
+5	0	E
+6	4	F
+7	5	G
+
+
+-- !query
+WITH RECURSIVE t(i,j) AS (
+	VALUES (1,2)
+	UNION ALL
+	SELECT t2.i, t.j+1 FROM
+		(SELECT 2 AS i UNION ALL SELECT 3 AS i) AS t2
+		JOIN t ON (t2.i = t.i+1))
+	SELECT * FROM t
+-- !query schema
+struct<i:integer,j:integer>
+-- !query output
+1	2
+2	3
+3	4
+
+
+-- !query
+CREATE TEMPORARY TABLE tree(
+    id INTEGER PRIMARY KEY,
+    parent_id INTEGER REFERENCES tree(id)
+)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO tree
+VALUES (1, NULL), (2, 1), (3,1), (4,2), (5,2), (6,2), (7,3), (8,3),
+       (9,4), (10,4), (11,7), (12,7), (13,7), (14, 9), (15,11), (16,11)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+WITH RECURSIVE t(id, path) AS (
+    VALUES(1,ARRAY[]::integer[])
+UNION ALL
+    SELECT tree.id, t.path || tree.id
+    FROM tree JOIN t ON (tree.parent_id = t.id)
+)
+SELECT t1.*, t2.* FROM t AS t1 JOIN t AS t2 ON
+	(t1.path[1] = t2.path[1] AND
+	array_upper(t1.path,1) = 1 AND
+	array_upper(t2.path,1) > 1)
+	ORDER BY t1.id, t2.id
+-- !query schema
+struct<id:integer,path:integer[],id:integer,path:integer[]>
+-- !query output
+2	{2}	4	{2,4}
+2	{2}	5	{2,5}
+2	{2}	6	{2,6}
+2	{2}	9	{2,4,9}
+2	{2}	10	{2,4,10}
+2	{2}	14	{2,4,9,14}
+3	{3}	7	{3,7}
+3	{3}	8	{3,8}
+3	{3}	11	{3,7,11}
+3	{3}	12	{3,7,12}
+3	{3}	13	{3,7,13}
+3	{3}	15	{3,7,11,15}
+3	{3}	16	{3,7,11,16}
+
+
+-- !query
+WITH RECURSIVE t(id, path) AS (
+    VALUES(1,ARRAY[]::integer[])
+UNION ALL
+    SELECT tree.id, t.path || tree.id
+    FROM tree JOIN t ON (tree.parent_id = t.id)
+)
+SELECT t1.id, count(t2.*) FROM t AS t1 JOIN t AS t2 ON
+	(t1.path[1] = t2.path[1] AND
+	array_upper(t1.path,1) = 1 AND
+	array_upper(t2.path,1) > 1)
+	GROUP BY t1.id
+	ORDER BY t1.id
+-- !query schema
+struct<id:integer,count:bigint>
+-- !query output
+2	6
+3	7
+
+
+-- !query
+WITH RECURSIVE t(id, path) AS (
+    VALUES(1,ARRAY[]::integer[])
+UNION ALL
+    SELECT tree.id, t.path || tree.id
+    FROM tree JOIN t ON (tree.parent_id = t.id)
+)
+SELECT t1.id, t2.path, t2 FROM t AS t1 JOIN t AS t2 ON
+(t1.id=t2.id)
+-- !query schema
+struct<id:integer,path:integer[],t2:record>
+-- !query output
+1	{}	(1,{})
+2	{2}	(2,{2})
+3	{3}	(3,{3})
+4	{2,4}	(4,"{2,4}")
+5	{2,5}	(5,"{2,5}")
+6	{2,6}	(6,"{2,6}")
+7	{3,7}	(7,"{3,7}")
+8	{3,8}	(8,"{3,8}")
+9	{2,4,9}	(9,"{2,4,9}")
+10	{2,4,10}	(10,"{2,4,10}")
+11	{3,7,11}	(11,"{3,7,11}")
+12	{3,7,12}	(12,"{3,7,12}")
+13	{3,7,13}	(13,"{3,7,13}")
+14	{2,4,9,14}	(14,"{2,4,9,14}")
+15	{3,7,11,15}	(15,"{3,7,11,15}")
+16	{3,7,11,16}	(16,"{3,7,11,16}")
+
+
+-- !query
+CREATE TEMP TABLE duplicates (a INT NOT NULL)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO duplicates VALUES(1), (1)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+WITH RECURSIVE cte (a) as (
+	SELECT a FROM duplicates
+	UNION
+	SELECT a FROM cte
+)
+SELECT a FROM cte
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+
+
+-- !query
+create temp table graph0( f int, t int, label text )
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into graph0 values
+	(1, 2, 'arc 1 -> 2'),
+	(1, 3, 'arc 1 -> 3'),
+	(2, 3, 'arc 2 -> 3'),
+	(1, 4, 'arc 1 -> 4'),
+	(4, 5, 'arc 4 -> 5')
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph0 g
+	union all
+	select g.*
+	from graph0 g, search_graph sg
+	where g.f = sg.t
+) search depth first by f, t set seq
+select * from search_graph order by seq
+-- !query schema
+struct<f:integer,t:integer,label:text,seq:record[]>
+-- !query output
+1	2	arc 1 -> 2	{"(1,2)"}
+2	3	arc 2 -> 3	{"(1,2)","(2,3)"}
+1	3	arc 1 -> 3	{"(1,3)"}
+1	4	arc 1 -> 4	{"(1,4)"}
+4	5	arc 4 -> 5	{"(1,4)","(4,5)"}
+2	3	arc 2 -> 3	{"(2,3)"}
+4	5	arc 4 -> 5	{"(4,5)"}
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph0 g
+	union distinct
+	select g.*
+	from graph0 g, search_graph sg
+	where g.f = sg.t
+) search depth first by f, t set seq
+select * from search_graph order by seq
+-- !query schema
+struct<f:integer,t:integer,label:text,seq:record[]>
+-- !query output
+1	2	arc 1 -> 2	{"(1,2)"}
+2	3	arc 2 -> 3	{"(1,2)","(2,3)"}
+1	3	arc 1 -> 3	{"(1,3)"}
+1	4	arc 1 -> 4	{"(1,4)"}
+4	5	arc 4 -> 5	{"(1,4)","(4,5)"}
+2	3	arc 2 -> 3	{"(2,3)"}
+4	5	arc 4 -> 5	{"(4,5)"}
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph0 g
+	union all
+	select g.*
+	from graph0 g, search_graph sg
+	where g.f = sg.t
+) search breadth first by f, t set seq
+select * from search_graph order by seq
+-- !query schema
+struct<f:integer,t:integer,label:text,seq:record>
+-- !query output
+1	2	arc 1 -> 2	(0,1,2)
+1	3	arc 1 -> 3	(0,1,3)
+1	4	arc 1 -> 4	(0,1,4)
+2	3	arc 2 -> 3	(0,2,3)
+4	5	arc 4 -> 5	(0,4,5)
+2	3	arc 2 -> 3	(1,2,3)
+4	5	arc 4 -> 5	(1,4,5)
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph0 g
+	union distinct
+	select g.*
+	from graph0 g, search_graph sg
+	where g.f = sg.t
+) search breadth first by f, t set seq
+select * from search_graph order by seq
+-- !query schema
+struct<f:integer,t:integer,label:text,seq:record>
+-- !query output
+1	2	arc 1 -> 2	(0,1,2)
+1	3	arc 1 -> 3	(0,1,3)
+1	4	arc 1 -> 4	(0,1,4)
+2	3	arc 2 -> 3	(0,2,3)
+4	5	arc 4 -> 5	(0,4,5)
+2	3	arc 2 -> 3	(1,2,3)
+4	5	arc 4 -> 5	(1,4,5)
+
+
+-- !query
+with recursive test as (
+  select 1 as x
+  union all
+  select x + 1
+  from test
+) search depth first by x set y
+select * from test limit 5
+-- !query schema
+struct<x:integer,y:record[]>
+-- !query output
+1	{(1)}
+2	{(1),(2)}
+3	{(1),(2),(3)}
+4	{(1),(2),(3),(4)}
+5	{(1),(2),(3),(4),(5)}
+
+
+-- !query
+with recursive test as (
+  select 1 as x
+  union all
+  select x + 1
+  from test
+) search breadth first by x set y
+select * from test limit 5
+-- !query schema
+struct<x:integer,y:record>
+-- !query output
+1	(0,1)
+2	(1,2)
+3	(2,3)
+4	(3,4)
+5	(4,5)
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph0 g
+	union all
+	select g.*
+	from graph0 g, search_graph sg
+	where g.f = sg.t
+) search depth first by foo, tar set seq
+select * from search_graph
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: search column "foo" not in WITH query column list
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph0 g
+	union all
+	select g.*
+	from graph0 g, search_graph sg
+	where g.f = sg.t
+) search depth first by f, t set label
+select * from search_graph
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: search sequence column name "label" already used in WITH query column list
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph0 g
+	union all
+	select g.*
+	from graph0 g, search_graph sg
+	where g.f = sg.t
+) search depth first by f, t, f set seq
+select * from search_graph
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42701: search column "f" specified more than once
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph0 g
+	union all
+	select * from graph0 g
+	union all
+	select g.*
+	from graph0 g, search_graph sg
+	where g.f = sg.t
+) search depth first by f, t set seq
+select * from search_graph order by seq
+-- !query schema
+struct<>
+-- !query output
+ERROR:  0A000: with a SEARCH or CYCLE clause, the left side of the UNION must be a SELECT
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph0 g
+	union all
+	(select * from graph0 g
+	union all
+	select g.*
+	from graph0 g, search_graph sg
+	where g.f = sg.t)
+) search depth first by f, t set seq
+select * from search_graph order by seq
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: with a SEARCH or CYCLE clause, the right side of the UNION must be a SELECT
+
+
+-- !query
+with recursive x(col) as (
+	select 1
+	union
+	(with x as (select * from x)
+	 select * from x)
+) search depth first by col set seq
+select * from x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  0A000: with a SEARCH or CYCLE clause, the recursive reference to WITH query "x" must be at the top level of its right-hand SELECT
+
+
+-- !query
+create temp table graph( f int, t int, label text )
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into graph values
+	(1, 2, 'arc 1 -> 2'),
+	(1, 3, 'arc 1 -> 3'),
+	(2, 3, 'arc 2 -> 3'),
+	(1, 4, 'arc 1 -> 4'),
+	(4, 5, 'arc 4 -> 5'),
+	(5, 1, 'arc 5 -> 1')
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+with recursive search_graph(f, t, label, is_cycle, path) as (
+	select *, false, array[row(g.f, g.t)] from graph g
+	union all
+	select g.*, row(g.f, g.t) = any(path), path || row(g.f, g.t)
+	from graph g, search_graph sg
+	where g.f = sg.t and not is_cycle
+)
+select * from search_graph
+-- !query schema
+struct<f:integer,t:integer,label:text,is_cycle:boolean,path:record[]>
+-- !query output
+1	2	arc 1 -> 2	false	{"(1,2)"}
+1	3	arc 1 -> 3	false	{"(1,3)"}
+2	3	arc 2 -> 3	false	{"(2,3)"}
+1	4	arc 1 -> 4	false	{"(1,4)"}
+4	5	arc 4 -> 5	false	{"(4,5)"}
+5	1	arc 5 -> 1	false	{"(5,1)"}
+1	2	arc 1 -> 2	false	{"(5,1)","(1,2)"}
+1	3	arc 1 -> 3	false	{"(5,1)","(1,3)"}
+1	4	arc 1 -> 4	false	{"(5,1)","(1,4)"}
+2	3	arc 2 -> 3	false	{"(1,2)","(2,3)"}
+4	5	arc 4 -> 5	false	{"(1,4)","(4,5)"}
+5	1	arc 5 -> 1	false	{"(4,5)","(5,1)"}
+1	2	arc 1 -> 2	false	{"(4,5)","(5,1)","(1,2)"}
+1	3	arc 1 -> 3	false	{"(4,5)","(5,1)","(1,3)"}
+1	4	arc 1 -> 4	false	{"(4,5)","(5,1)","(1,4)"}
+2	3	arc 2 -> 3	false	{"(5,1)","(1,2)","(2,3)"}
+4	5	arc 4 -> 5	false	{"(5,1)","(1,4)","(4,5)"}
+5	1	arc 5 -> 1	false	{"(1,4)","(4,5)","(5,1)"}
+1	2	arc 1 -> 2	false	{"(1,4)","(4,5)","(5,1)","(1,2)"}
+1	3	arc 1 -> 3	false	{"(1,4)","(4,5)","(5,1)","(1,3)"}
+1	4	arc 1 -> 4	true	{"(1,4)","(4,5)","(5,1)","(1,4)"}
+2	3	arc 2 -> 3	false	{"(4,5)","(5,1)","(1,2)","(2,3)"}
+4	5	arc 4 -> 5	true	{"(4,5)","(5,1)","(1,4)","(4,5)"}
+5	1	arc 5 -> 1	true	{"(5,1)","(1,4)","(4,5)","(5,1)"}
+2	3	arc 2 -> 3	false	{"(1,4)","(4,5)","(5,1)","(1,2)","(2,3)"}
+
+
+-- !query
+with recursive search_graph(f, t, label, is_cycle, path) as (
+	select *, false, array[row(g.f, g.t)] from graph g
+	union distinct
+	select g.*, row(g.f, g.t) = any(path), path || row(g.f, g.t)
+	from graph g, search_graph sg
+	where g.f = sg.t and not is_cycle
+)
+select * from search_graph
+-- !query schema
+struct<f:integer,t:integer,label:text,is_cycle:boolean,path:record[]>
+-- !query output
+1	2	arc 1 -> 2	false	{"(1,2)"}
+1	3	arc 1 -> 3	false	{"(1,3)"}
+2	3	arc 2 -> 3	false	{"(2,3)"}
+1	4	arc 1 -> 4	false	{"(1,4)"}
+4	5	arc 4 -> 5	false	{"(4,5)"}
+5	1	arc 5 -> 1	false	{"(5,1)"}
+1	2	arc 1 -> 2	false	{"(5,1)","(1,2)"}
+1	3	arc 1 -> 3	false	{"(5,1)","(1,3)"}
+1	4	arc 1 -> 4	false	{"(5,1)","(1,4)"}
+2	3	arc 2 -> 3	false	{"(1,2)","(2,3)"}
+4	5	arc 4 -> 5	false	{"(1,4)","(4,5)"}
+5	1	arc 5 -> 1	false	{"(4,5)","(5,1)"}
+1	2	arc 1 -> 2	false	{"(4,5)","(5,1)","(1,2)"}
+1	3	arc 1 -> 3	false	{"(4,5)","(5,1)","(1,3)"}
+1	4	arc 1 -> 4	false	{"(4,5)","(5,1)","(1,4)"}
+2	3	arc 2 -> 3	false	{"(5,1)","(1,2)","(2,3)"}
+4	5	arc 4 -> 5	false	{"(5,1)","(1,4)","(4,5)"}
+5	1	arc 5 -> 1	false	{"(1,4)","(4,5)","(5,1)"}
+1	2	arc 1 -> 2	false	{"(1,4)","(4,5)","(5,1)","(1,2)"}
+1	3	arc 1 -> 3	false	{"(1,4)","(4,5)","(5,1)","(1,3)"}
+1	4	arc 1 -> 4	true	{"(1,4)","(4,5)","(5,1)","(1,4)"}
+2	3	arc 2 -> 3	false	{"(4,5)","(5,1)","(1,2)","(2,3)"}
+4	5	arc 4 -> 5	true	{"(4,5)","(5,1)","(1,4)","(4,5)"}
+5	1	arc 5 -> 1	true	{"(5,1)","(1,4)","(4,5)","(5,1)"}
+2	3	arc 2 -> 3	false	{"(1,4)","(4,5)","(5,1)","(1,2)","(2,3)"}
+
+
+-- !query
+with recursive search_graph(f, t, label, is_cycle, path) as (
+	select *, false, array[row(g.f, g.t)] from graph g
+	union all
+	select g.*, row(g.f, g.t) = any(path), path || row(g.f, g.t)
+	from graph g, search_graph sg
+	where g.f = sg.t and not is_cycle
+)
+select * from search_graph order by path
+-- !query schema
+struct<f:integer,t:integer,label:text,is_cycle:boolean,path:record[]>
+-- !query output
+1	2	arc 1 -> 2	false	{"(1,2)"}
+2	3	arc 2 -> 3	false	{"(1,2)","(2,3)"}
+1	3	arc 1 -> 3	false	{"(1,3)"}
+1	4	arc 1 -> 4	false	{"(1,4)"}
+4	5	arc 4 -> 5	false	{"(1,4)","(4,5)"}
+5	1	arc 5 -> 1	false	{"(1,4)","(4,5)","(5,1)"}
+1	2	arc 1 -> 2	false	{"(1,4)","(4,5)","(5,1)","(1,2)"}
+2	3	arc 2 -> 3	false	{"(1,4)","(4,5)","(5,1)","(1,2)","(2,3)"}
+1	3	arc 1 -> 3	false	{"(1,4)","(4,5)","(5,1)","(1,3)"}
+1	4	arc 1 -> 4	true	{"(1,4)","(4,5)","(5,1)","(1,4)"}
+2	3	arc 2 -> 3	false	{"(2,3)"}
+4	5	arc 4 -> 5	false	{"(4,5)"}
+5	1	arc 5 -> 1	false	{"(4,5)","(5,1)"}
+1	2	arc 1 -> 2	false	{"(4,5)","(5,1)","(1,2)"}
+2	3	arc 2 -> 3	false	{"(4,5)","(5,1)","(1,2)","(2,3)"}
+1	3	arc 1 -> 3	false	{"(4,5)","(5,1)","(1,3)"}
+1	4	arc 1 -> 4	false	{"(4,5)","(5,1)","(1,4)"}
+4	5	arc 4 -> 5	true	{"(4,5)","(5,1)","(1,4)","(4,5)"}
+5	1	arc 5 -> 1	false	{"(5,1)"}
+1	2	arc 1 -> 2	false	{"(5,1)","(1,2)"}
+2	3	arc 2 -> 3	false	{"(5,1)","(1,2)","(2,3)"}
+1	3	arc 1 -> 3	false	{"(5,1)","(1,3)"}
+1	4	arc 1 -> 4	false	{"(5,1)","(1,4)"}
+4	5	arc 4 -> 5	false	{"(5,1)","(1,4)","(4,5)"}
+5	1	arc 5 -> 1	true	{"(5,1)","(1,4)","(4,5)","(5,1)"}
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph g
+	union all
+	select g.*
+	from graph g, search_graph sg
+	where g.f = sg.t
+) cycle f, t set is_cycle using path
+select * from search_graph
+-- !query schema
+struct<f:integer,t:integer,label:text,is_cycle:boolean,path:record[]>
+-- !query output
+1	2	arc 1 -> 2	false	{"(1,2)"}
+1	3	arc 1 -> 3	false	{"(1,3)"}
+2	3	arc 2 -> 3	false	{"(2,3)"}
+1	4	arc 1 -> 4	false	{"(1,4)"}
+4	5	arc 4 -> 5	false	{"(4,5)"}
+5	1	arc 5 -> 1	false	{"(5,1)"}
+1	2	arc 1 -> 2	false	{"(5,1)","(1,2)"}
+1	3	arc 1 -> 3	false	{"(5,1)","(1,3)"}
+1	4	arc 1 -> 4	false	{"(5,1)","(1,4)"}
+2	3	arc 2 -> 3	false	{"(1,2)","(2,3)"}
+4	5	arc 4 -> 5	false	{"(1,4)","(4,5)"}
+5	1	arc 5 -> 1	false	{"(4,5)","(5,1)"}
+1	2	arc 1 -> 2	false	{"(4,5)","(5,1)","(1,2)"}
+1	3	arc 1 -> 3	false	{"(4,5)","(5,1)","(1,3)"}
+1	4	arc 1 -> 4	false	{"(4,5)","(5,1)","(1,4)"}
+2	3	arc 2 -> 3	false	{"(5,1)","(1,2)","(2,3)"}
+4	5	arc 4 -> 5	false	{"(5,1)","(1,4)","(4,5)"}
+5	1	arc 5 -> 1	false	{"(1,4)","(4,5)","(5,1)"}
+1	2	arc 1 -> 2	false	{"(1,4)","(4,5)","(5,1)","(1,2)"}
+1	3	arc 1 -> 3	false	{"(1,4)","(4,5)","(5,1)","(1,3)"}
+1	4	arc 1 -> 4	true	{"(1,4)","(4,5)","(5,1)","(1,4)"}
+2	3	arc 2 -> 3	false	{"(4,5)","(5,1)","(1,2)","(2,3)"}
+4	5	arc 4 -> 5	true	{"(4,5)","(5,1)","(1,4)","(4,5)"}
+5	1	arc 5 -> 1	true	{"(5,1)","(1,4)","(4,5)","(5,1)"}
+2	3	arc 2 -> 3	false	{"(1,4)","(4,5)","(5,1)","(1,2)","(2,3)"}
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph g
+	union distinct
+	select g.*
+	from graph g, search_graph sg
+	where g.f = sg.t
+) cycle f, t set is_cycle to 'Y' default 'N' using path
+select * from search_graph
+-- !query schema
+struct<f:integer,t:integer,label:text,is_cycle:text,path:record[]>
+-- !query output
+1	2	arc 1 -> 2	N	{"(1,2)"}
+1	3	arc 1 -> 3	N	{"(1,3)"}
+2	3	arc 2 -> 3	N	{"(2,3)"}
+1	4	arc 1 -> 4	N	{"(1,4)"}
+4	5	arc 4 -> 5	N	{"(4,5)"}
+5	1	arc 5 -> 1	N	{"(5,1)"}
+1	2	arc 1 -> 2	N	{"(5,1)","(1,2)"}
+1	3	arc 1 -> 3	N	{"(5,1)","(1,3)"}
+1	4	arc 1 -> 4	N	{"(5,1)","(1,4)"}
+2	3	arc 2 -> 3	N	{"(1,2)","(2,3)"}
+4	5	arc 4 -> 5	N	{"(1,4)","(4,5)"}
+5	1	arc 5 -> 1	N	{"(4,5)","(5,1)"}
+1	2	arc 1 -> 2	N	{"(4,5)","(5,1)","(1,2)"}
+1	3	arc 1 -> 3	N	{"(4,5)","(5,1)","(1,3)"}
+1	4	arc 1 -> 4	N	{"(4,5)","(5,1)","(1,4)"}
+2	3	arc 2 -> 3	N	{"(5,1)","(1,2)","(2,3)"}
+4	5	arc 4 -> 5	N	{"(5,1)","(1,4)","(4,5)"}
+5	1	arc 5 -> 1	N	{"(1,4)","(4,5)","(5,1)"}
+1	2	arc 1 -> 2	N	{"(1,4)","(4,5)","(5,1)","(1,2)"}
+1	3	arc 1 -> 3	N	{"(1,4)","(4,5)","(5,1)","(1,3)"}
+1	4	arc 1 -> 4	Y	{"(1,4)","(4,5)","(5,1)","(1,4)"}
+2	3	arc 2 -> 3	N	{"(4,5)","(5,1)","(1,2)","(2,3)"}
+4	5	arc 4 -> 5	Y	{"(4,5)","(5,1)","(1,4)","(4,5)"}
+5	1	arc 5 -> 1	Y	{"(5,1)","(1,4)","(4,5)","(5,1)"}
+2	3	arc 2 -> 3	N	{"(1,4)","(4,5)","(5,1)","(1,2)","(2,3)"}
+
+
+-- !query
+with recursive test as (
+  select 0 as x
+  union all
+  select (x + 1) % 10
+  from test
+) cycle x set is_cycle using path
+select * from test
+-- !query schema
+struct<x:integer,is_cycle:boolean,path:record[]>
+-- !query output
+0	false	{(0)}
+1	false	{(0),(1)}
+2	false	{(0),(1),(2)}
+3	false	{(0),(1),(2),(3)}
+4	false	{(0),(1),(2),(3),(4)}
+5	false	{(0),(1),(2),(3),(4),(5)}
+6	false	{(0),(1),(2),(3),(4),(5),(6)}
+7	false	{(0),(1),(2),(3),(4),(5),(6),(7)}
+8	false	{(0),(1),(2),(3),(4),(5),(6),(7),(8)}
+9	false	{(0),(1),(2),(3),(4),(5),(6),(7),(8),(9)}
+0	true	{(0),(1),(2),(3),(4),(5),(6),(7),(8),(9),(0)}
+
+
+-- !query
+with recursive test as (
+  select 0 as x
+  union all
+  select (x + 1) % 10
+  from test
+    where not is_cycle  -- redundant, but legal
+) cycle x set is_cycle using path
+select * from test
+-- !query schema
+struct<x:integer,is_cycle:boolean,path:record[]>
+-- !query output
+0	false	{(0)}
+1	false	{(0),(1)}
+2	false	{(0),(1),(2)}
+3	false	{(0),(1),(2),(3)}
+4	false	{(0),(1),(2),(3),(4)}
+5	false	{(0),(1),(2),(3),(4),(5)}
+6	false	{(0),(1),(2),(3),(4),(5),(6)}
+7	false	{(0),(1),(2),(3),(4),(5),(6),(7)}
+8	false	{(0),(1),(2),(3),(4),(5),(6),(7),(8)}
+9	false	{(0),(1),(2),(3),(4),(5),(6),(7),(8),(9)}
+0	true	{(0),(1),(2),(3),(4),(5),(6),(7),(8),(9),(0)}
+
+
+-- !query
+with recursive
+graph(f, t, label) as (
+  values (1, 2, 'arc 1 -> 2'),
+         (1, 3, 'arc 1 -> 3'),
+         (2, 3, 'arc 2 -> 3'),
+         (1, 4, 'arc 1 -> 4'),
+         (4, 5, 'arc 4 -> 5'),
+         (5, 1, 'arc 5 -> 1')
+),
+search_graph(f, t, label) as (
+        select * from graph g
+        union all
+        select g.*
+        from graph g, search_graph sg
+        where g.f = sg.t
+) cycle f, t set is_cycle to true default false using path
+select f, t, label from search_graph
+-- !query schema
+struct<f:integer,t:integer,label:text>
+-- !query output
+1	2	arc 1 -> 2
+1	3	arc 1 -> 3
+2	3	arc 2 -> 3
+1	4	arc 1 -> 4
+4	5	arc 4 -> 5
+5	1	arc 5 -> 1
+2	3	arc 2 -> 3
+4	5	arc 4 -> 5
+5	1	arc 5 -> 1
+1	4	arc 1 -> 4
+1	3	arc 1 -> 3
+1	2	arc 1 -> 2
+5	1	arc 5 -> 1
+1	4	arc 1 -> 4
+1	3	arc 1 -> 3
+1	2	arc 1 -> 2
+4	5	arc 4 -> 5
+2	3	arc 2 -> 3
+1	4	arc 1 -> 4
+1	3	arc 1 -> 3
+1	2	arc 1 -> 2
+4	5	arc 4 -> 5
+2	3	arc 2 -> 3
+5	1	arc 5 -> 1
+2	3	arc 2 -> 3
+
+
+-- !query
+with recursive a as (
+	select 1 as b
+	union all
+	select * from a
+) cycle b set c using p
+select * from a
+-- !query schema
+struct<b:integer,c:boolean,p:record[]>
+-- !query output
+1	false	{(1)}
+1	true	{(1),(1)}
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph g
+	union all
+	select g.*
+	from graph g, search_graph sg
+	where g.f = sg.t
+) search depth first by f, t set seq
+  cycle f, t set is_cycle using path
+select * from search_graph
+-- !query schema
+struct<f:integer,t:integer,label:text,seq:record[],is_cycle:boolean,path:record[]>
+-- !query output
+1	2	arc 1 -> 2	{"(1,2)"}	false	{"(1,2)"}
+1	3	arc 1 -> 3	{"(1,3)"}	false	{"(1,3)"}
+2	3	arc 2 -> 3	{"(2,3)"}	false	{"(2,3)"}
+1	4	arc 1 -> 4	{"(1,4)"}	false	{"(1,4)"}
+4	5	arc 4 -> 5	{"(4,5)"}	false	{"(4,5)"}
+5	1	arc 5 -> 1	{"(5,1)"}	false	{"(5,1)"}
+1	2	arc 1 -> 2	{"(5,1)","(1,2)"}	false	{"(5,1)","(1,2)"}
+1	3	arc 1 -> 3	{"(5,1)","(1,3)"}	false	{"(5,1)","(1,3)"}
+1	4	arc 1 -> 4	{"(5,1)","(1,4)"}	false	{"(5,1)","(1,4)"}
+2	3	arc 2 -> 3	{"(1,2)","(2,3)"}	false	{"(1,2)","(2,3)"}
+4	5	arc 4 -> 5	{"(1,4)","(4,5)"}	false	{"(1,4)","(4,5)"}
+5	1	arc 5 -> 1	{"(4,5)","(5,1)"}	false	{"(4,5)","(5,1)"}
+1	2	arc 1 -> 2	{"(4,5)","(5,1)","(1,2)"}	false	{"(4,5)","(5,1)","(1,2)"}
+1	3	arc 1 -> 3	{"(4,5)","(5,1)","(1,3)"}	false	{"(4,5)","(5,1)","(1,3)"}
+1	4	arc 1 -> 4	{"(4,5)","(5,1)","(1,4)"}	false	{"(4,5)","(5,1)","(1,4)"}
+2	3	arc 2 -> 3	{"(5,1)","(1,2)","(2,3)"}	false	{"(5,1)","(1,2)","(2,3)"}
+4	5	arc 4 -> 5	{"(5,1)","(1,4)","(4,5)"}	false	{"(5,1)","(1,4)","(4,5)"}
+5	1	arc 5 -> 1	{"(1,4)","(4,5)","(5,1)"}	false	{"(1,4)","(4,5)","(5,1)"}
+1	2	arc 1 -> 2	{"(1,4)","(4,5)","(5,1)","(1,2)"}	false	{"(1,4)","(4,5)","(5,1)","(1,2)"}
+1	3	arc 1 -> 3	{"(1,4)","(4,5)","(5,1)","(1,3)"}	false	{"(1,4)","(4,5)","(5,1)","(1,3)"}
+1	4	arc 1 -> 4	{"(1,4)","(4,5)","(5,1)","(1,4)"}	true	{"(1,4)","(4,5)","(5,1)","(1,4)"}
+2	3	arc 2 -> 3	{"(4,5)","(5,1)","(1,2)","(2,3)"}	false	{"(4,5)","(5,1)","(1,2)","(2,3)"}
+4	5	arc 4 -> 5	{"(4,5)","(5,1)","(1,4)","(4,5)"}	true	{"(4,5)","(5,1)","(1,4)","(4,5)"}
+5	1	arc 5 -> 1	{"(5,1)","(1,4)","(4,5)","(5,1)"}	true	{"(5,1)","(1,4)","(4,5)","(5,1)"}
+2	3	arc 2 -> 3	{"(1,4)","(4,5)","(5,1)","(1,2)","(2,3)"}	false	{"(1,4)","(4,5)","(5,1)","(1,2)","(2,3)"}
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph g
+	union all
+	select g.*
+	from graph g, search_graph sg
+	where g.f = sg.t
+) search breadth first by f, t set seq
+  cycle f, t set is_cycle using path
+select * from search_graph
+-- !query schema
+struct<f:integer,t:integer,label:text,seq:record,is_cycle:boolean,path:record[]>
+-- !query output
+1	2	arc 1 -> 2	(0,1,2)	false	{"(1,2)"}
+1	3	arc 1 -> 3	(0,1,3)	false	{"(1,3)"}
+2	3	arc 2 -> 3	(0,2,3)	false	{"(2,3)"}
+1	4	arc 1 -> 4	(0,1,4)	false	{"(1,4)"}
+4	5	arc 4 -> 5	(0,4,5)	false	{"(4,5)"}
+5	1	arc 5 -> 1	(0,5,1)	false	{"(5,1)"}
+1	2	arc 1 -> 2	(1,1,2)	false	{"(5,1)","(1,2)"}
+1	3	arc 1 -> 3	(1,1,3)	false	{"(5,1)","(1,3)"}
+1	4	arc 1 -> 4	(1,1,4)	false	{"(5,1)","(1,4)"}
+2	3	arc 2 -> 3	(1,2,3)	false	{"(1,2)","(2,3)"}
+4	5	arc 4 -> 5	(1,4,5)	false	{"(1,4)","(4,5)"}
+5	1	arc 5 -> 1	(1,5,1)	false	{"(4,5)","(5,1)"}
+1	2	arc 1 -> 2	(2,1,2)	false	{"(4,5)","(5,1)","(1,2)"}
+1	3	arc 1 -> 3	(2,1,3)	false	{"(4,5)","(5,1)","(1,3)"}
+1	4	arc 1 -> 4	(2,1,4)	false	{"(4,5)","(5,1)","(1,4)"}
+2	3	arc 2 -> 3	(2,2,3)	false	{"(5,1)","(1,2)","(2,3)"}
+4	5	arc 4 -> 5	(2,4,5)	false	{"(5,1)","(1,4)","(4,5)"}
+5	1	arc 5 -> 1	(2,5,1)	false	{"(1,4)","(4,5)","(5,1)"}
+1	2	arc 1 -> 2	(3,1,2)	false	{"(1,4)","(4,5)","(5,1)","(1,2)"}
+1	3	arc 1 -> 3	(3,1,3)	false	{"(1,4)","(4,5)","(5,1)","(1,3)"}
+1	4	arc 1 -> 4	(3,1,4)	true	{"(1,4)","(4,5)","(5,1)","(1,4)"}
+2	3	arc 2 -> 3	(3,2,3)	false	{"(4,5)","(5,1)","(1,2)","(2,3)"}
+4	5	arc 4 -> 5	(3,4,5)	true	{"(4,5)","(5,1)","(1,4)","(4,5)"}
+5	1	arc 5 -> 1	(3,5,1)	true	{"(5,1)","(1,4)","(4,5)","(5,1)"}
+2	3	arc 2 -> 3	(4,2,3)	false	{"(1,4)","(4,5)","(5,1)","(1,2)","(2,3)"}
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph g
+	union all
+	select g.*
+	from graph g, search_graph sg
+	where g.f = sg.t
+) cycle foo, tar set is_cycle using path
+select * from search_graph
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: cycle column "foo" not in WITH query column list
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph g
+	union all
+	select g.*
+	from graph g, search_graph sg
+	where g.f = sg.t
+) cycle f, t set is_cycle to true default 55 using path
+select * from search_graph
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42804: CYCLE types boolean and integer cannot be matched
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph g
+	union all
+	select g.*
+	from graph g, search_graph sg
+	where g.f = sg.t
+) cycle f, t set is_cycle to point '(1,1)' default point '(0,0)' using path
+select * from search_graph
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42883: could not identify an equality operator for type point
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph g
+	union all
+	select g.*
+	from graph g, search_graph sg
+	where g.f = sg.t
+) cycle f, t set label to true default false using path
+select * from search_graph
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: cycle mark column name "label" already used in WITH query column list
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph g
+	union all
+	select g.*
+	from graph g, search_graph sg
+	where g.f = sg.t
+) cycle f, t set is_cycle to true default false using label
+select * from search_graph
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: cycle path column name "label" already used in WITH query column list
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph g
+	union all
+	select g.*
+	from graph g, search_graph sg
+	where g.f = sg.t
+) cycle f, t set foo to true default false using foo
+select * from search_graph
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: cycle mark column name and cycle path column name are the same
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph g
+	union all
+	select g.*
+	from graph g, search_graph sg
+	where g.f = sg.t
+) cycle f, t, f set is_cycle to true default false using path
+select * from search_graph
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42701: cycle column "f" specified more than once
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph g
+	union all
+	select g.*
+	from graph g, search_graph sg
+	where g.f = sg.t
+) search depth first by f, t set foo
+  cycle f, t set foo to true default false using path
+select * from search_graph
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: search sequence column name and cycle mark column name are the same
+
+
+-- !query
+with recursive search_graph(f, t, label) as (
+	select * from graph g
+	union all
+	select g.*
+	from graph g, search_graph sg
+	where g.f = sg.t
+) search depth first by f, t set foo
+  cycle f, t set is_cycle to true default false using foo
+select * from search_graph
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: search sequence column name and cycle path column name are the same
+
+
+-- !query
+WITH RECURSIVE
+  y (id) AS (VALUES (1)),
+  x (id) AS (SELECT * FROM y UNION ALL SELECT id+1 FROM x WHERE id < 5)
+SELECT * FROM x
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+2
+3
+4
+5
+
+
+-- !query
+WITH RECURSIVE
+    x(id) AS (SELECT * FROM y UNION ALL SELECT id+1 FROM x WHERE id < 5),
+    y(id) AS (values (1))
+ SELECT * FROM x
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+2
+3
+4
+5
+
+
+-- !query
+WITH RECURSIVE
+   x(id) AS
+     (VALUES (1) UNION ALL SELECT id+1 FROM x WHERE id < 5),
+   y(id) AS
+     (VALUES (1) UNION ALL SELECT id+1 FROM y WHERE id < 10)
+ SELECT y.*, x.* FROM y LEFT JOIN x USING (id)
+-- !query schema
+struct<id:integer,id:integer>
+-- !query output
+1	1
+2	2
+3	3
+4	4
+5	5
+6	NULL
+7	NULL
+8	NULL
+9	NULL
+10	NULL
+
+
+-- !query
+WITH RECURSIVE
+   x(id) AS
+     (VALUES (1) UNION ALL SELECT id+1 FROM x WHERE id < 5),
+   y(id) AS
+     (VALUES (1) UNION ALL SELECT id+1 FROM x WHERE id < 10)
+ SELECT y.*, x.* FROM y LEFT JOIN x USING (id)
+-- !query schema
+struct<id:integer,id:integer>
+-- !query output
+1	1
+2	2
+3	3
+4	4
+5	5
+6	NULL
+
+
+-- !query
+WITH RECURSIVE
+   x(id) AS
+     (SELECT 1 UNION ALL SELECT id+1 FROM x WHERE id < 3 ),
+   y(id) AS
+     (SELECT * FROM x UNION ALL SELECT * FROM x),
+   z(id) AS
+     (SELECT * FROM x UNION ALL SELECT id+1 FROM z WHERE id < 10)
+ SELECT * FROM z
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+2
+3
+2
+3
+4
+3
+4
+5
+4
+5
+6
+5
+6
+7
+6
+7
+8
+7
+8
+9
+8
+9
+10
+9
+10
+10
+
+
+-- !query
+WITH RECURSIVE
+   x(id) AS
+     (SELECT 1 UNION ALL SELECT id+1 FROM x WHERE id < 3 ),
+   y(id) AS
+     (SELECT * FROM x UNION ALL SELECT * FROM x),
+   z(id) AS
+     (SELECT * FROM y UNION ALL SELECT id+1 FROM z WHERE id < 10)
+ SELECT * FROM z
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+2
+3
+1
+2
+3
+2
+3
+4
+2
+3
+4
+3
+4
+5
+3
+4
+5
+4
+5
+6
+4
+5
+6
+5
+6
+7
+5
+6
+7
+6
+7
+8
+6
+7
+8
+7
+8
+9
+7
+8
+9
+8
+9
+10
+8
+9
+10
+9
+10
+9
+10
+10
+10
+
+
+-- !query
+CREATE TEMPORARY TABLE y (a INTEGER)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO y SELECT generate_series(1, 10)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM y
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+
+-- !query
+SELECT * FROM y
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+
+-- !query
+SELECT * FROM y
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+
+-- !query
+DROP TABLE y
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+WITH x(n, b) AS (SELECT 1)
+SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P10: WITH query "x" has 1 columns available but 2 columns specified
+
+
+-- !query
+WITH RECURSIVE x(n) AS (SELECT 1 INTERSECT SELECT n+1 FROM x)
+	SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive query "x" does not have the form non-recursive-term UNION [ALL] recursive-term
+
+
+-- !query
+WITH RECURSIVE x(n) AS (SELECT 1 INTERSECT ALL SELECT n+1 FROM x)
+	SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive query "x" does not have the form non-recursive-term UNION [ALL] recursive-term
+
+
+-- !query
+WITH RECURSIVE x(n) AS (SELECT 1 EXCEPT SELECT n+1 FROM x)
+	SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive query "x" does not have the form non-recursive-term UNION [ALL] recursive-term
+
+
+-- !query
+WITH RECURSIVE x(n) AS (SELECT 1 EXCEPT ALL SELECT n+1 FROM x)
+	SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive query "x" does not have the form non-recursive-term UNION [ALL] recursive-term
+
+
+-- !query
+WITH RECURSIVE x(n) AS (SELECT n FROM x)
+	SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive query "x" does not have the form non-recursive-term UNION [ALL] recursive-term
+
+
+-- !query
+WITH RECURSIVE x(n) AS (SELECT n FROM x UNION ALL SELECT 1)
+	SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive reference to query "x" must not appear within its non-recursive term
+
+
+-- !query
+WITH RECURSIVE x(n) AS (
+  WITH x1 AS (SELECT 1 AS n)
+    SELECT 0
+    UNION
+    SELECT * FROM x1)
+	SELECT * FROM x
+-- !query schema
+struct<n:integer>
+-- !query output
+0
+1
+
+
+-- !query
+WITH RECURSIVE x(n) AS (
+  WITH x1 AS (SELECT 1 FROM x)
+    SELECT 0
+    UNION
+    SELECT * FROM x1)
+	SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive reference to query "x" must not appear within a subquery
+
+
+-- !query
+WITH RECURSIVE x(n) AS (
+  (WITH x1 AS (SELECT 1 FROM x) SELECT * FROM x1)
+  UNION
+  SELECT 0)
+	SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive reference to query "x" must not appear within its non-recursive term
+
+
+-- !query
+WITH RECURSIVE x(n) AS (
+  SELECT 0 UNION SELECT 1
+  ORDER BY (SELECT n FROM x))
+	SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  0A000: ORDER BY in a recursive query is not implemented
+
+
+-- !query
+CREATE TEMPORARY TABLE y (a INTEGER)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO y SELECT generate_series(1, 10)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+WITH RECURSIVE x(n) AS (SELECT a FROM y WHERE a = 1
+	UNION ALL
+	SELECT x.n+1 FROM y LEFT JOIN x ON x.n = y.a WHERE n < 10)
+SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive reference to query "x" must not appear within an outer join
+
+
+-- !query
+WITH RECURSIVE x(n) AS (SELECT a FROM y WHERE a = 1
+	UNION ALL
+	SELECT x.n+1 FROM x RIGHT JOIN y ON x.n = y.a WHERE n < 10)
+SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive reference to query "x" must not appear within an outer join
+
+
+-- !query
+WITH RECURSIVE x(n) AS (SELECT a FROM y WHERE a = 1
+	UNION ALL
+	SELECT x.n+1 FROM x FULL JOIN y ON x.n = y.a WHERE n < 10)
+SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive reference to query "x" must not appear within an outer join
+
+
+-- !query
+WITH RECURSIVE x(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM x
+                          WHERE n IN (SELECT * FROM x))
+  SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive reference to query "x" must not appear within a subquery
+
+
+-- !query
+WITH RECURSIVE x(n) AS (SELECT 1 UNION ALL SELECT count(*) FROM x)
+  SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: aggregate functions are not allowed in a recursive query's recursive term
+
+
+-- !query
+WITH RECURSIVE x(n) AS (SELECT 1 UNION ALL SELECT sum(n) FROM x)
+  SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: aggregate functions are not allowed in a recursive query's recursive term
+
+
+-- !query
+WITH RECURSIVE x(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM x ORDER BY 1)
+  SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  0A000: ORDER BY in a recursive query is not implemented
+
+
+-- !query
+WITH RECURSIVE x(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM x LIMIT 10 OFFSET 1)
+  SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  0A000: OFFSET in a recursive query is not implemented
+
+
+-- !query
+WITH RECURSIVE x(id) AS (values (1)
+    UNION ALL
+    SELECT (SELECT * FROM x) FROM x WHERE id < 5
+) SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive reference to query "x" must not appear within a subquery
+
+
+-- !query
+WITH RECURSIVE
+  x (id) AS (SELECT 1 UNION ALL SELECT id+1 FROM y WHERE id < 5),
+  y (id) AS (SELECT 1 UNION ALL SELECT id+1 FROM x WHERE id < 5)
+SELECT * FROM x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  0A000: mutual recursion between WITH items is not implemented
+
+
+-- !query
+WITH RECURSIVE foo(i) AS
+    (values (1)
+    UNION ALL
+       (SELECT i+1 FROM foo WHERE i < 10
+          UNION ALL
+       SELECT i+1 FROM foo WHERE i < 5)
+) SELECT * FROM foo
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive reference to query "foo" must not appear more than once
+
+
+-- !query
+WITH RECURSIVE foo(i) AS
+    (values (1)
+    UNION ALL
+	   SELECT * FROM
+       (SELECT i+1 FROM foo WHERE i < 10
+          UNION ALL
+       SELECT i+1 FROM foo WHERE i < 5) AS t
+) SELECT * FROM foo
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive reference to query "foo" must not appear more than once
+
+
+-- !query
+WITH RECURSIVE foo(i) AS
+    (values (1)
+    UNION ALL
+       (SELECT i+1 FROM foo WHERE i < 10
+          EXCEPT
+       SELECT i+1 FROM foo WHERE i < 5)
+) SELECT * FROM foo
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive reference to query "foo" must not appear within EXCEPT
+
+
+-- !query
+WITH RECURSIVE foo(i) AS
+    (values (1)
+    UNION ALL
+       (SELECT i+1 FROM foo WHERE i < 10
+          INTERSECT
+       SELECT i+1 FROM foo WHERE i < 5)
+) SELECT * FROM foo
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive reference to query "foo" must not appear more than once
+
+
+-- !query
+WITH RECURSIVE foo(i) AS
+   (SELECT i FROM (VALUES(1),(2)) t(i)
+   UNION ALL
+   SELECT (i+1)::numeric(10,0) FROM foo WHERE i < 10)
+SELECT * FROM foo
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42804: recursive query "foo" column 1 has type integer in non-recursive term but type numeric overall
+
+
+-- !query
+WITH RECURSIVE foo(i) AS
+   (SELECT i::numeric(3,0) FROM (VALUES(1),(2)) t(i)
+   UNION ALL
+   SELECT (i+1)::numeric(10,0) FROM foo WHERE i < 10)
+SELECT * FROM foo
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42804: recursive query "foo" column 1 has type numeric(3,0) in non-recursive term but type numeric overall
+
+
+-- !query
+CREATE TEMPORARY TABLE x (n integer)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+with cte(foo) as ( values(42) ) values((select foo from cte))
+-- !query schema
+struct<column1:integer>
+-- !query output
+42
+
+
+-- !query
+with cte(foo) as ( select 42 ) select * from ((select foo from cte)) q
+-- !query schema
+struct<foo:integer>
+-- !query output
+42
+
+
+-- !query
+select ( with cte(foo) as ( values(f1) )
+         select (select foo from cte) )
+from int4_tbl
+-- !query schema
+struct<foo:integer>
+-- !query output
+0
+123456
+-123456
+2147483647
+-2147483647
+
+
+-- !query
+select ( with cte(foo) as ( values(f1) )
+          values((select foo from cte)) )
+from int4_tbl
+-- !query schema
+struct<column1:integer>
+-- !query output
+0
+123456
+-123456
+2147483647
+-2147483647
+
+
+-- !query
+select f1, (with cte1(x,y) as (select 1,2)
+            select count((select i4.f1 from cte1))) as ss
+from int4_tbl i4
+-- !query schema
+struct<>
+-- !query output
+ERROR:  0A000: outer-level aggregate cannot use a nested CTE
+
+
+-- !query
+with a as ( select id from (values (1), (2)) as v(id) ),
+     b as ( select max((select sum(id) from a)) as agg )
+select agg from b
+-- !query schema
+struct<agg:bigint>
+-- !query output
+3
+
+
+-- !query
+WITH RECURSIVE t(j) AS (
+    WITH RECURSIVE s(i) AS (
+        VALUES (1)
+        UNION ALL
+        SELECT i+1 FROM s WHERE i < 10
+    )
+    SELECT i FROM s
+    UNION ALL
+    SELECT j+1 FROM t WHERE j < 10
+)
+SELECT * FROM t
+-- !query schema
+struct<j:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+2
+3
+4
+5
+6
+7
+8
+9
+10
+3
+4
+5
+6
+7
+8
+9
+10
+4
+5
+6
+7
+8
+9
+10
+5
+6
+7
+8
+9
+10
+6
+7
+8
+9
+10
+7
+8
+9
+10
+8
+9
+10
+9
+10
+10
+
+
+-- !query
+WITH outermost(x) AS (
+  SELECT 1
+  UNION (WITH innermost as (SELECT 2)
+         SELECT * FROM innermost
+         UNION SELECT 3)
+)
+SELECT * FROM outermost ORDER BY 1
+-- !query schema
+struct<x:integer>
+-- !query output
+1
+2
+3
+
+
+-- !query
+WITH RECURSIVE outermost(x) AS (
+  SELECT 1
+  UNION (WITH innermost as (SELECT 2)
+         SELECT * FROM outermost
+         UNION SELECT * FROM innermost)
+)
+SELECT * FROM outermost ORDER BY 1
+-- !query schema
+struct<x:integer>
+-- !query output
+1
+2
+
+
+-- !query
+WITH RECURSIVE outermost(x) AS (
+  WITH innermost as (SELECT 2 FROM outermost) -- fail
+    SELECT * FROM innermost
+    UNION SELECT * from outermost
+)
+SELECT * FROM outermost ORDER BY 1
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P19: recursive reference to query "outermost" must not appear within a subquery
+
+
+-- !query
+with
+A as ( select q2 as id, (select q1) as x from int8_tbl ),
+B as ( select id, row_number() over (partition by id) as r from A ),
+C as ( select A.id, array(select B.id from B where B.id = A.id) from A )
+select * from C
+-- !query schema
+struct<id:bigint,array:bigint[]>
+-- !query output
+456	{456}
+4567890123456789	{4567890123456789,4567890123456789}
+123	{123}
+4567890123456789	{4567890123456789,4567890123456789}
+-4567890123456789	{-4567890123456789}
+
+
+-- !query
+WITH RECURSIVE
+  tab(id_key,link) AS (VALUES (1,17), (2,17), (3,17), (4,17), (6,17), (5,17)),
+  iter (id_key, row_type, link) AS (
+      SELECT 0, 'base', 17
+    UNION ALL (
+      WITH remaining(id_key, row_type, link, min) AS (
+        SELECT tab.id_key, 'true'::text, iter.link, MIN(tab.id_key) OVER ()
+        FROM tab INNER JOIN iter USING (link)
+        WHERE tab.id_key > iter.id_key
+      ),
+      first_remaining AS (
+        SELECT id_key, row_type, link
+        FROM remaining
+        WHERE id_key=min
+      ),
+      effect AS (
+        SELECT tab.id_key, 'new'::text, tab.link
+        FROM first_remaining e INNER JOIN tab ON e.id_key=tab.id_key
+        WHERE e.row_type = 'false'
+      )
+      SELECT * FROM first_remaining
+      UNION ALL SELECT * FROM effect
+    )
+  )
+SELECT * FROM iter
+-- !query schema
+struct<id_key:integer,row_type:text,link:integer>
+-- !query output
+0	base	17
+1	true	17
+2	true	17
+3	true	17
+4	true	17
+5	true	17
+6	true	17
+
+
+-- !query
+WITH RECURSIVE
+  tab(id_key,link) AS (VALUES (1,17), (2,17), (3,17), (4,17), (6,17), (5,17)),
+  iter (id_key, row_type, link) AS (
+      SELECT 0, 'base', 17
+    UNION (
+      WITH remaining(id_key, row_type, link, min) AS (
+        SELECT tab.id_key, 'true'::text, iter.link, MIN(tab.id_key) OVER ()
+        FROM tab INNER JOIN iter USING (link)
+        WHERE tab.id_key > iter.id_key
+      ),
+      first_remaining AS (
+        SELECT id_key, row_type, link
+        FROM remaining
+        WHERE id_key=min
+      ),
+      effect AS (
+        SELECT tab.id_key, 'new'::text, tab.link
+        FROM first_remaining e INNER JOIN tab ON e.id_key=tab.id_key
+        WHERE e.row_type = 'false'
+      )
+      SELECT * FROM first_remaining
+      UNION ALL SELECT * FROM effect
+    )
+  )
+SELECT * FROM iter
+-- !query schema
+struct<id_key:integer,row_type:text,link:integer>
+-- !query output
+0	base	17
+1	true	17
+2	true	17
+3	true	17
+4	true	17
+5	true	17
+6	true	17
+
+
+-- !query
+SELECT * FROM y
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+
+-- !query
+SELECT * FROM y
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+
+-- !query
+SELECT * FROM y
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+
+-- !query
+SELECT * FROM y
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+
+-- !query
+SELECT * FROM y
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+
+-- !query
+CREATE TEMP TABLE bug6051 AS
+  select i from generate_series(1,3) as t(i)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM bug6051
+-- !query schema
+struct<i:integer>
+-- !query output
+1
+2
+3
+
+
+-- !query
+SELECT * FROM bug6051
+-- !query schema
+struct<i:integer>
+-- !query output
+1
+2
+3
+
+
+-- !query
+CREATE TEMP TABLE bug6051_2 (i int)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM bug6051
+-- !query schema
+struct<i:integer>
+-- !query output
+1
+2
+3
+
+
+-- !query
+SELECT * FROM bug6051_2
+-- !query schema
+struct<i:integer>
+-- !query output
+
+
+
+-- !query
+CREATE TEMP TABLE bug6051_3 AS
+  SELECT a FROM generate_series(11,13) AS a
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM bug6051_3
+-- !query schema
+struct<a:integer>
+-- !query output
+11
+12
+13
+
+
+-- !query
+CREATE TEMP TABLE id_alw1 (i int GENERATED ALWAYS AS IDENTITY)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+CREATE TEMP TABLE id_alw2 (i int GENERATED ALWAYS AS IDENTITY)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+CREATE TEMP TABLE id_alw3 (i int GENERATED ALWAYS AS IDENTITY)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+CREATE TEMP TABLE id_alw4 (i int GENERATED ALWAYS AS IDENTITY)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT * from id_alw1
+-- !query schema
+struct<i:integer>
+-- !query output
+
+
+
+-- !query
+SELECT * from id_alw2
+-- !query schema
+struct<i:integer>
+-- !query output
+
+
+
+-- !query
+SELECT * from id_alw3
+-- !query schema
+struct<i:integer>
+-- !query output
+
+
+
+-- !query
+SELECT * from id_alw4
+-- !query schema
+struct<i:integer>
+-- !query output
+
+
+
+-- !query
+SELECT q1 FROM
+(
+  WITH t_cte AS (SELECT * FROM int8_tbl t)
+  SELECT q1, (SELECT q2 FROM t_cte WHERE t_cte.q1 = i8.q1) AS t_sub
+  FROM int8_tbl i8
+) ss
+-- !query schema
+struct<q1:bigint>
+-- !query output
+123
+123
+4567890123456789
+4567890123456789
+4567890123456789
+
+
+-- !query
+SELECT q1 FROM
+(
+  WITH t_cte AS MATERIALIZED (SELECT * FROM int8_tbl t)
+  SELECT q1, (SELECT q2 FROM t_cte WHERE t_cte.q1 = i8.q1) AS t_sub
+  FROM int8_tbl i8
+) ss
+-- !query schema
+struct<q1:bigint>
+-- !query output
+123
+123
+4567890123456789
+4567890123456789
+4567890123456789
+
+
+-- !query
+SELECT * FROM y
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+
+-- !query
+SELECT * FROM y
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+
+-- !query
+SELECT * FROM y
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+
+-- !query
+CREATE TEMP TABLE withz AS SELECT i AS k, (i || ' v')::text v FROM generate_series(1, 16, 3) i
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM withz ORDER BY k
+-- !query schema
+struct<k:integer,v:text>
+-- !query output
+1	1 v
+4	4 v
+7	7 v
+10	10 v
+13	13 v
+16	16 v
+
+
+-- !query
+DROP TABLE withz
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+CREATE TEMP TABLE m AS SELECT i AS k, (i || ' v')::text v FROM generate_series(1, 16, 3) i
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM m where k = 0
+-- !query schema
+struct<k:integer,v:text>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM m where k = 1
+-- !query schema
+struct<k:integer,v:text>
+-- !query output
+1	1 v
+
+
+-- !query
+SELECT * FROM m where k = 15
+-- !query schema
+struct<k:integer,v:text>
+-- !query output
+
+
+
+-- !query
+DROP TABLE m
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO y SELECT generate_series(1, 3)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+CREATE TEMPORARY TABLE yy (a INTEGER)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM y
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+1
+2
+3
+
+
+-- !query
+SELECT * FROM yy
+-- !query schema
+struct<a:integer>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM y
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+1
+2
+3
+
+
+-- !query
+SELECT * FROM yy
+-- !query schema
+struct<a:integer>
+-- !query output
+
+
+
+-- !query
+INSERT INTO y SELECT generate_series(1, 10)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM y
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+1
+2
+3
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+
+-- !query
+SELECT * FROM y
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+1
+2
+3
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+
+-- !query
+SELECT * FROM y
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+1
+2
+3
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+
+
+-- !query
+CREATE TEMP TABLE parent ( id int, val text )
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO parent VALUES ( 1, 'p1' )
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM parent
+-- !query schema
+struct<id:integer,val:text>
+-- !query output
+1	p1
+
+
+-- !query
+SELECT * FROM parent
+-- !query schema
+struct<id:integer,val:text>
+-- !query output
+1	p1
+
+
+-- !query
+SELECT * FROM parent
+-- !query schema
+struct<id:integer,val:text>
+-- !query output
+1	p1
+
+
+-- !query
+SELECT * FROM parent
+-- !query schema
+struct<id:integer,val:text>
+-- !query output
+1	p1
+
+
+-- !query
+SELECT * FROM (
+	WITH t AS (UPDATE y SET a=a+1 RETURNING *)
+	SELECT * FROM t
+) ss
+-- !query schema
+struct<>
+-- !query output
+ERROR:  0A000: WITH clause containing a data-modifying statement must be at the top level
+
+
+-- !query
+create TEMP TABLE foo (with baz)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: syntax error at or near "with"
+
+
+-- !query
+create TEMP TABLE foo (with ordinality)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: syntax error at or near "with"
+
+
+-- !query
+with ordinality as (select 1 as x) select * from ordinality
+-- !query schema
+struct<x:integer>
+-- !query output
+1
+
+
+-- !query
+create temp table with_test (i int)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select * from with_test
+-- !query schema
+struct<i:integer>
+-- !query output
+
+
+
+-- !query
+drop table with_test
+-- !query schema
+struct<>
+-- !query output
+
+
+

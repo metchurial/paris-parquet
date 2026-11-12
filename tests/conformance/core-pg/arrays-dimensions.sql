@@ -1,0 +1,52 @@
+-- Arrays beyond one dimension (#2): ARRAY[[..]] and ARRAY[ARRAY[..]], text input with nested braces and with bounds of
+-- its own ([0:1]={..}), array_out's text for both, subscripts per dimension and slices, ||, array_agg of arrays, the
+-- dimension functions, array_cmp's order by shape, ANY / @> / unnest over every element, and PostgreSQL's errors for
+-- arrays whose dimensions do not match.
+SELECT ARRAY[ARRAY[1, 2], ARRAY[3, 4]] AS m;
+SELECT ARRAY[[1, 2], [3, 4]] AS m, ARRAY[[[1]]] AS cube, ARRAY[[NULL::int]] AS n, ARRAY[[1.5], [2]] AS widened;
+SELECT ARRAY[['a', 'b c'], ['', NULL]] AS t;
+SELECT ARRAY['[0:1]={1,2}'::int[], '[0:1]={3,4}'::int[]] AS bounded;
+SELECT ARRAY[ARRAY[]::int[], ARRAY[]::int[]] AS empty;
+SELECT ARRAY[a, b] AS m FROM (VALUES (ARRAY[1, 2], ARRAY[3, 4]), (ARRAY[5, 6], ARRAY[7, 8])) AS t(a, b) ORDER BY m;
+SELECT '{{1,2},{3,4}}'::int[] AS m, '{ { 1 , 2 } , { 3 , 4 } }'::int[] AS spaced, '{{"a,b","c\"d"},{NULL,"NULL"}}'::text[] AS quoted;
+SELECT '[0:2]={a,b,c}'::text[] AS from_zero, '[-1:0]={x,y}'::text[] AS negative, '[1:2][3:3]={{1},{2}}'::int[] AS two, '[2]={7,8}'::int[] AS upper_only;
+SELECT '{{},{}}'::int[] AS empty_levels;
+SELECT ARRAY[[1, 2], [3, 4]]::text[] AS cast_elements, ARRAY[['a', 'b']]::text AS as_text, '{{1,2}}'::int[]::numeric[] AS widened;
+SELECT (ARRAY[[1, 2], [3, 4]])[2][1] AS element, (ARRAY[[1, 2], [3, 4]])[2] AS too_few, (ARRAY[[1, 2], [3, 4]])[3][1] AS outside, (ARRAY[[1, 2], [3, 4]])[NULL][1] AS null_index;
+SELECT (ARRAY[[1, 2], [3, 4]])[1:2][2] AS lone_upper, (ARRAY[[1, 2], [3, 4]])[2:2] AS one_row, (ARRAY[[1, 2], [3, 4]])[:][2:] AS second_column, (ARRAY[[1, 2], [3, 4]])[2:] AS from_second;
+SELECT ('[0:2]={a,b,c}'::text[])[0] AS first, ('[0:2]={a,b,c}'::text[])[3] AS past, ('[0:2]={a,b,c}'::text[])[1:5] AS clipped, ('[0:2]={a,b,c}'::text[])[:1] AS low_left_out;
+SELECT (ARRAY[1, 2, 3])[1][1] AS too_many, (ARRAY[1, 2, 3])[2:3][1:1] AS too_many_slices, (ARRAY[[1, 2], [3, 4]])[3:4] AS nothing;
+SELECT ('{{{1,2},{3,4}},{{5,6},{7,8}}}'::int[])[2][1][2] AS deep, ('{{{1,2},{3,4}},{{5,6},{7,8}}}'::int[])[1:2][2:2][1:1] AS deep_slice;
+SELECT m[i][j] AS v FROM (VALUES ('{{1,2},{3,4}}'::int[], 1, 2), ('{{1,2},{3,4}}'::int[], 2, 2), ('{{5}}'::int[], 1, 1)) AS t(m, i, j) ORDER BY v;
+SELECT ARRAY[[1, 2], [3, 4]] || ARRAY[5, 6] AS append_row, ARRAY[5, 6] || ARRAY[[1, 2], [3, 4]] AS prepend_row, ARRAY[[1, 2]] || ARRAY[[3, 4]] AS stack;
+SELECT 0 || ARRAY[1, 2] AS prepend, 0 || '[2:3]={1,2}'::int[] AS prepend_bounded, '[2:3]={1,2}'::int[] || 9 AS append_bounded, '[0:1]={1,2}'::int[] || '[5:6]={3,4}'::int[] AS left_bounds;
+SELECT NULL::int[] || ARRAY[[1]] AS null_left, ARRAY[[1]] || '{}'::int[] AS empty_right;
+SELECT array_agg(a) AS agg FROM (VALUES (ARRAY[1, 2]), (ARRAY[3, 4])) AS t(a);
+SELECT array_agg(a ORDER BY k DESC) AS agg FROM (VALUES (1, '{{1,2}}'::int[]), (2, '{{3,4}}'::int[])) AS t(k, a);
+SELECT array_agg(a) AS agg FROM (VALUES ('[0:1]={1,2}'::int[]), ('[0:1]={3,4}'::int[])) AS t(a);
+SELECT k, array_agg(a) AS agg FROM (VALUES (1, ARRAY['x']), (1, ARRAY['y']), (2, ARRAY['z'])) AS t(k, a) GROUP BY k ORDER BY k;
+SELECT array_length(ARRAY[[1, 2, 3], [4, 5, 6]], 1) AS d1, array_length(ARRAY[[1, 2, 3], [4, 5, 6]], 2) AS d2, array_length(ARRAY[[1, 2, 3], [4, 5, 6]], 3) AS d3, cardinality(ARRAY[[1, 2, 3], [4, 5, 6]]) AS n;
+SELECT array_ndims(ARRAY[[1], [2]]) AS nd, array_ndims('{}'::int[]) AS nd_empty, array_dims('[0:1][2:3]={{1,2},{3,4}}'::int[]) AS dims, array_dims(ARRAY[1, 2]) AS dims1, array_dims('{}'::int[]) AS dims_empty;
+SELECT array_lower('[0:1]={1,2}'::int[], 1) AS lo, array_upper('[0:1]={1,2}'::int[], 1) AS hi, array_lower(ARRAY[[1, 2]], 2) AS lo2, array_upper(ARRAY[[1, 2]], 2) AS hi2, array_upper(ARRAY[1], 2) AS none;
+SELECT ARRAY[[1, 2], [3, 4]] = '{{1,2},{3,4}}' AS eq, ARRAY[1, 2, 3, 4] < ARRAY[[1, 2], [3, 4]] AS fewer_dims_first, '[0:1]={1,2}'::int[] = ARRAY[1, 2] AS bounds_differ, '[0:1]={1,2}'::int[] < ARRAY[1, 2] AS lower_bound_first;
+SELECT ARRAY[[1, 2]] < ARRAY[[1, 3]] AS by_element, ARRAY[[1, 2], [3, 4]] IS DISTINCT FROM ARRAY[[1, 2], [3, 4]] AS distinct_same, ARRAY[[1]] IS DISTINCT FROM ARRAY[1] AS distinct_shape;
+SELECT m FROM (VALUES ('{{1,2}}'::int[]), ('{1,2}'::int[]), ('{{1},{2}}'::int[]), ('[0:1]={1,2}'::int[]), ('{1,2,0}'::int[])) AS t(m) ORDER BY m;
+SELECT DISTINCT m FROM (VALUES ('{{1,2}}'::int[]), ('{1,2}'::int[]), ('{{1,2}}'::int[])) AS t(m) ORDER BY m;
+SELECT max(m) AS hi, min(m) AS lo FROM (VALUES ('{{1,2}}'::int[]), ('{1,2}'::int[]), ('{{1},{2}}'::int[])) AS t(m);
+SELECT 3 = ANY (ARRAY[[1, 2], [3, 4]]) AS any_literal, 5 = ANY ('{{1,2},{3,4}}'::int[]) AS any_text, 2 < ALL (ARRAY[[3], [4]]) AS all_literal;
+SELECT ARRAY[[1, 2], [3, 4]] @> ARRAY[4] AS contains, ARRAY[2, 3] <@ ARRAY[[1, 2], [3, 4]] AS within, ARRAY[[1]] && ARRAY[[5], [1]] AS overlaps;
+SELECT unnest(ARRAY[[1, 2], [3, 4]]) AS e;
+SELECT e FROM unnest('[0:1][0:1]={{a,b},{c,d}}'::text[]) AS e ORDER BY e DESC;
+SELECT percentile_disc(ARRAY[[0, 1], [0.5, NULL]]) WITHIN GROUP (ORDER BY x) AS p FROM generate_series(1, 5) AS x;
+SELECT ARRAY[ARRAY[1, 2], ARRAY[3]] AS ragged;
+SELECT ARRAY[ARRAY[1, 2], NULL] AS null_item;
+SELECT ARRAY['[0:1]={1,2}'::int[], '[1:2]={3,4}'::int[]] AS bounds_differ;
+SELECT '{{1},{}}'::int[] AS ragged_text;
+SELECT '{{1,2},{3}}'::int[] AS ragged_text2;
+SELECT '[1:2]={1,2,3}'::int[] AS bounds_too_few;
+SELECT '[1:2][1:1]={1,2}'::int[] AS bounds_too_many;
+SELECT ARRAY[[1, 2]] || ARRAY[3] AS incompatible;
+SELECT ARRAY[[1, 2], [3, 4]] || 5 AS element_onto_matrix;
+SELECT array_agg(a) AS agg FROM (VALUES (ARRAY[1, 2]), (ARRAY[3])) AS t(a);
+SELECT array_agg(a) AS agg FROM (VALUES (ARRAY[1, 2]), (NULL)) AS t(a);
+SELECT array_agg(a) AS agg FROM (VALUES (ARRAY[1, 2]), ('{}')) AS t(a);

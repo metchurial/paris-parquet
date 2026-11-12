@@ -1,0 +1,1102 @@
+{
+ "before mixed-2m chromium": {
+  "file": "mixed-2m.parquet",
+  "label": "before",
+  "engine": "chromium",
+  "mode": "",
+  "when": "2026-11-03T01:55:06.161Z",
+  "held": [
+   {
+    "name": "sparse_005 = 'alpha' (dictionary, 1.2%)",
+    "ms": 20.9,
+    "best": 16.3,
+    "rows": 24864,
+    "digest": 950206625
+   },
+   {
+    "name": "cat_s_003 = 'country-03' (dictionary, 7.7%)",
+    "ms": 26.1,
+    "best": 25.4,
+    "rows": 153367,
+    "digest": 917867008
+   },
+   {
+    "name": "metric_f_000 < 10 (1%)",
+    "ms": 19.9,
+    "best": 19.4,
+    "rows": 20049,
+    "digest": 446030567
+   },
+   {
+    "name": "metric_f_000 < 500 (50%)",
+    "ms": 33.6,
+    "best": 32.5,
+    "rows": 1000425,
+    "digest": 246329682
+   },
+   {
+    "name": "sparse_005 = 'alpha' AND metric_f_000 < 500",
+    "ms": 27.5,
+    "best": 27.3,
+    "rows": 12416,
+    "digest": 428480994
+   }
+  ],
+  "sql": [
+   {
+    "sql": "SELECT COUNT(*) FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 63.7,
+    "rows": 1,
+    "digest": 47780724,
+    "best": 48
+   },
+   {
+    "sql": "SELECT * FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 464.6,
+    "rows": 24864,
+    "digest": 777011942,
+    "best": 454
+   },
+   {
+    "sql": "SELECT id, hi_s_000, metric_f_001 FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 107.8,
+    "rows": 24864,
+    "digest": 475772481,
+    "best": 94.5
+   },
+   {
+    "sql": "SELECT COUNT(*), AVG(metric_f_001) FROM T WHERE metric_f_000 < 10",
+    "ms": 66.3,
+    "rows": 1,
+    "digest": 42090032,
+    "best": 64.7
+   },
+   {
+    "sql": "SELECT id, metric_f_000, cat_s_000 FROM T WHERE metric_f_000 BETWEEN 100 AND 199.99",
+    "ms": 163.5,
+    "rows": 200347,
+    "digest": 100315360,
+    "best": 161.8
+   },
+   {
+    "sql": "SELECT cat_s_000, COUNT(*) FROM T WHERE cat_s_003 = 'country-03' AND metric_f_000 < 500 GROUP BY cat_s_000",
+    "ms": 107.7,
+    "rows": 4,
+    "digest": 295328397,
+    "best": 92.1
+   },
+   {
+    "sql": "SELECT id, cat_s_001 FROM T WHERE cat_s_003 IN ('country-03', 'country-07') OR sparse_005 IS NULL LIMIT 20",
+    "ms": 13.5,
+    "rows": 20,
+    "digest": 835442175,
+    "best": 11.5
+   },
+   {
+    "sql": "SELECT COUNT(*) FROM T WHERE hi_s_000 LIKE 'ab%'",
+    "ms": 151.2,
+    "rows": 1,
+    "digest": 1692960,
+    "best": 150.2
+   }
+  ],
+  "loadMs": 52,
+  "logs": [],
+  "kernels": {
+   "counts": {
+    "rleKernel": 0,
+    "rleJs": 0,
+    "rleFallback": 0,
+    "codecKernel": 393,
+    "codecJs": 0,
+    "codecFallback": 0,
+    "encKernel": 9,
+    "encJs": 0,
+    "pageKernel": 393,
+    "batchKernel": 54,
+    "batchJs": 0,
+    "batchFallback": 0
+   },
+   "workers": {
+    "rleKernel": 0,
+    "rleJs": 0,
+    "rleFallback": 0,
+    "codecKernel": 18512,
+    "codecJs": 0,
+    "codecFallback": 0,
+    "encKernel": 0,
+    "encJs": 0,
+    "pageKernel": 18512,
+    "batchKernel": 708,
+    "batchJs": 0,
+    "batchFallback": 0
+   }
+  }
+ },
+ "after mixed-2m chromium": {
+  "file": "mixed-2m.parquet",
+  "label": "after",
+  "engine": "chromium",
+  "mode": "",
+  "when": "2026-11-03T01:55:12.016Z",
+  "held": [
+   {
+    "name": "sparse_005 = 'alpha' (dictionary, 1.2%)",
+    "ms": 1.1,
+    "best": 0.9,
+    "rows": 24864,
+    "digest": 950206625
+   },
+   {
+    "name": "cat_s_003 = 'country-03' (dictionary, 7.7%)",
+    "ms": 1.6,
+    "best": 1.6,
+    "rows": 153367,
+    "digest": 917867008
+   },
+   {
+    "name": "metric_f_000 < 10 (1%)",
+    "ms": 2,
+    "best": 1.7,
+    "rows": 20049,
+    "digest": 446030567
+   },
+   {
+    "name": "metric_f_000 < 500 (50%)",
+    "ms": 3.7,
+    "best": 3.6,
+    "rows": 1000425,
+    "digest": 246329682
+   },
+   {
+    "name": "sparse_005 = 'alpha' AND metric_f_000 < 500",
+    "ms": 2.1,
+    "best": 1.8,
+    "rows": 12416,
+    "digest": 428480994
+   }
+  ],
+  "sql": [
+   {
+    "sql": "SELECT COUNT(*) FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 31.1,
+    "rows": 1,
+    "digest": 47780724,
+    "best": 27.8
+   },
+   {
+    "sql": "SELECT * FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 330.2,
+    "rows": 24864,
+    "digest": 777011942,
+    "best": 310
+   },
+   {
+    "sql": "SELECT id, hi_s_000, metric_f_001 FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 88.3,
+    "rows": 24864,
+    "digest": 475772481,
+    "best": 86.2
+   },
+   {
+    "sql": "SELECT COUNT(*), AVG(metric_f_001) FROM T WHERE metric_f_000 < 10",
+    "ms": 36.7,
+    "rows": 1,
+    "digest": 42090032,
+    "best": 31.7
+   },
+   {
+    "sql": "SELECT id, metric_f_000, cat_s_000 FROM T WHERE metric_f_000 BETWEEN 100 AND 199.99",
+    "ms": 91,
+    "rows": 200347,
+    "digest": 100315360,
+    "best": 88.2
+   },
+   {
+    "sql": "SELECT cat_s_000, COUNT(*) FROM T WHERE cat_s_003 = 'country-03' AND metric_f_000 < 500 GROUP BY cat_s_000",
+    "ms": 41.9,
+    "rows": 4,
+    "digest": 295328397,
+    "best": 36.8
+   },
+   {
+    "sql": "SELECT id, cat_s_001 FROM T WHERE cat_s_003 IN ('country-03', 'country-07') OR sparse_005 IS NULL LIMIT 20",
+    "ms": 14.1,
+    "rows": 20,
+    "digest": 835442175,
+    "best": 13.4
+   },
+   {
+    "sql": "SELECT COUNT(*) FROM T WHERE hi_s_000 LIKE 'ab%'",
+    "ms": 65.2,
+    "rows": 1,
+    "digest": 1692960,
+    "best": 64.7
+   }
+  ],
+  "loadMs": 39,
+  "logs": [],
+  "kernels": {
+   "counts": {
+    "rleKernel": 0,
+    "rleJs": 0,
+    "rleFallback": 0,
+    "codecKernel": 1797,
+    "codecJs": 0,
+    "codecFallback": 0,
+    "encKernel": 0,
+    "encJs": 0,
+    "pageKernel": 1797,
+    "batchKernel": 108,
+    "batchJs": 0,
+    "batchFallback": 0,
+    "predKernel": 2007,
+    "predJs": 0,
+    "predUndecided": 0,
+    "pageSkipped": 0
+   },
+   "workers": {
+    "rleKernel": 0,
+    "rleJs": 0,
+    "rleFallback": 0,
+    "codecKernel": 17897,
+    "codecJs": 0,
+    "codecFallback": 0,
+    "encKernel": 0,
+    "encJs": 0,
+    "pageKernel": 17897,
+    "batchKernel": 690,
+    "batchJs": 0,
+    "batchFallback": 0,
+    "predKernel": 0,
+    "predJs": 0,
+    "predUndecided": 0,
+    "pageSkipped": 147
+   }
+  }
+ },
+ "before mixed-10m chromium": {
+  "file": "mixed-10m.parquet",
+  "label": "before",
+  "engine": "chromium",
+  "mode": "",
+  "when": "2026-11-03T01:55:15.725Z",
+  "held": [
+   {
+    "name": "sparse_005 = 'alpha' (dictionary, 1.2%)",
+    "ms": 103.3,
+    "best": 78.4,
+    "rows": 125182,
+    "digest": 862803980
+   },
+   {
+    "name": "cat_s_003 = 'country-03' (dictionary, 7.7%)",
+    "ms": 128.9,
+    "best": 127.8,
+    "rows": 770240,
+    "digest": 100076353
+   },
+   {
+    "name": "metric_f_000 < 10 (1%)",
+    "ms": 94.9,
+    "best": 89.8,
+    "rows": 100006,
+    "digest": 68777149
+   },
+   {
+    "name": "metric_f_000 < 500 (50%)",
+    "ms": 166.6,
+    "best": 163.9,
+    "rows": 4998987,
+    "digest": 584397767
+   },
+   {
+    "name": "sparse_005 = 'alpha' AND metric_f_000 < 500",
+    "ms": 128.9,
+    "best": 128.1,
+    "rows": 62468,
+    "digest": 691014298
+   }
+  ],
+  "sql": [
+   {
+    "sql": "SELECT COUNT(*) FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 216.2,
+    "rows": 1,
+    "digest": 450632240,
+    "best": 212
+   },
+   {
+    "sql": "SELECT * FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 0.8,
+    "error": "[null]",
+    "best": 0.5
+   },
+   {
+    "sql": "SELECT id, hi_s_000, metric_f_001 FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 411.6,
+    "rows": 125182,
+    "digest": 901434970,
+    "best": 408.8
+   },
+   {
+    "sql": "SELECT COUNT(*), AVG(metric_f_001) FROM T WHERE metric_f_000 < 10",
+    "ms": 275.2,
+    "rows": 1,
+    "digest": 999842178,
+    "best": 270.3
+   },
+   {
+    "sql": "SELECT id, metric_f_000, cat_s_000 FROM T WHERE metric_f_000 BETWEEN 100 AND 199.99",
+    "ms": 773.7,
+    "rows": 1001040,
+    "digest": 64721628,
+    "best": 707.9
+   },
+   {
+    "sql": "SELECT cat_s_000, COUNT(*) FROM T WHERE cat_s_003 = 'country-03' AND metric_f_000 < 500 GROUP BY cat_s_000",
+    "ms": 510.5,
+    "rows": 4,
+    "digest": 378903834,
+    "best": 398.2
+   },
+   {
+    "sql": "SELECT id, cat_s_001 FROM T WHERE cat_s_003 IN ('country-03', 'country-07') OR sparse_005 IS NULL LIMIT 20",
+    "ms": 22.1,
+    "rows": 20,
+    "digest": 926452100,
+    "best": 20.8
+   },
+   {
+    "sql": "SELECT COUNT(*) FROM T WHERE hi_s_000 LIKE 'ab%'",
+    "ms": 759.8,
+    "rows": 1,
+    "digest": 48848366,
+    "best": 706.9
+   }
+  ],
+  "loadMs": 1232,
+  "logs": [],
+  "kernels": {
+   "counts": {
+    "rleKernel": 0,
+    "rleJs": 0,
+    "rleFallback": 0,
+    "codecKernel": 1611,
+    "codecJs": 0,
+    "codecFallback": 0,
+    "encKernel": 18,
+    "encJs": 0,
+    "pageKernel": 1611,
+    "batchKernel": 72,
+    "batchJs": 0,
+    "batchFallback": 0
+   },
+   "workers": {
+    "rleKernel": 0,
+    "rleJs": 0,
+    "rleFallback": 0,
+    "codecKernel": 24613,
+    "codecJs": 0,
+    "codecFallback": 0,
+    "encKernel": 0,
+    "encJs": 0,
+    "pageKernel": 24613,
+    "batchKernel": 480,
+    "batchJs": 0,
+    "batchFallback": 0
+   }
+  }
+ },
+ "after mixed-10m chromium": {
+  "file": "mixed-10m.parquet",
+  "label": "after",
+  "engine": "chromium",
+  "mode": "",
+  "when": "2026-11-03T01:55:32.531Z",
+  "held": [
+   {
+    "name": "sparse_005 = 'alpha' (dictionary, 1.2%)",
+    "ms": 4.8,
+    "best": 4.8,
+    "rows": 125182,
+    "digest": 862803980
+   },
+   {
+    "name": "cat_s_003 = 'country-03' (dictionary, 7.7%)",
+    "ms": 8,
+    "best": 7.9,
+    "rows": 770240,
+    "digest": 100076353
+   },
+   {
+    "name": "metric_f_000 < 10 (1%)",
+    "ms": 8.3,
+    "best": 8,
+    "rows": 100006,
+    "digest": 68777149
+   },
+   {
+    "name": "metric_f_000 < 500 (50%)",
+    "ms": 17.9,
+    "best": 17.3,
+    "rows": 4998987,
+    "digest": 584397767
+   },
+   {
+    "name": "sparse_005 = 'alpha' AND metric_f_000 < 500",
+    "ms": 9.7,
+    "best": 8.9,
+    "rows": 62468,
+    "digest": 691014298
+   }
+  ],
+  "sql": [
+   {
+    "sql": "SELECT COUNT(*) FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 110.8,
+    "rows": 1,
+    "digest": 450632240,
+    "best": 107.8
+   },
+   {
+    "sql": "SELECT * FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 0.9,
+    "error": "[null]",
+    "best": 0.5
+   },
+   {
+    "sql": "SELECT id, hi_s_000, metric_f_001 FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 361.7,
+    "rows": 125182,
+    "digest": 901434970,
+    "best": 354.2
+   },
+   {
+    "sql": "SELECT COUNT(*), AVG(metric_f_001) FROM T WHERE metric_f_000 < 10",
+    "ms": 112.7,
+    "rows": 1,
+    "digest": 999842178,
+    "best": 105.3
+   },
+   {
+    "sql": "SELECT id, metric_f_000, cat_s_000 FROM T WHERE metric_f_000 BETWEEN 100 AND 199.99",
+    "ms": 372.6,
+    "rows": 1001040,
+    "digest": 64721628,
+    "best": 356.2
+   },
+   {
+    "sql": "SELECT cat_s_000, COUNT(*) FROM T WHERE cat_s_003 = 'country-03' AND metric_f_000 < 500 GROUP BY cat_s_000",
+    "ms": 153.3,
+    "rows": 4,
+    "digest": 378903834,
+    "best": 147.2
+   },
+   {
+    "sql": "SELECT id, cat_s_001 FROM T WHERE cat_s_003 IN ('country-03', 'country-07') OR sparse_005 IS NULL LIMIT 20",
+    "ms": 16.5,
+    "rows": 20,
+    "digest": 926452100,
+    "best": 16.1
+   },
+   {
+    "sql": "SELECT COUNT(*) FROM T WHERE hi_s_000 LIKE 'ab%'",
+    "ms": 302,
+    "rows": 1,
+    "digest": 48848366,
+    "best": 299.1
+   }
+  ],
+  "loadMs": 783,
+  "logs": [],
+  "kernels": {
+   "counts": {
+    "rleKernel": 0,
+    "rleJs": 0,
+    "rleFallback": 0,
+    "codecKernel": 6201,
+    "codecJs": 0,
+    "codecFallback": 0,
+    "encKernel": 18,
+    "encJs": 0,
+    "pageKernel": 6201,
+    "batchKernel": 162,
+    "batchJs": 0,
+    "batchFallback": 0,
+    "predKernel": 9519,
+    "predJs": 0,
+    "predUndecided": 0,
+    "pageSkipped": 0
+   },
+   "workers": {
+    "rleKernel": 0,
+    "rleJs": 0,
+    "rleFallback": 0,
+    "codecKernel": 22786,
+    "codecJs": 0,
+    "codecFallback": 0,
+    "encKernel": 0,
+    "encJs": 0,
+    "pageKernel": 22786,
+    "batchKernel": 450,
+    "batchJs": 0,
+    "batchFallback": 0,
+    "predKernel": 0,
+    "predJs": 0,
+    "predUndecided": 0,
+    "pageSkipped": 297
+   }
+  }
+ },
+ "before mixed-2m webkit": {
+  "file": "mixed-2m.parquet",
+  "label": "before",
+  "engine": "webkit",
+  "mode": "",
+  "when": "2026-11-03T01:55:40.584Z",
+  "held": [
+   {
+    "name": "sparse_005 = 'alpha' (dictionary, 1.2%)",
+    "ms": 20,
+    "best": 19,
+    "rows": 24864,
+    "digest": 950206625
+   },
+   {
+    "name": "cat_s_003 = 'country-03' (dictionary, 7.7%)",
+    "ms": 21,
+    "best": 21,
+    "rows": 153367,
+    "digest": 917867008
+   },
+   {
+    "name": "metric_f_000 < 10 (1%)",
+    "ms": 16,
+    "best": 16,
+    "rows": 20049,
+    "digest": 446030567
+   },
+   {
+    "name": "metric_f_000 < 500 (50%)",
+    "ms": 28,
+    "best": 27,
+    "rows": 1000425,
+    "digest": 246329682
+   },
+   {
+    "name": "sparse_005 = 'alpha' AND metric_f_000 < 500",
+    "ms": 22,
+    "best": 20,
+    "rows": 12416,
+    "digest": 428480994
+   }
+  ],
+  "sql": [
+   {
+    "sql": "SELECT COUNT(*) FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 70,
+    "rows": 1,
+    "digest": 47780724,
+    "best": 54
+   },
+   {
+    "sql": "SELECT * FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 419,
+    "rows": 24864,
+    "digest": 777011942,
+    "best": 410
+   },
+   {
+    "sql": "SELECT id, hi_s_000, metric_f_001 FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 111,
+    "rows": 24864,
+    "digest": 475772481,
+    "best": 111
+   },
+   {
+    "sql": "SELECT COUNT(*), AVG(metric_f_001) FROM T WHERE metric_f_000 < 10",
+    "ms": 102,
+    "rows": 1,
+    "digest": 42090032,
+    "best": 65
+   },
+   {
+    "sql": "SELECT id, metric_f_000, cat_s_000 FROM T WHERE metric_f_000 BETWEEN 100 AND 199.99",
+    "ms": 214,
+    "rows": 200347,
+    "digest": 100315360,
+    "best": 155
+   },
+   {
+    "sql": "SELECT cat_s_000, COUNT(*) FROM T WHERE cat_s_003 = 'country-03' AND metric_f_000 < 500 GROUP BY cat_s_000",
+    "ms": 111,
+    "rows": 4,
+    "digest": 295328397,
+    "best": 111
+   },
+   {
+    "sql": "SELECT id, cat_s_001 FROM T WHERE cat_s_003 IN ('country-03', 'country-07') OR sparse_005 IS NULL LIMIT 20",
+    "ms": 29,
+    "rows": 20,
+    "digest": 835442175,
+    "best": 26
+   },
+   {
+    "sql": "SELECT COUNT(*) FROM T WHERE hi_s_000 LIKE 'ab%'",
+    "ms": 252,
+    "rows": 1,
+    "digest": 1692960,
+    "best": 246
+   }
+  ],
+  "loadMs": 138,
+  "logs": [],
+  "kernels": {
+   "counts": {
+    "rleKernel": 0,
+    "rleJs": 0,
+    "rleFallback": 0,
+    "codecKernel": 393,
+    "codecJs": 0,
+    "codecFallback": 0,
+    "encKernel": 18,
+    "encJs": 0,
+    "pageKernel": 393,
+    "batchKernel": 54,
+    "batchJs": 0,
+    "batchFallback": 0
+   },
+   "workers": {
+    "rleKernel": 0,
+    "rleJs": 0,
+    "rleFallback": 0,
+    "codecKernel": 18512,
+    "codecJs": 0,
+    "codecFallback": 0,
+    "encKernel": 0,
+    "encJs": 0,
+    "pageKernel": 18512,
+    "batchKernel": 708,
+    "batchJs": 0,
+    "batchFallback": 0
+   }
+  }
+ },
+ "after mixed-2m webkit": {
+  "file": "mixed-2m.parquet",
+  "label": "after",
+  "engine": "webkit",
+  "mode": "",
+  "when": "2026-11-03T01:55:47.349Z",
+  "held": [
+   {
+    "name": "sparse_005 = 'alpha' (dictionary, 1.2%)",
+    "ms": 1,
+    "best": 0,
+    "rows": 24864,
+    "digest": 950206625
+   },
+   {
+    "name": "cat_s_003 = 'country-03' (dictionary, 7.7%)",
+    "ms": 1,
+    "best": 1,
+    "rows": 153367,
+    "digest": 917867008
+   },
+   {
+    "name": "metric_f_000 < 10 (1%)",
+    "ms": 2,
+    "best": 1,
+    "rows": 20049,
+    "digest": 446030567
+   },
+   {
+    "name": "metric_f_000 < 500 (50%)",
+    "ms": 2,
+    "best": 2,
+    "rows": 1000425,
+    "digest": 246329682
+   },
+   {
+    "name": "sparse_005 = 'alpha' AND metric_f_000 < 500",
+    "ms": 2,
+    "best": 1,
+    "rows": 12416,
+    "digest": 428480994
+   }
+  ],
+  "sql": [
+   {
+    "sql": "SELECT COUNT(*) FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 49,
+    "rows": 1,
+    "digest": 47780724,
+    "best": 37
+   },
+   {
+    "sql": "SELECT * FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 365,
+    "rows": 24864,
+    "digest": 777011942,
+    "best": 341
+   },
+   {
+    "sql": "SELECT id, hi_s_000, metric_f_001 FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 104,
+    "rows": 24864,
+    "digest": 475772481,
+    "best": 97
+   },
+   {
+    "sql": "SELECT COUNT(*), AVG(metric_f_001) FROM T WHERE metric_f_000 < 10",
+    "ms": 43,
+    "rows": 1,
+    "digest": 42090032,
+    "best": 43
+   },
+   {
+    "sql": "SELECT id, metric_f_000, cat_s_000 FROM T WHERE metric_f_000 BETWEEN 100 AND 199.99",
+    "ms": 102,
+    "rows": 200347,
+    "digest": 100315360,
+    "best": 102
+   },
+   {
+    "sql": "SELECT cat_s_000, COUNT(*) FROM T WHERE cat_s_003 = 'country-03' AND metric_f_000 < 500 GROUP BY cat_s_000",
+    "ms": 55,
+    "rows": 4,
+    "digest": 295328397,
+    "best": 53
+   },
+   {
+    "sql": "SELECT id, cat_s_001 FROM T WHERE cat_s_003 IN ('country-03', 'country-07') OR sparse_005 IS NULL LIMIT 20",
+    "ms": 27,
+    "rows": 20,
+    "digest": 835442175,
+    "best": 26
+   },
+   {
+    "sql": "SELECT COUNT(*) FROM T WHERE hi_s_000 LIKE 'ab%'",
+    "ms": 70,
+    "rows": 1,
+    "digest": 1692960,
+    "best": 68
+   }
+  ],
+  "loadMs": 123,
+  "logs": [],
+  "kernels": {
+   "counts": {
+    "rleKernel": 0,
+    "rleJs": 0,
+    "rleFallback": 0,
+    "codecKernel": 1797,
+    "codecJs": 0,
+    "codecFallback": 0,
+    "encKernel": 0,
+    "encJs": 0,
+    "pageKernel": 1797,
+    "batchKernel": 108,
+    "batchJs": 0,
+    "batchFallback": 0,
+    "predKernel": 2007,
+    "predJs": 0,
+    "predUndecided": 0,
+    "pageSkipped": 0
+   },
+   "workers": {
+    "rleKernel": 0,
+    "rleJs": 0,
+    "rleFallback": 0,
+    "codecKernel": 17897,
+    "codecJs": 0,
+    "codecFallback": 0,
+    "encKernel": 0,
+    "encJs": 0,
+    "pageKernel": 17897,
+    "batchKernel": 690,
+    "batchJs": 0,
+    "batchFallback": 0,
+    "predKernel": 0,
+    "predJs": 0,
+    "predUndecided": 0,
+    "pageSkipped": 147
+   }
+  }
+ },
+ "before mixed-10m webkit": {
+  "file": "mixed-10m.parquet",
+  "label": "before",
+  "engine": "webkit",
+  "mode": "",
+  "when": "2026-11-03T01:55:51.801Z",
+  "held": [
+   {
+    "name": "sparse_005 = 'alpha' (dictionary, 1.2%)",
+    "ms": 97,
+    "best": 85,
+    "rows": 125182,
+    "digest": 862803980
+   },
+   {
+    "name": "cat_s_003 = 'country-03' (dictionary, 7.7%)",
+    "ms": 107,
+    "best": 106,
+    "rows": 770240,
+    "digest": 100076353
+   },
+   {
+    "name": "metric_f_000 < 10 (1%)",
+    "ms": 79,
+    "best": 77,
+    "rows": 100006,
+    "digest": 68777149
+   },
+   {
+    "name": "metric_f_000 < 500 (50%)",
+    "ms": 135,
+    "best": 134,
+    "rows": 4998987,
+    "digest": 584397767
+   },
+   {
+    "name": "sparse_005 = 'alpha' AND metric_f_000 < 500",
+    "ms": 105,
+    "best": 104,
+    "rows": 62468,
+    "digest": 691014298
+   }
+  ],
+  "sql": [
+   {
+    "sql": "SELECT COUNT(*) FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 241,
+    "rows": 1,
+    "digest": 450632240,
+    "best": 232
+   },
+   {
+    "sql": "SELECT * FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 1,
+    "error": "[null]",
+    "best": 0
+   },
+   {
+    "sql": "SELECT id, hi_s_000, metric_f_001 FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 405,
+    "rows": 125182,
+    "digest": 901434970,
+    "best": 395
+   },
+   {
+    "sql": "SELECT COUNT(*), AVG(metric_f_001) FROM T WHERE metric_f_000 < 10",
+    "ms": 401,
+    "rows": 1,
+    "digest": 999842178,
+    "best": 222
+   },
+   {
+    "sql": "SELECT id, metric_f_000, cat_s_000 FROM T WHERE metric_f_000 BETWEEN 100 AND 199.99",
+    "ms": 931,
+    "rows": 1001040,
+    "digest": 64721628,
+    "best": 667
+   },
+   {
+    "sql": "SELECT cat_s_000, COUNT(*) FROM T WHERE cat_s_003 = 'country-03' AND metric_f_000 < 500 GROUP BY cat_s_000",
+    "ms": 459,
+    "rows": 4,
+    "digest": 378903834,
+    "best": 444
+   },
+   {
+    "sql": "SELECT id, cat_s_001 FROM T WHERE cat_s_003 IN ('country-03', 'country-07') OR sparse_005 IS NULL LIMIT 20",
+    "ms": 36,
+    "rows": 20,
+    "digest": 926452100,
+    "best": 36
+   },
+   {
+    "sql": "SELECT COUNT(*) FROM T WHERE hi_s_000 LIKE 'ab%'",
+    "ms": 1123,
+    "rows": 1,
+    "digest": 48848366,
+    "best": 1077
+   }
+  ],
+  "loadMs": 506,
+  "logs": [],
+  "kernels": {
+   "counts": {
+    "rleKernel": 0,
+    "rleJs": 0,
+    "rleFallback": 0,
+    "codecKernel": 1611,
+    "codecJs": 0,
+    "codecFallback": 0,
+    "encKernel": 18,
+    "encJs": 0,
+    "pageKernel": 1611,
+    "batchKernel": 72,
+    "batchJs": 0,
+    "batchFallback": 0
+   },
+   "workers": {
+    "rleKernel": 0,
+    "rleJs": 0,
+    "rleFallback": 0,
+    "codecKernel": 24205,
+    "codecJs": 0,
+    "codecFallback": 0,
+    "encKernel": 0,
+    "encJs": 0,
+    "pageKernel": 24205,
+    "batchKernel": 472,
+    "batchJs": 0,
+    "batchFallback": 0
+   }
+  }
+ },
+ "after mixed-10m webkit": {
+  "file": "mixed-10m.parquet",
+  "label": "after",
+  "engine": "webkit",
+  "mode": "",
+  "when": "2026-11-03T01:56:09.502Z",
+  "held": [
+   {
+    "name": "sparse_005 = 'alpha' (dictionary, 1.2%)",
+    "ms": 4,
+    "best": 3,
+    "rows": 125182,
+    "digest": 862803980
+   },
+   {
+    "name": "cat_s_003 = 'country-03' (dictionary, 7.7%)",
+    "ms": 7,
+    "best": 6,
+    "rows": 770240,
+    "digest": 100076353
+   },
+   {
+    "name": "metric_f_000 < 10 (1%)",
+    "ms": 7,
+    "best": 7,
+    "rows": 100006,
+    "digest": 68777149
+   },
+   {
+    "name": "metric_f_000 < 500 (50%)",
+    "ms": 11,
+    "best": 11,
+    "rows": 4998987,
+    "digest": 584397767
+   },
+   {
+    "name": "sparse_005 = 'alpha' AND metric_f_000 < 500",
+    "ms": 8,
+    "best": 7,
+    "rows": 62468,
+    "digest": 691014298
+   }
+  ],
+  "sql": [
+   {
+    "sql": "SELECT COUNT(*) FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 131,
+    "rows": 1,
+    "digest": 450632240,
+    "best": 126
+   },
+   {
+    "sql": "SELECT * FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 1,
+    "error": "[null]",
+    "best": 1
+   },
+   {
+    "sql": "SELECT id, hi_s_000, metric_f_001 FROM T WHERE sparse_005 = 'alpha'",
+    "ms": 347,
+    "rows": 125182,
+    "digest": 901434970,
+    "best": 338
+   },
+   {
+    "sql": "SELECT COUNT(*), AVG(metric_f_001) FROM T WHERE metric_f_000 < 10",
+    "ms": 120,
+    "rows": 1,
+    "digest": 999842178,
+    "best": 116
+   },
+   {
+    "sql": "SELECT id, metric_f_000, cat_s_000 FROM T WHERE metric_f_000 BETWEEN 100 AND 199.99",
+    "ms": 368,
+    "rows": 1001040,
+    "digest": 64721628,
+    "best": 360
+   },
+   {
+    "sql": "SELECT cat_s_000, COUNT(*) FROM T WHERE cat_s_003 = 'country-03' AND metric_f_000 < 500 GROUP BY cat_s_000",
+    "ms": 166,
+    "rows": 4,
+    "digest": 378903834,
+    "best": 159
+   },
+   {
+    "sql": "SELECT id, cat_s_001 FROM T WHERE cat_s_003 IN ('country-03', 'country-07') OR sparse_005 IS NULL LIMIT 20",
+    "ms": 32,
+    "rows": 20,
+    "digest": 926452100,
+    "best": 31
+   },
+   {
+    "sql": "SELECT COUNT(*) FROM T WHERE hi_s_000 LIKE 'ab%'",
+    "ms": 288,
+    "rows": 1,
+    "digest": 48848366,
+    "best": 286
+   }
+  ],
+  "loadMs": 625,
+  "logs": [],
+  "kernels": {
+   "counts": {
+    "rleKernel": 0,
+    "rleJs": 0,
+    "rleFallback": 0,
+    "codecKernel": 6201,
+    "codecJs": 0,
+    "codecFallback": 0,
+    "encKernel": 18,
+    "encJs": 0,
+    "pageKernel": 6201,
+    "batchKernel": 162,
+    "batchJs": 0,
+    "batchFallback": 0,
+    "predKernel": 9519,
+    "predJs": 0,
+    "predUndecided": 0,
+    "pageSkipped": 0
+   },
+   "workers": {
+    "rleKernel": 0,
+    "rleJs": 0,
+    "rleFallback": 0,
+    "codecKernel": 22378,
+    "codecJs": 0,
+    "codecFallback": 0,
+    "encKernel": 0,
+    "encJs": 0,
+    "pageKernel": 22378,
+    "batchKernel": 442,
+    "batchJs": 0,
+    "batchFallback": 0,
+    "predKernel": 0,
+    "predJs": 0,
+    "predUndecided": 0,
+    "pageSkipped": 297
+   }
+  }
+ }
+}

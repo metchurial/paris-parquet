@@ -1,0 +1,1757 @@
+-- Recorded by tools/oracles/record-oracle.mjs from PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) (container metchurial-pg18, database paris_conformance made afresh, UTF8 with the builtin C.UTF-8 locale: text ordered by code point, as COLLATE "C"; session TimeZone UTC, DateStyle ISO, extra_float_digits 1; one psql session per file, \gdesc + COPY TO STDOUT) on 2026-11-02
+-- command: node tools/oracles/record-oracle.mjs --postgres tests/conformance/regress-pg/subselect.sql --timeout 30
+
+-- !query
+SELECT 1 AS one WHERE 1 IN (SELECT 1)
+-- !query schema
+struct<one:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT 1 AS zero WHERE 1 NOT IN (SELECT 1)
+-- !query schema
+struct<zero:integer>
+-- !query output
+
+
+
+-- !query
+SELECT 1 AS zero WHERE 1 IN (SELECT 2)
+-- !query schema
+struct<zero:integer>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM (SELECT 1 AS x) ss
+-- !query schema
+struct<x:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT * FROM ((SELECT 1 AS x)) ss
+-- !query schema
+struct<x:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT * FROM ((SELECT 1 AS x)), ((SELECT * FROM ((SELECT 2 AS y))))
+-- !query schema
+struct<x:integer,y:integer>
+-- !query output
+1	2
+
+
+-- !query
+(SELECT 2) UNION SELECT 2
+-- !query schema
+struct<?column?:integer>
+-- !query output
+2
+
+
+-- !query
+((SELECT 2)) UNION SELECT 2
+-- !query schema
+struct<?column?:integer>
+-- !query output
+2
+
+
+-- !query
+SELECT ((SELECT 2) UNION SELECT 2)
+-- !query schema
+struct<?column?:integer>
+-- !query output
+2
+
+
+-- !query
+SELECT (((SELECT 2)) UNION SELECT 2)
+-- !query schema
+struct<?column?:integer>
+-- !query output
+2
+
+
+-- !query
+SELECT (SELECT ARRAY[1,2,3])[1]
+-- !query schema
+struct<array:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT ((SELECT ARRAY[1,2,3]))[2]
+-- !query schema
+struct<array:integer>
+-- !query output
+2
+
+
+-- !query
+SELECT (((SELECT ARRAY[1,2,3])))[3]
+-- !query schema
+struct<array:integer>
+-- !query output
+3
+
+
+-- !query
+CREATE TEMP TABLE SUBSELECT_TBL (
+  f1 integer,
+  f2 integer,
+  f3 float
+)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO SUBSELECT_TBL VALUES (1, 2, 3)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO SUBSELECT_TBL VALUES (2, 3, 4)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO SUBSELECT_TBL VALUES (3, 4, 5)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO SUBSELECT_TBL VALUES (1, 1, 1)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO SUBSELECT_TBL VALUES (2, 2, 2)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO SUBSELECT_TBL VALUES (3, 3, 3)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO SUBSELECT_TBL VALUES (6, 7, 8)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO SUBSELECT_TBL VALUES (8, 9, NULL)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM SUBSELECT_TBL
+-- !query schema
+struct<f1:integer,f2:integer,f3:double precision>
+-- !query output
+1	2	3
+2	3	4
+3	4	5
+1	1	1
+2	2	2
+3	3	3
+6	7	8
+8	9	NULL
+
+
+-- !query
+SELECT f1 AS "Constant Select" FROM SUBSELECT_TBL
+  WHERE f1 IN (SELECT 1)
+-- !query schema
+struct<Constant Select:integer>
+-- !query output
+1
+1
+
+
+-- !query
+SELECT f1 AS "Uncorrelated Field" FROM SUBSELECT_TBL
+  WHERE f1 IN (SELECT f2 FROM SUBSELECT_TBL)
+-- !query schema
+struct<Uncorrelated Field:integer>
+-- !query output
+1
+2
+3
+1
+2
+3
+
+
+-- !query
+SELECT f1 AS "Uncorrelated Field" FROM SUBSELECT_TBL
+  WHERE f1 IN (SELECT f2 FROM SUBSELECT_TBL WHERE
+    f2 IN (SELECT f1 FROM SUBSELECT_TBL))
+-- !query schema
+struct<Uncorrelated Field:integer>
+-- !query output
+1
+2
+3
+1
+2
+3
+
+
+-- !query
+SELECT f1, f2
+  FROM SUBSELECT_TBL
+  WHERE (f1, f2) NOT IN (SELECT f2, CAST(f3 AS int4) FROM SUBSELECT_TBL
+                         WHERE f3 IS NOT NULL)
+-- !query schema
+struct<f1:integer,f2:integer>
+-- !query output
+1	2
+6	7
+8	9
+
+
+-- !query
+SELECT f1 AS "Correlated Field", f2 AS "Second Field"
+  FROM SUBSELECT_TBL upper
+  WHERE f1 IN (SELECT f2 FROM SUBSELECT_TBL WHERE f1 = upper.f1)
+-- !query schema
+struct<Correlated Field:integer,Second Field:integer>
+-- !query output
+1	2
+2	3
+3	4
+1	1
+2	2
+3	3
+
+
+-- !query
+SELECT f1 AS "Correlated Field", f3 AS "Second Field"
+  FROM SUBSELECT_TBL upper
+  WHERE f1 IN
+    (SELECT f2 FROM SUBSELECT_TBL WHERE CAST(upper.f2 AS float) = f3)
+-- !query schema
+struct<Correlated Field:integer,Second Field:double precision>
+-- !query output
+2	4
+3	5
+1	1
+2	2
+3	3
+
+
+-- !query
+SELECT f1 AS "Correlated Field", f3 AS "Second Field"
+  FROM SUBSELECT_TBL upper
+  WHERE f3 IN (SELECT upper.f1 + f2 FROM SUBSELECT_TBL
+               WHERE f2 = CAST(f3 AS integer))
+-- !query schema
+struct<Correlated Field:integer,Second Field:double precision>
+-- !query output
+1	3
+2	4
+3	5
+6	8
+
+
+-- !query
+SELECT f1 AS "Correlated Field"
+  FROM SUBSELECT_TBL
+  WHERE (f1, f2) IN (SELECT f2, CAST(f3 AS int4) FROM SUBSELECT_TBL
+                     WHERE f3 IS NOT NULL)
+-- !query schema
+struct<Correlated Field:integer>
+-- !query output
+2
+3
+1
+2
+3
+
+
+-- !query
+SELECT ROW(1, 2) = (SELECT f1, f2) AS eq FROM SUBSELECT_TBL
+-- !query schema
+struct<eq:boolean>
+-- !query output
+true
+false
+false
+false
+false
+false
+false
+false
+
+
+-- !query
+SELECT ROW(1, 2) = (SELECT 3, 4) AS eq FROM SUBSELECT_TBL
+-- !query schema
+struct<eq:boolean>
+-- !query output
+false
+false
+false
+false
+false
+false
+false
+false
+
+
+-- !query
+SELECT ROW(1, 2) = (SELECT f1, f2 FROM SUBSELECT_TBL)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  21000: more than one row returned by a subquery used as an expression
+
+
+-- !query
+SELECT * FROM (SELECT * FROM int4_tbl), (VALUES (123456)) WHERE f1 = column1
+-- !query schema
+struct<f1:integer,column1:integer>
+-- !query output
+123456	123456
+
+
+-- !query
+SELECT ss.f1 AS "Correlated Field", ss.f3 AS "Second Field"
+  FROM SUBSELECT_TBL ss
+  WHERE f1 NOT IN (SELECT f1+1 FROM INT4_TBL
+                   WHERE f1 != ss.f1 AND f1 < 2147483647)
+-- !query schema
+struct<Correlated Field:integer,Second Field:double precision>
+-- !query output
+2	4
+3	5
+2	2
+3	3
+6	8
+8	NULL
+
+
+-- !query
+select q1, float8(count(*)) / (select count(*) from int8_tbl)
+from int8_tbl group by q1 order by q1
+-- !query schema
+struct<q1:bigint,?column?:double precision>
+-- !query output
+123	0.4
+4567890123456789	0.6
+
+
+-- !query
+select 1 = all (select (select 1))
+-- !query schema
+struct<?column?:boolean>
+-- !query output
+true
+
+
+-- !query
+select count(*) from
+  (select 1 from tenk1 a
+   where unique1 IN (select hundred from tenk1 b)) ss
+-- !query schema
+struct<count:bigint>
+-- !query output
+100
+
+
+-- !query
+select count(distinct ss.ten) from
+  (select ten from tenk1 a
+   where unique1 IN (select hundred from tenk1 b)) ss
+-- !query schema
+struct<count:bigint>
+-- !query output
+10
+
+
+-- !query
+select count(*) from
+  (select 1 from tenk1 a
+   where unique1 IN (select distinct hundred from tenk1 b)) ss
+-- !query schema
+struct<count:bigint>
+-- !query output
+100
+
+
+-- !query
+select count(distinct ss.ten) from
+  (select ten from tenk1 a
+   where unique1 IN (select distinct hundred from tenk1 b)) ss
+-- !query schema
+struct<count:bigint>
+-- !query output
+10
+
+
+-- !query
+CREATE TEMP TABLE foo (id integer)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+CREATE TEMP TABLE bar (id1 integer, id2 integer)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO foo VALUES (1)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO bar VALUES (1, 1)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO bar VALUES (2, 2)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO bar VALUES (3, 1)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT * FROM foo WHERE id IN
+    (SELECT id2 FROM (SELECT DISTINCT id1, id2 FROM bar) AS s)
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT * FROM foo WHERE id IN
+    (SELECT id2 FROM (SELECT id1,id2 FROM bar GROUP BY id1,id2) AS s)
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT * FROM foo WHERE id IN
+    (SELECT id2 FROM (SELECT id1, id2 FROM bar UNION
+                      SELECT id1, id2 FROM bar) AS s)
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT * FROM foo WHERE id IN
+    (SELECT id2 FROM (SELECT DISTINCT ON (id2) id1, id2 FROM bar) AS s)
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT * FROM foo WHERE id IN
+    (SELECT id2 FROM (SELECT id2 FROM bar GROUP BY id2) AS s)
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT * FROM foo WHERE id IN
+    (SELECT id2 FROM (SELECT id2 FROM bar UNION
+                      SELECT id2 FROM bar) AS s)
+-- !query schema
+struct<id:integer>
+-- !query output
+1
+
+
+-- !query
+CREATE TEMP TABLE orderstest (
+    approver_ref integer,
+    po_ref integer,
+    ordercanceled boolean
+)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO orderstest VALUES (1, 1, false)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO orderstest VALUES (66, 5, false)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO orderstest VALUES (66, 6, false)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO orderstest VALUES (66, 7, false)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO orderstest VALUES (66, 1, true)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO orderstest VALUES (66, 8, false)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO orderstest VALUES (66, 1, false)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO orderstest VALUES (77, 1, false)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO orderstest VALUES (1, 1, false)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO orderstest VALUES (66, 1, false)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO orderstest VALUES (1, 1, false)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+DROP TABLE orderstest cascade
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create temp table parts (
+    partnum     text,
+    cost        float8
+)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create temp table shipped (
+    ttype       char(2),
+    ordnum      int4,
+    partnum     text,
+    value       float8
+)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into parts (partnum, cost) values (1, 1234.56)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select f1, ss1 as relabel from
+    (select *, (select sum(f1) from int4_tbl b where f1 >= a.f1) as ss1
+     from int4_tbl a) ss
+-- !query schema
+struct<f1:integer,relabel:bigint>
+-- !query output
+0	2147607103
+123456	2147607103
+-123456	2147483647
+2147483647	2147483647
+-2147483647	0
+
+
+-- !query
+select * from (
+  select max(unique1) from tenk1 as a
+  where exists (select 1 from tenk1 as b where b.thousand = a.unique2)
+) ss
+-- !query schema
+struct<max:integer>
+-- !query output
+9997
+
+
+-- !query
+select * from (
+  select min(unique1) from tenk1 as a
+  where not exists (select 1 from tenk1 as b where b.unique2 = 10000)
+) ss
+-- !query schema
+struct<min:integer>
+-- !query output
+0
+
+
+-- !query
+SELECT (array[1,2])[(SELECT g.i)] FROM generate_series(1, 1) g(i)
+-- !query schema
+struct<array:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT (array[1,2])[(SELECT g.i):(SELECT g.i + 1)] FROM generate_series(1, 1) g(i)
+-- !query schema
+struct<array:integer[]>
+-- !query output
+{1,2}
+
+
+-- !query
+create temp table numeric_table (num_col numeric)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into numeric_table values (1), (1.000000000000000000001), (2), (3)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create temp table float_table (float_col float8)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into float_table values (1), (2), (3)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select * from float_table
+  where float_col in (select num_col from numeric_table)
+-- !query schema
+struct<float_col:double precision>
+-- !query output
+1
+2
+3
+
+
+-- !query
+select * from numeric_table
+  where num_col in (select float_col from float_table)
+-- !query schema
+struct<num_col:numeric>
+-- !query output
+1
+1.000000000000000000001
+2
+3
+
+
+-- !query
+create temp table ta (id int primary key, val int)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into ta values(1,1)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into ta values(2,2)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create temp table tb (id int primary key, aval int)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into tb values(1,1)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into tb values(2,1)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into tb values(3,2)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into tb values(4,2)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create temp table tc (id int primary key, aid int)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into tc values(1,1)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into tc values(2,2)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select
+  ( select min(tb.id) from tb
+    where tb.aval = (select ta.val from ta where ta.id = tc.aid) ) as min_tb_id
+from tc
+-- !query schema
+struct<min_tb_id:integer>
+-- !query output
+1
+3
+
+
+-- !query
+create temp table t1 (f1 numeric(14,0), f2 varchar(30))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select * from
+  (select distinct f1, f2, (select f2 from t1 x where x.f1 = up.f1) as fs
+   from t1 up) ss
+group by f1,f2,fs
+-- !query schema
+struct<f1:numeric(14,0),f2:character varying(30),fs:character varying(30)>
+-- !query output
+
+
+
+-- !query
+create temp table table_a(id integer)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into table_a values (42)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select (1 = any(array_agg(f1))) = any (select false) from int4_tbl
+-- !query schema
+struct<?column?:boolean>
+-- !query output
+true
+
+
+-- !query
+select q from (select max(f1) from int4_tbl group by f1 order by f1) q
+-- !query schema
+struct<q:record>
+-- !query output
+(-2147483647)
+(-123456)
+(0)
+(123456)
+(2147483647)
+
+
+-- !query
+with q as (select max(f1) from int4_tbl group by f1 order by f1)
+  select q from q
+-- !query schema
+struct<q:record>
+-- !query output
+(-2147483647)
+(-123456)
+(0)
+(123456)
+(2147483647)
+
+
+-- !query
+select
+  (select sq1) as qq1
+from
+  (select exists(select 1 from int4_tbl where f1 = q2) as sq1, 42 as dummy
+   from int8_tbl) sq0
+  join
+  int4_tbl i4 on dummy = i4.f1
+-- !query schema
+struct<qq1:boolean>
+-- !query output
+
+
+
+-- !query
+create temp table upsert(key int4 primary key, val text)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into upsert values(1, 'val') on conflict (key) do update set val = 'not seen'
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into upsert values(1, 'val') on conflict (key) do update set val = 'seen with subselect ' || (select f1 from int4_tbl where f1 != 0 limit 1)::text
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select * from upsert
+-- !query schema
+struct<key:integer,val:text>
+-- !query output
+1	seen with subselect 123456
+
+
+-- !query
+create temp table outer_7597 (f1 int4, f2 int4)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into outer_7597 values (0, 0)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into outer_7597 values (1, 0)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into outer_7597 values (0, null)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into outer_7597 values (1, null)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create temp table inner_7597(c1 int8, c2 int8)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into inner_7597 values(0, null)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select * from outer_7597 where (f1, f2) not in (select * from inner_7597)
+-- !query schema
+struct<f1:integer,f2:integer>
+-- !query output
+1	0
+1	NULL
+
+
+-- !query
+create temp table outer_text (f1 text, f2 text)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into outer_text values ('a', 'a')
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into outer_text values ('b', 'a')
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into outer_text values ('a', null)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into outer_text values ('b', null)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create temp table inner_text (c1 text, c2 text)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into inner_text values ('a', null)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into inner_text values ('123', '456')
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select * from outer_text where (f1, f2) not in (select * from inner_text)
+-- !query schema
+struct<f1:text,f2:text>
+-- !query output
+b	a
+b	NULL
+
+
+-- !query
+select 'foo'::text in (select 'bar'::name union all select 'bar'::name)
+-- !query schema
+struct<?column?:boolean>
+-- !query output
+false
+
+
+-- !query
+select row(row(row(1))) = any (select row(row(1)))
+-- !query schema
+struct<?column?:boolean>
+-- !query output
+true
+
+
+-- !query
+select '1'::text in (select '1'::name union all select '1'::name)
+-- !query schema
+struct<?column?:boolean>
+-- !query output
+true
+
+
+-- !query
+select count(*) from tenk1 t
+where (exists(select 1 from tenk1 k where k.unique1 = t.unique2) or ten < 0)
+-- !query schema
+struct<count:bigint>
+-- !query output
+10000
+
+
+-- !query
+select count(*) from tenk1 t
+where (exists(select 1 from tenk1 k where k.unique1 = t.unique2) or ten < 0)
+  and thousand = 1
+-- !query schema
+struct<count:bigint>
+-- !query output
+10
+
+
+-- !query
+select a.thousand from tenk1 a, tenk1 b
+where a.thousand = b.thousand
+  and exists ( select 1 from tenk1 c where b.hundred = c.hundred
+                   and not exists ( select 1 from tenk1 d
+                                    where a.thousand = d.thousand ) )
+-- !query schema
+struct<thousand:integer>
+-- !query output
+
+
+
+-- !query
+select count(*) from
+  onek o cross join lateral (
+    select * from onek i1 where i1.unique1 = o.unique1
+    except
+    select * from onek i2 where i2.unique1 = o.unique2
+  ) ss
+where o.ten = 1
+-- !query schema
+struct<count:bigint>
+-- !query output
+100
+
+
+-- !query
+select count(*) from
+  onek o cross join lateral (
+    select * from onek i1 where i1.unique1 = o.unique1
+    except
+    select * from onek i2 where i2.unique1 = o.unique2
+  ) ss
+where o.ten = 1
+-- !query schema
+struct<count:bigint>
+-- !query output
+100
+
+
+-- !query
+select sum(o.four), sum(ss.a) from
+  onek o cross join lateral (
+    with recursive x(a) as
+      (select o.four as a
+       union
+       select a + 1 from x
+       where a < 10)
+    select * from x
+  ) ss
+where o.ten = 1
+-- !query schema
+struct<sum:bigint,sum:bigint>
+-- !query output
+1700	5350
+
+
+-- !query
+create temp table notinouter (a int)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create temp table notininner (b int not null)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into notinouter values (null), (1)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select * from notinouter where a not in (select b from notininner)
+-- !query schema
+struct<a:integer>
+-- !query output
+NULL
+1
+
+
+-- !query
+create temp table nocolumns()
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select exists(select * from nocolumns)
+-- !query schema
+struct<exists:boolean>
+-- !query output
+false
+
+
+-- !query
+select val.x
+  from generate_series(1,10) as s(i),
+  lateral (
+    values ((select s.i + 1)), (s.i + 101)
+  ) as val(x)
+where s.i < 10 and (select val.x) < 110
+-- !query schema
+struct<x:integer>
+-- !query output
+2
+102
+3
+103
+4
+104
+5
+105
+6
+106
+7
+107
+8
+108
+9
+109
+10
+
+
+-- !query
+select * from
+(values
+  (3 not in (select * from (values (1), (2)) ss1)),
+  (false)
+) ss
+-- !query schema
+struct<column1:boolean>
+-- !query output
+true
+false
+
+
+-- !query
+select * from int4_tbl where
+  (case when f1 in (select unique1 from tenk1 a) then f1 else null end) in
+  (select ten from tenk1 b)
+-- !query schema
+struct<f1:integer>
+-- !query output
+0
+
+
+-- !query
+select * from int4_tbl o where (f1, f1) in
+  (select f1, generate_series(1,50) / 10 g from int4_tbl i group by f1)
+-- !query schema
+struct<f1:integer>
+-- !query output
+0
+
+
+-- !query
+select (select q from
+         (select 1,2,3 where f1 > 0
+          union all
+          select 4,5,6.0 where f1 <= 0
+         ) q )
+from int4_tbl
+-- !query schema
+struct<q:record>
+-- !query output
+(4,5,6.0)
+(1,2,3)
+(4,5,6.0)
+(1,2,3)
+(4,5,6.0)
+
+
+-- !query
+select * from
+  (select generate_series(1, ten) as g, count(*) from tenk1 group by 1) ss
+  where ss.g = 1
+-- !query schema
+struct<g:integer,count:bigint>
+-- !query output
+1	9000
+
+
+-- !query
+DROP TABLE IF EXISTS pdt
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+DROP TABLE IF EXISTS u1
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+DROP TABLE IF EXISTS u2
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create TEMP TABLE sq_limit (pk int primary key, c1 int, c2 int)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into sq_limit values
+    (1, 1, 1),
+    (2, 2, 2),
+    (3, 3, 3),
+    (4, 4, 4),
+    (5, 1, 1),
+    (6, 2, 2),
+    (7, 3, 3),
+    (8, 4, 4)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select * from (select pk,c2 from sq_limit order by c1,pk) as x limit 3
+-- !query schema
+struct<pk:integer,c2:integer>
+-- !query output
+1	1
+5	1
+2	2
+
+
+-- !query
+drop table sq_limit
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create temp table json_tab (a int)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into json_tab values (1)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select * from json_tab t1 left join (select json_array(1, a) from json_tab t2) s on false
+-- !query schema
+struct<a:integer,json_array:json>
+-- !query output
+1	NULL
+
+
+-- !query
+DROP TABLE IF EXISTS json_tab
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select t1.ten, sum(x) from
+  tenk1 t1 left join lateral (
+    select t1.ten + t2.ten as x, t2.fivethous from tenk1 t2
+  ) ss on t1.unique1 = ss.fivethous
+group by t1.ten
+order by t1.ten
+-- !query schema
+struct<ten:integer,sum:bigint>
+-- !query output
+0	0
+1	2000
+2	4000
+3	6000
+4	8000
+5	10000
+6	12000
+7	14000
+8	16000
+9	18000
+
+
+-- !query
+select t1.q1, x from
+  int8_tbl t1 left join
+  (int8_tbl t2 left join
+   lateral (select t2.q1+t3.q1 as x, * from int8_tbl t3) t3 on t2.q2 = t3.q2)
+  on t1.q2 = t2.q2
+order by 1, 2
+-- !query schema
+struct<q1:bigint,x:bigint>
+-- !query output
+123	246
+123	246
+123	4567890123456912
+123	4567890123456912
+123	9135780246913578
+4567890123456789	246
+4567890123456789	4567890123456912
+4567890123456789	4567890123456912
+4567890123456789	9135780246913578
+4567890123456789	9135780246913578
+4567890123456789	9135780246913578
+
+
+-- !query
+select t1.q1, x from
+  int8_tbl t1 left join
+  (int8_tbl t2 inner join
+   lateral (select t2.q1+1 as x, * from int8_tbl t3) t3 on t2.q2 = t3.q2)
+  on t1.q2 = t2.q2
+order by 1, 2
+-- !query schema
+struct<q1:bigint,x:bigint>
+-- !query output
+123	124
+123	124
+123	124
+123	4567890123456790
+123	4567890123456790
+4567890123456789	124
+4567890123456789	124
+4567890123456789	4567890123456790
+4567890123456789	4567890123456790
+4567890123456789	4567890123456790
+4567890123456789	4567890123456790
+
+
+-- !query
+select t1.q1, x from
+  int8_tbl t1 left join
+  (int8_tbl t2 left join
+   lateral (select t2.q1+1 as x, * from int8_tbl t3) t3 on t2.q2 = t3.q2)
+  on t1.q2 = t2.q2
+order by 1, 2
+-- !query schema
+struct<q1:bigint,x:bigint>
+-- !query output
+123	124
+123	124
+123	124
+123	4567890123456790
+123	4567890123456790
+4567890123456789	124
+4567890123456789	124
+4567890123456789	4567890123456790
+4567890123456789	4567890123456790
+4567890123456789	4567890123456790
+4567890123456789	4567890123456790
+
+
+-- !query
+select t1.q1, x from
+  int8_tbl t1 left join
+  (int8_tbl t2 inner join
+   lateral (select t2.q2 as x, * from int8_tbl t3) ss on t2.q2 = ss.q1)
+  on t1.q1 = t2.q1
+order by 1, 2
+-- !query schema
+struct<q1:bigint,x:bigint>
+-- !query output
+123	4567890123456789
+123	4567890123456789
+123	4567890123456789
+123	4567890123456789
+123	4567890123456789
+123	4567890123456789
+4567890123456789	123
+4567890123456789	123
+4567890123456789	123
+4567890123456789	123
+4567890123456789	123
+4567890123456789	123
+4567890123456789	4567890123456789
+4567890123456789	4567890123456789
+4567890123456789	4567890123456789
+4567890123456789	4567890123456789
+4567890123456789	4567890123456789
+4567890123456789	4567890123456789
+4567890123456789	4567890123456789
+4567890123456789	4567890123456789
+4567890123456789	4567890123456789
+
+
+-- !query
+select t1.q1, x from
+  int8_tbl t1 left join
+  (int8_tbl t2 left join
+   lateral (select t2.q2 as x, * from int8_tbl t3) ss on t2.q2 = ss.q1)
+  on t1.q1 = t2.q1
+order by 1, 2
+-- !query schema
+struct<q1:bigint,x:bigint>
+-- !query output
+123	4567890123456789
+123	4567890123456789
+123	4567890123456789
+123	4567890123456789
+123	4567890123456789
+123	4567890123456789
+123	NULL
+123	NULL
+4567890123456789	123
+4567890123456789	123
+4567890123456789	123
+4567890123456789	123
+4567890123456789	123
+4567890123456789	123
+4567890123456789	4567890123456789
+4567890123456789	4567890123456789
+4567890123456789	4567890123456789
+4567890123456789	4567890123456789
+4567890123456789	4567890123456789
+4567890123456789	4567890123456789
+4567890123456789	4567890123456789
+4567890123456789	4567890123456789
+4567890123456789	4567890123456789
+4567890123456789	NULL
+4567890123456789	NULL
+4567890123456789	NULL
+
+
+-- !query
+select ss2.* from
+  int8_tbl t1 left join
+  (int8_tbl t2 left join
+   (select coalesce(q1) as x, * from int8_tbl t3) ss1 on t2.q1 = ss1.q2 inner join
+   lateral (select ss1.x as y, * from int8_tbl t4) ss2 on t2.q2 = ss2.q1)
+  on t1.q2 = ss2.q1
+order by 1, 2, 3
+-- !query schema
+struct<y:bigint,q1:bigint,q2:bigint>
+-- !query output
+123	123	456
+123	123	4567890123456789
+123	4567890123456789	-4567890123456789
+123	4567890123456789	-4567890123456789
+123	4567890123456789	123
+123	4567890123456789	123
+123	4567890123456789	4567890123456789
+123	4567890123456789	4567890123456789
+4567890123456789	123	456
+4567890123456789	123	4567890123456789
+4567890123456789	4567890123456789	-4567890123456789
+4567890123456789	4567890123456789	-4567890123456789
+4567890123456789	4567890123456789	-4567890123456789
+4567890123456789	4567890123456789	-4567890123456789
+4567890123456789	4567890123456789	123
+4567890123456789	4567890123456789	123
+4567890123456789	4567890123456789	123
+4567890123456789	4567890123456789	123
+4567890123456789	4567890123456789	4567890123456789
+4567890123456789	4567890123456789	4567890123456789
+4567890123456789	4567890123456789	4567890123456789
+4567890123456789	4567890123456789	4567890123456789
+NULL	NULL	NULL
+NULL	NULL	NULL
+
+
+-- !query
+select ss2.* from
+  int8_tbl t1 left join
+  (int8_tbl t2 left join
+   (select coalesce(q1) as x, * from int8_tbl t3) ss1 on t2.q1 = ss1.q2 left join
+   lateral (select ss1.x as y, * from int8_tbl t4) ss2 on t2.q2 = ss2.q1)
+  on t1.q2 = ss2.q1
+order by 1, 2, 3
+-- !query schema
+struct<y:bigint,q1:bigint,q2:bigint>
+-- !query output
+123	123	456
+123	123	4567890123456789
+123	4567890123456789	-4567890123456789
+123	4567890123456789	-4567890123456789
+123	4567890123456789	123
+123	4567890123456789	123
+123	4567890123456789	4567890123456789
+123	4567890123456789	4567890123456789
+4567890123456789	123	456
+4567890123456789	123	4567890123456789
+4567890123456789	4567890123456789	-4567890123456789
+4567890123456789	4567890123456789	-4567890123456789
+4567890123456789	4567890123456789	-4567890123456789
+4567890123456789	4567890123456789	-4567890123456789
+4567890123456789	4567890123456789	123
+4567890123456789	4567890123456789	123
+4567890123456789	4567890123456789	123
+4567890123456789	4567890123456789	123
+4567890123456789	4567890123456789	4567890123456789
+4567890123456789	4567890123456789	4567890123456789
+4567890123456789	4567890123456789	4567890123456789
+4567890123456789	4567890123456789	4567890123456789
+NULL	NULL	NULL
+NULL	NULL	NULL
+
+
+-- !query
+with recursive x(a) as
+  ((values ('a'), ('b'))
+   union all
+   (with z as not materialized (select * from x)
+    select z.a || z1.a as a from z cross join z as z1
+    where length(z.a || z1.a) < 5))
+select * from x
+-- !query schema
+struct<a:text>
+-- !query output
+a
+b
+aa
+ab
+ba
+bb
+aaaa
+aaab
+aaba
+aabb
+abaa
+abab
+abba
+abbb
+baaa
+baab
+baba
+babb
+bbaa
+bbab
+bbba
+bbbb
+
+
+-- !query
+with recursive x(a) as
+  ((values ('a'), ('b'))
+   union all
+   (with z as not materialized (select * from x)
+    select z.a || z.a as a from z
+    where length(z.a || z.a) < 5))
+select * from x
+-- !query schema
+struct<a:text>
+-- !query output
+a
+b
+aa
+bb
+aaaa
+bbbb
+
+

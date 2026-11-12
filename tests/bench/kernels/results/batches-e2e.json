@@ -1,0 +1,272 @@
+{
+ "mem-before-2m": {
+  "app": "wasm/codecs (before)",
+  "file": "mixed-2m.parquet",
+  "label": "before",
+  "steps": [
+   {
+    "name": "open",
+    "ms": 11670,
+    "peakMB": 1910,
+    "heldMB": 1028,
+    "heapMB": 11,
+    "wasmMB": 0,
+    "rows": 20000,
+    "cards": 42
+   },
+   {
+    "name": "load all",
+    "ms": 4719,
+    "peakMB": 3880,
+    "heldMB": 2973,
+    "heapMB": 343,
+    "wasmMB": 0,
+    "rows": 2000000,
+    "cols": 42,
+    "typed": 24,
+    "k": {
+     "rleKernel": 5037,
+     "rleJs": 0,
+     "rleFallback": 0,
+     "codecKernel": 3549,
+     "codecJs": 0,
+     "codecFallback": 0,
+     "encKernel": 9,
+     "encJs": 0
+    },
+    "w": {
+     "rleKernel": 16392,
+     "rleJs": 0,
+     "rleFallback": 0,
+     "codecKernel": 8760,
+     "codecJs": 0,
+     "codecFallback": 0,
+     "encKernel": 0,
+     "encJs": 0
+    }
+   },
+   {
+    "name": "aggregate",
+    "ms": 1214,
+    "peakMB": 3038,
+    "heldMB": 2984,
+    "heapMB": 343,
+    "wasmMB": 0,
+    "groups": 4,
+    "firstRow": [
+     "country-03",
+     "499040",
+     "500.1584086045207",
+     "15.004205950512048",
+     "0.27",
+     "20",
+     "3492159",
+     "24959744377.27",
+     "499015"
+    ],
+    "pass": 999082,
+    "like": 54434
+   }
+  ],
+  "baseMB": 119,
+  "logs": []
+ },
+ "mem-after-2m": {
+  "app": "wasm/batches (after)",
+  "file": "mixed-2m.parquet",
+  "label": "after",
+  "steps": [
+   {
+    "name": "open",
+    "ms": 4747,
+    "peakMB": 652,
+    "heldMB": 413,
+    "heapMB": 5,
+    "wasmMB": 5,
+    "rows": 20000,
+    "cards": 42
+   },
+   {
+    "name": "load all",
+    "ms": 394,
+    "peakMB": 1070,
+    "heldMB": 989,
+    "heapMB": 51,
+    "wasmMB": 5,
+    "rows": 2000000,
+    "cols": 42,
+    "typed": 0,
+    "k": {
+     "rleKernel": 0,
+     "rleJs": 0,
+     "rleFallback": 0,
+     "codecKernel": 81,
+     "codecJs": 0,
+     "codecFallback": 0,
+     "encKernel": 9,
+     "encJs": 0,
+     "pageKernel": 81,
+     "batchKernel": 42,
+     "batchJs": 0,
+     "batchFallback": 0
+    },
+    "w": {
+     "rleKernel": 0,
+     "rleJs": 0,
+     "rleFallback": 0,
+     "codecKernel": 12228,
+     "codecJs": 0,
+     "codecFallback": 0,
+     "encKernel": 0,
+     "encJs": 0,
+     "pageKernel": 12228,
+     "batchKernel": 468,
+     "batchJs": 0,
+     "batchFallback": 0
+    }
+   },
+   {
+    "name": "aggregate",
+    "ms": 1273,
+    "peakMB": 1081,
+    "heldMB": 1025,
+    "heapMB": 51,
+    "wasmMB": 5,
+    "groups": 4,
+    "firstRow": [
+     "country-03",
+     "499040",
+     "500.1584086045207",
+     "15.004205950512048",
+     "0.27",
+     "20",
+     "3492159",
+     "24959744377.27",
+     "499015"
+    ],
+    "pass": 999082,
+    "like": 54434
+   }
+  ],
+  "baseMB": 119,
+  "logs": []
+ },
+ "mem-before-10m-open": {
+  "app": "wasm/codecs (before)",
+  "file": "mixed-10m.parquet",
+  "label": "before",
+  "steps": [
+   {
+    "name": "open",
+    "ms": 55133,
+    "peakMB": 2028,
+    "heldMB": 1131,
+    "heapMB": 11,
+    "wasmMB": 0,
+    "rows": 20000,
+    "cards": 42
+   }
+  ],
+  "baseMB": 117,
+  "logs": []
+ },
+ "mem-after-10m-open": {
+  "app": "wasm/batches (after)",
+  "file": "mixed-10m.parquet",
+  "label": "after",
+  "steps": [
+   {
+    "name": "open",
+    "ms": 20266,
+    "peakMB": 712,
+    "heldMB": 451,
+    "heapMB": 5,
+    "wasmMB": 5,
+    "rows": 20000,
+    "cards": 42
+   }
+  ],
+  "baseMB": 119,
+  "logs": []
+ },
+ "mem-after-10m": {
+  "app": "wasm/batches (after)",
+  "file": "mixed-10m.parquet",
+  "label": "after",
+  "steps": [
+   {
+    "name": "open",
+    "ms": 20599,
+    "peakMB": 643,
+    "heldMB": 451,
+    "heapMB": 5,
+    "wasmMB": 5,
+    "rows": 20000,
+    "cards": 42
+   },
+   {
+    "name": "load all",
+    "ms": 1301,
+    "peakMB": 3237,
+    "heldMB": 3186,
+    "heapMB": 234,
+    "wasmMB": 5,
+    "rows": 10000000,
+    "cols": 42,
+    "typed": 0,
+    "k": {
+     "rleKernel": 0,
+     "rleJs": 0,
+     "rleFallback": 0,
+     "codecKernel": 81,
+     "codecJs": 0,
+     "codecFallback": 0,
+     "encKernel": 9,
+     "encJs": 0,
+     "pageKernel": 81,
+     "batchKernel": 42,
+     "batchJs": 0,
+     "batchFallback": 0
+    },
+    "w": {
+     "rleKernel": 0,
+     "rleJs": 0,
+     "rleFallback": 0,
+     "codecKernel": 59820,
+     "codecJs": 0,
+     "codecFallback": 0,
+     "encKernel": 0,
+     "encJs": 0,
+     "pageKernel": 59820,
+     "batchKernel": 1170,
+     "batchJs": 0,
+     "batchFallback": 0
+    }
+   },
+   {
+    "name": "aggregate",
+    "ms": 6971,
+    "peakMB": 3778,
+    "heldMB": 3354,
+    "heapMB": 234,
+    "wasmMB": 5,
+    "groups": 4,
+    "firstRow": [
+     "country-00",
+     "2499349",
+     "500.05765514539985",
+     "15.00198278623515",
+     "0.14",
+     "22",
+     "17501085",
+     "124951875810.2",
+     "2498652"
+    ],
+    "pass": 4999615,
+    "like": 270805
+   }
+  ],
+  "baseMB": 117,
+  "logs": []
+ }
+}

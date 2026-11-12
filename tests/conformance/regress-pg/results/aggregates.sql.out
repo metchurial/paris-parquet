@@ -1,0 +1,2566 @@
+-- Recorded by tools/oracles/record-oracle.mjs from PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) (container metchurial-pg18, database paris_conformance made afresh, UTF8 with the builtin C.UTF-8 locale: text ordered by code point, as COLLATE "C"; session TimeZone UTC, DateStyle ISO, extra_float_digits 1; one psql session per file, \gdesc + COPY TO STDOUT) on 2026-11-02
+-- command: node tools/oracles/record-oracle.mjs --postgres tests/conformance/regress-pg/aggregates.sql --timeout 30
+
+-- !query
+CREATE TEMP TABLE aggtest (
+	a 			int2,
+	b			float4
+)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO aggtest VALUES
+  (56, 7.8),
+  (100, 99.097),
+  (0, 0.09561),
+  (42, 324.78)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT avg(four) AS avg_1 FROM onek
+-- !query schema
+struct<avg_1:numeric>
+-- !query output
+1.5000000000000000
+
+
+-- !query
+SELECT avg(a) AS avg_32 FROM aggtest WHERE a < 100
+-- !query schema
+struct<avg_32:numeric>
+-- !query output
+32.6666666666666667
+
+
+-- !query
+SELECT any_value(v) FROM (VALUES (1), (2), (3)) AS v (v)
+-- !query schema
+struct<any_value:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT any_value(v) FROM (VALUES (NULL)) AS v (v)
+-- !query schema
+struct<any_value:text>
+-- !query output
+NULL
+
+
+-- !query
+SELECT any_value(v) FROM (VALUES (NULL), (1), (2)) AS v (v)
+-- !query schema
+struct<any_value:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT any_value(v) FROM (VALUES (array['hello', 'world'])) AS v (v)
+-- !query schema
+struct<any_value:text[]>
+-- !query output
+{hello,world}
+
+
+-- !query
+SELECT avg(b)::numeric(10,3) AS avg_107_943 FROM aggtest
+-- !query schema
+struct<avg_107_943:numeric(10,3)>
+-- !query output
+107.943
+
+
+-- !query
+SELECT sum(four) AS sum_1500 FROM onek
+-- !query schema
+struct<sum_1500:bigint>
+-- !query output
+1500
+
+
+-- !query
+SELECT sum(a) AS sum_198 FROM aggtest
+-- !query schema
+struct<sum_198:bigint>
+-- !query output
+198
+
+
+-- !query
+SELECT sum(b) AS avg_431_773 FROM aggtest
+-- !query schema
+struct<avg_431_773:real>
+-- !query output
+431.7726
+
+
+-- !query
+SELECT max(four) AS max_3 FROM onek
+-- !query schema
+struct<max_3:integer>
+-- !query output
+3
+
+
+-- !query
+SELECT max(a) AS max_100 FROM aggtest
+-- !query schema
+struct<max_100:smallint>
+-- !query output
+100
+
+
+-- !query
+SELECT max(aggtest.b) AS max_324_78 FROM aggtest
+-- !query schema
+struct<max_324_78:real>
+-- !query output
+324.78
+
+
+-- !query
+SELECT stddev_pop(b) FROM aggtest
+-- !query schema
+struct<stddev_pop:double precision>
+-- !query output
+131.10703231895047
+
+
+-- !query
+SELECT stddev_samp(b) FROM aggtest
+-- !query schema
+struct<stddev_samp:double precision>
+-- !query output
+151.38936080399804
+
+
+-- !query
+SELECT var_pop(b) FROM aggtest
+-- !query schema
+struct<var_pop:double precision>
+-- !query output
+17189.053923482326
+
+
+-- !query
+SELECT var_samp(b) FROM aggtest
+-- !query schema
+struct<var_samp:double precision>
+-- !query output
+22918.738564643103
+
+
+-- !query
+SELECT stddev_pop(b::numeric) FROM aggtest
+-- !query schema
+struct<stddev_pop:numeric>
+-- !query output
+131.107032862199
+
+
+-- !query
+SELECT stddev_samp(b::numeric) FROM aggtest
+-- !query schema
+struct<stddev_samp:numeric>
+-- !query output
+151.389361431288
+
+
+-- !query
+SELECT var_pop(b::numeric) FROM aggtest
+-- !query schema
+struct<var_pop:numeric>
+-- !query output
+17189.054065929769
+
+
+-- !query
+SELECT var_samp(b::numeric) FROM aggtest
+-- !query schema
+struct<var_samp:numeric>
+-- !query output
+22918.738754573025
+
+
+-- !query
+SELECT var_pop(1.0::float8), var_samp(2.0::float8)
+-- !query schema
+struct<var_pop:double precision,var_samp:double precision>
+-- !query output
+0	NULL
+
+
+-- !query
+SELECT stddev_pop(3.0::float8), stddev_samp(4.0::float8)
+-- !query schema
+struct<stddev_pop:double precision,stddev_samp:double precision>
+-- !query output
+0	NULL
+
+
+-- !query
+SELECT var_pop('inf'::float8), var_samp('inf'::float8)
+-- !query schema
+struct<var_pop:double precision,var_samp:double precision>
+-- !query output
+NaN	NULL
+
+
+-- !query
+SELECT stddev_pop('inf'::float8), stddev_samp('inf'::float8)
+-- !query schema
+struct<stddev_pop:double precision,stddev_samp:double precision>
+-- !query output
+NaN	NULL
+
+
+-- !query
+SELECT var_pop('nan'::float8), var_samp('nan'::float8)
+-- !query schema
+struct<var_pop:double precision,var_samp:double precision>
+-- !query output
+NaN	NULL
+
+
+-- !query
+SELECT stddev_pop('nan'::float8), stddev_samp('nan'::float8)
+-- !query schema
+struct<stddev_pop:double precision,stddev_samp:double precision>
+-- !query output
+NaN	NULL
+
+
+-- !query
+SELECT var_pop(1.0::float4), var_samp(2.0::float4)
+-- !query schema
+struct<var_pop:double precision,var_samp:double precision>
+-- !query output
+0	NULL
+
+
+-- !query
+SELECT stddev_pop(3.0::float4), stddev_samp(4.0::float4)
+-- !query schema
+struct<stddev_pop:double precision,stddev_samp:double precision>
+-- !query output
+0	NULL
+
+
+-- !query
+SELECT var_pop('inf'::float4), var_samp('inf'::float4)
+-- !query schema
+struct<var_pop:double precision,var_samp:double precision>
+-- !query output
+NaN	NULL
+
+
+-- !query
+SELECT stddev_pop('inf'::float4), stddev_samp('inf'::float4)
+-- !query schema
+struct<stddev_pop:double precision,stddev_samp:double precision>
+-- !query output
+NaN	NULL
+
+
+-- !query
+SELECT var_pop('nan'::float4), var_samp('nan'::float4)
+-- !query schema
+struct<var_pop:double precision,var_samp:double precision>
+-- !query output
+NaN	NULL
+
+
+-- !query
+SELECT stddev_pop('nan'::float4), stddev_samp('nan'::float4)
+-- !query schema
+struct<stddev_pop:double precision,stddev_samp:double precision>
+-- !query output
+NaN	NULL
+
+
+-- !query
+SELECT var_pop(1.0::numeric), var_samp(2.0::numeric)
+-- !query schema
+struct<var_pop:numeric,var_samp:numeric>
+-- !query output
+0	NULL
+
+
+-- !query
+SELECT stddev_pop(3.0::numeric), stddev_samp(4.0::numeric)
+-- !query schema
+struct<stddev_pop:numeric,stddev_samp:numeric>
+-- !query output
+0	NULL
+
+
+-- !query
+SELECT var_pop('inf'::numeric), var_samp('inf'::numeric)
+-- !query schema
+struct<var_pop:numeric,var_samp:numeric>
+-- !query output
+NaN	NULL
+
+
+-- !query
+SELECT stddev_pop('inf'::numeric), stddev_samp('inf'::numeric)
+-- !query schema
+struct<stddev_pop:numeric,stddev_samp:numeric>
+-- !query output
+NaN	NULL
+
+
+-- !query
+SELECT var_pop('nan'::numeric), var_samp('nan'::numeric)
+-- !query schema
+struct<var_pop:numeric,var_samp:numeric>
+-- !query output
+NaN	NULL
+
+
+-- !query
+SELECT stddev_pop('nan'::numeric), stddev_samp('nan'::numeric)
+-- !query schema
+struct<stddev_pop:numeric,stddev_samp:numeric>
+-- !query output
+NaN	NULL
+
+
+-- !query
+SELECT max(row(a,b)) FROM aggtest
+-- !query schema
+struct<max:record>
+-- !query output
+(100,99.097)
+
+
+-- !query
+SELECT max(row(b,a)) FROM aggtest
+-- !query schema
+struct<max:record>
+-- !query output
+(324.78,42)
+
+
+-- !query
+SELECT min(row(a,b)) FROM aggtest
+-- !query schema
+struct<min:record>
+-- !query output
+(0,0.09561)
+
+
+-- !query
+SELECT min(row(b,a)) FROM aggtest
+-- !query schema
+struct<min:record>
+-- !query output
+(0.09561,0)
+
+
+-- !query
+select sum(null::int4) from generate_series(1,3)
+-- !query schema
+struct<sum:bigint>
+-- !query output
+NULL
+
+
+-- !query
+select sum(null::int8) from generate_series(1,3)
+-- !query schema
+struct<sum:numeric>
+-- !query output
+NULL
+
+
+-- !query
+select sum(null::numeric) from generate_series(1,3)
+-- !query schema
+struct<sum:numeric>
+-- !query output
+NULL
+
+
+-- !query
+select sum(null::float8) from generate_series(1,3)
+-- !query schema
+struct<sum:double precision>
+-- !query output
+NULL
+
+
+-- !query
+select avg(null::int4) from generate_series(1,3)
+-- !query schema
+struct<avg:numeric>
+-- !query output
+NULL
+
+
+-- !query
+select avg(null::int8) from generate_series(1,3)
+-- !query schema
+struct<avg:numeric>
+-- !query output
+NULL
+
+
+-- !query
+select avg(null::numeric) from generate_series(1,3)
+-- !query schema
+struct<avg:numeric>
+-- !query output
+NULL
+
+
+-- !query
+select avg(null::float8) from generate_series(1,3)
+-- !query schema
+struct<avg:double precision>
+-- !query output
+NULL
+
+
+-- !query
+select sum('NaN'::numeric) from generate_series(1,3)
+-- !query schema
+struct<sum:numeric>
+-- !query output
+NaN
+
+
+-- !query
+select avg('NaN'::numeric) from generate_series(1,3)
+-- !query schema
+struct<avg:numeric>
+-- !query output
+NaN
+
+
+-- !query
+SELECT sum(x::float8), avg(x::float8), var_pop(x::float8)
+FROM (VALUES ('1'), ('infinity')) v(x)
+-- !query schema
+struct<sum:double precision,avg:double precision,var_pop:double precision>
+-- !query output
+Infinity	Infinity	NaN
+
+
+-- !query
+SELECT sum(x::float8), avg(x::float8), var_pop(x::float8)
+FROM (VALUES ('infinity'), ('1')) v(x)
+-- !query schema
+struct<sum:double precision,avg:double precision,var_pop:double precision>
+-- !query output
+Infinity	Infinity	NaN
+
+
+-- !query
+SELECT sum(x::float8), avg(x::float8), var_pop(x::float8)
+FROM (VALUES ('infinity'), ('infinity')) v(x)
+-- !query schema
+struct<sum:double precision,avg:double precision,var_pop:double precision>
+-- !query output
+Infinity	Infinity	NaN
+
+
+-- !query
+SELECT sum(x::float8), avg(x::float8), var_pop(x::float8)
+FROM (VALUES ('-infinity'), ('infinity')) v(x)
+-- !query schema
+struct<sum:double precision,avg:double precision,var_pop:double precision>
+-- !query output
+NaN	NaN	NaN
+
+
+-- !query
+SELECT sum(x::float8), avg(x::float8), var_pop(x::float8)
+FROM (VALUES ('-infinity'), ('-infinity')) v(x)
+-- !query schema
+struct<sum:double precision,avg:double precision,var_pop:double precision>
+-- !query output
+-Infinity	-Infinity	NaN
+
+
+-- !query
+SELECT sum(x::numeric), avg(x::numeric), var_pop(x::numeric)
+FROM (VALUES ('1'), ('infinity')) v(x)
+-- !query schema
+struct<sum:numeric,avg:numeric,var_pop:numeric>
+-- !query output
+Infinity	Infinity	NaN
+
+
+-- !query
+SELECT sum(x::numeric), avg(x::numeric), var_pop(x::numeric)
+FROM (VALUES ('infinity'), ('1')) v(x)
+-- !query schema
+struct<sum:numeric,avg:numeric,var_pop:numeric>
+-- !query output
+Infinity	Infinity	NaN
+
+
+-- !query
+SELECT sum(x::numeric), avg(x::numeric), var_pop(x::numeric)
+FROM (VALUES ('infinity'), ('infinity')) v(x)
+-- !query schema
+struct<sum:numeric,avg:numeric,var_pop:numeric>
+-- !query output
+Infinity	Infinity	NaN
+
+
+-- !query
+SELECT sum(x::numeric), avg(x::numeric), var_pop(x::numeric)
+FROM (VALUES ('-infinity'), ('infinity')) v(x)
+-- !query schema
+struct<sum:numeric,avg:numeric,var_pop:numeric>
+-- !query output
+NaN	NaN	NaN
+
+
+-- !query
+SELECT sum(x::numeric), avg(x::numeric), var_pop(x::numeric)
+FROM (VALUES ('-infinity'), ('-infinity')) v(x)
+-- !query schema
+struct<sum:numeric,avg:numeric,var_pop:numeric>
+-- !query output
+-Infinity	-Infinity	NaN
+
+
+-- !query
+SELECT avg(x::float8), var_pop(x::float8)
+FROM (VALUES (100000003), (100000004), (100000006), (100000007)) v(x)
+-- !query schema
+struct<avg:double precision,var_pop:double precision>
+-- !query output
+100000005	2.5
+
+
+-- !query
+SELECT avg(x::float8), var_pop(x::float8)
+FROM (VALUES (7000000000005), (7000000000007)) v(x)
+-- !query schema
+struct<avg:double precision,var_pop:double precision>
+-- !query output
+7000000000006	1
+
+
+-- !query
+SELECT regr_count(b, a) FROM aggtest
+-- !query schema
+struct<regr_count:bigint>
+-- !query output
+4
+
+
+-- !query
+SELECT regr_sxx(b, a) FROM aggtest
+-- !query schema
+struct<regr_sxx:double precision>
+-- !query output
+5099
+
+
+-- !query
+SELECT regr_syy(b, a) FROM aggtest
+-- !query schema
+struct<regr_syy:double precision>
+-- !query output
+68756.2156939293
+
+
+-- !query
+SELECT regr_sxy(b, a) FROM aggtest
+-- !query schema
+struct<regr_sxy:double precision>
+-- !query output
+2614.5158215500414
+
+
+-- !query
+SELECT regr_avgx(b, a), regr_avgy(b, a) FROM aggtest
+-- !query schema
+struct<regr_avgx:double precision,regr_avgy:double precision>
+-- !query output
+49.5	107.94315227307379
+
+
+-- !query
+SELECT regr_r2(b, a) FROM aggtest
+-- !query schema
+struct<regr_r2:double precision>
+-- !query output
+0.01949779820318026
+
+
+-- !query
+SELECT regr_slope(b, a), regr_intercept(b, a) FROM aggtest
+-- !query schema
+struct<regr_slope:double precision,regr_intercept:double precision>
+-- !query output
+0.5127507004412711	82.56199260123087
+
+
+-- !query
+SELECT covar_pop(b, a), covar_samp(b, a) FROM aggtest
+-- !query schema
+struct<covar_pop:double precision,covar_samp:double precision>
+-- !query output
+653.6289553875104	871.5052738500139
+
+
+-- !query
+SELECT corr(b, a) FROM aggtest
+-- !query schema
+struct<corr:double precision>
+-- !query output
+0.1396345165178734
+
+
+-- !query
+SELECT covar_pop(1::float8,2::float8), covar_samp(3::float8,4::float8)
+-- !query schema
+struct<covar_pop:double precision,covar_samp:double precision>
+-- !query output
+0	NULL
+
+
+-- !query
+SELECT covar_pop(1::float8,'inf'::float8), covar_samp(3::float8,'inf'::float8)
+-- !query schema
+struct<covar_pop:double precision,covar_samp:double precision>
+-- !query output
+NaN	NULL
+
+
+-- !query
+SELECT covar_pop(1::float8,'nan'::float8), covar_samp(3::float8,'nan'::float8)
+-- !query schema
+struct<covar_pop:double precision,covar_samp:double precision>
+-- !query output
+NaN	NULL
+
+
+-- !query
+CREATE TEMP TABLE regr_test (x float8, y float8)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO regr_test VALUES (10,150),(20,250),(30,350),(80,540),(100,200)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT count(*), sum(x), regr_sxx(y,x), sum(y),regr_syy(y,x), regr_sxy(y,x)
+FROM regr_test WHERE x IN (10,20,30,80)
+-- !query schema
+struct<count:bigint,sum:double precision,regr_sxx:double precision,sum:double precision,regr_syy:double precision,regr_sxy:double precision>
+-- !query output
+4	140	2900	1290	83075	15050
+
+
+-- !query
+SELECT count(*), sum(x), regr_sxx(y,x), sum(y),regr_syy(y,x), regr_sxy(y,x)
+FROM regr_test
+-- !query schema
+struct<count:bigint,sum:double precision,regr_sxx:double precision,sum:double precision,regr_syy:double precision,regr_sxy:double precision>
+-- !query output
+5	240	6280	1490	95080	8680
+
+
+-- !query
+SELECT float8_accum('{4,140,2900}'::float8[], 100)
+-- !query schema
+struct<float8_accum:double precision[]>
+-- !query output
+{5,240,6280}
+
+
+-- !query
+SELECT float8_regr_accum('{4,140,2900,1290,83075,15050}'::float8[], 200, 100)
+-- !query schema
+struct<float8_regr_accum:double precision[]>
+-- !query output
+{5,240,6280,1490,95080,8680}
+
+
+-- !query
+SELECT count(*), sum(x), regr_sxx(y,x), sum(y),regr_syy(y,x), regr_sxy(y,x)
+FROM regr_test WHERE x IN (10,20,30)
+-- !query schema
+struct<count:bigint,sum:double precision,regr_sxx:double precision,sum:double precision,regr_syy:double precision,regr_sxy:double precision>
+-- !query output
+3	60	200	750	20000	2000
+
+
+-- !query
+SELECT count(*), sum(x), regr_sxx(y,x), sum(y),regr_syy(y,x), regr_sxy(y,x)
+FROM regr_test WHERE x IN (80,100)
+-- !query schema
+struct<count:bigint,sum:double precision,regr_sxx:double precision,sum:double precision,regr_syy:double precision,regr_sxy:double precision>
+-- !query output
+2	180	200	740	57800	-3400
+
+
+-- !query
+SELECT float8_combine('{3,60,200}'::float8[], '{0,0,0}'::float8[])
+-- !query schema
+struct<float8_combine:double precision[]>
+-- !query output
+{3,60,200}
+
+
+-- !query
+SELECT float8_combine('{0,0,0}'::float8[], '{2,180,200}'::float8[])
+-- !query schema
+struct<float8_combine:double precision[]>
+-- !query output
+{2,180,200}
+
+
+-- !query
+SELECT float8_combine('{3,60,200}'::float8[], '{2,180,200}'::float8[])
+-- !query schema
+struct<float8_combine:double precision[]>
+-- !query output
+{5,240,6280}
+
+
+-- !query
+SELECT float8_regr_combine('{3,60,200,750,20000,2000}'::float8[],
+                           '{0,0,0,0,0,0}'::float8[])
+-- !query schema
+struct<float8_regr_combine:double precision[]>
+-- !query output
+{3,60,200,750,20000,2000}
+
+
+-- !query
+SELECT float8_regr_combine('{0,0,0,0,0,0}'::float8[],
+                           '{2,180,200,740,57800,-3400}'::float8[])
+-- !query schema
+struct<float8_regr_combine:double precision[]>
+-- !query output
+{2,180,200,740,57800,-3400}
+
+
+-- !query
+SELECT float8_regr_combine('{3,60,200,750,20000,2000}'::float8[],
+                           '{2,180,200,740,57800,-3400}'::float8[])
+-- !query schema
+struct<float8_regr_combine:double precision[]>
+-- !query output
+{5,240,6280,1490,95080,8680}
+
+
+-- !query
+DROP TABLE regr_test
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT count(four) AS cnt_1000 FROM onek
+-- !query schema
+struct<cnt_1000:bigint>
+-- !query output
+1000
+
+
+-- !query
+SELECT count(DISTINCT four) AS cnt_4 FROM onek
+-- !query schema
+struct<cnt_4:bigint>
+-- !query output
+4
+
+
+-- !query
+select ten, count(*), sum(four) from onek
+group by ten order by ten
+-- !query schema
+struct<ten:integer,count:bigint,sum:bigint>
+-- !query output
+0	100	100
+1	100	200
+2	100	100
+3	100	200
+4	100	100
+5	100	200
+6	100	100
+7	100	200
+8	100	100
+9	100	200
+
+
+-- !query
+select ten, count(four), sum(DISTINCT four) from onek
+group by ten order by ten
+-- !query schema
+struct<ten:integer,count:bigint,sum:bigint>
+-- !query output
+0	100	2
+1	100	4
+2	100	2
+3	100	4
+4	100	2
+5	100	4
+6	100	2
+7	100	4
+8	100	2
+9	100	4
+
+
+-- !query
+select ten, sum(distinct four) from onek a
+group by ten
+having exists (select 1 from onek b where sum(distinct a.four) = b.four)
+-- !query schema
+struct<ten:integer,sum:bigint>
+-- !query output
+0	2
+2	2
+4	2
+6	2
+8	2
+
+
+-- !query
+select ten, sum(distinct four) from onek a
+group by ten
+having exists (select 1 from onek b
+               where sum(distinct a.four + b.four) = b.four)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42803: aggregate functions are not allowed in WHERE
+
+
+-- !query
+select
+  (select max((select i.unique2 from tenk1 i where i.unique1 = o.unique1)))
+from tenk1 o
+-- !query schema
+struct<max:integer>
+-- !query output
+9999
+
+
+-- !query
+select s1, s2, sm
+from generate_series(1, 3) s1,
+     lateral (select s2, sum(s1 + s2) sm
+              from generate_series(1, 3) s2 group by s2) ss
+order by 1, 2
+-- !query schema
+struct<s1:integer,s2:integer,sm:bigint>
+-- !query output
+1	1	2
+1	2	3
+1	3	4
+2	1	3
+2	2	4
+2	3	5
+3	1	4
+3	2	5
+3	3	6
+
+
+-- !query
+select array(select sum(x+y) s
+            from generate_series(1,3) y group by y order by s)
+  from generate_series(1,3) x
+-- !query schema
+struct<array:bigint[]>
+-- !query output
+{2,3,4}
+{3,4,5}
+{4,5,6}
+
+
+-- !query
+CREATE TEMPORARY TABLE bitwise_test(
+  i2 INT2,
+  i4 INT4,
+  i8 INT8,
+  i INTEGER,
+  x INT2,
+  y BIT(4)
+)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT
+  BIT_AND(i2) AS "?",
+  BIT_OR(i4)  AS "?",
+  BIT_XOR(i8) AS "?"
+FROM bitwise_test
+-- !query schema
+struct<?:smallint,?:integer,?:bigint>
+-- !query output
+NULL	NULL	NULL
+
+
+-- !query
+INSERT INTO bitwise_test VALUES
+  (1, 1, 1, 1, 1, 'B0101'),
+  (3, 3, 3, NULL, 2, 'B0100'),
+  (7, 7, 7, 3, 4, 'B1100')
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT
+  BIT_AND(i2) AS "1",
+  BIT_AND(i4) AS "1",
+  BIT_AND(i8) AS "1",
+  BIT_AND(i)  AS "?",
+  BIT_AND(x)  AS "0",
+  BIT_AND(y)  AS "0100",
+  BIT_OR(i2)  AS "7",
+  BIT_OR(i4)  AS "7",
+  BIT_OR(i8)  AS "7",
+  BIT_OR(i)   AS "?",
+  BIT_OR(x)   AS "7",
+  BIT_OR(y)   AS "1101",
+  BIT_XOR(i2) AS "5",
+  BIT_XOR(i4) AS "5",
+  BIT_XOR(i8) AS "5",
+  BIT_XOR(i)  AS "?",
+  BIT_XOR(x)  AS "7",
+  BIT_XOR(y)  AS "1101"
+FROM bitwise_test
+-- !query schema
+struct<1:smallint,1:integer,1:bigint,?:integer,0:smallint,0100:"bit",7:smallint,7:integer,7:bigint,?:integer,7:smallint,1101:"bit",5:smallint,5:integer,5:bigint,?:integer,7:smallint,1101:"bit">
+-- !query output
+1	1	1	1	0	0100	7	7	7	3	7	1101	5	5	5	2	7	1101
+
+
+-- !query
+SELECT
+  booland_statefunc(NULL, NULL)  IS NULL AS "t",
+  booland_statefunc(TRUE, NULL)  IS NULL AS "t",
+  booland_statefunc(FALSE, NULL) IS NULL AS "t",
+  booland_statefunc(NULL, TRUE)  IS NULL AS "t",
+  booland_statefunc(NULL, FALSE) IS NULL AS "t",
+  booland_statefunc(TRUE, TRUE) AS "t",
+  NOT booland_statefunc(TRUE, FALSE) AS "t",
+  NOT booland_statefunc(FALSE, TRUE) AS "t",
+  NOT booland_statefunc(FALSE, FALSE) AS "t"
+-- !query schema
+struct<t:boolean,t:boolean,t:boolean,t:boolean,t:boolean,t:boolean,t:boolean,t:boolean,t:boolean>
+-- !query output
+true	true	true	true	true	true	true	true	true
+
+
+-- !query
+SELECT
+  boolor_statefunc(NULL, NULL)  IS NULL AS "t",
+  boolor_statefunc(TRUE, NULL)  IS NULL AS "t",
+  boolor_statefunc(FALSE, NULL) IS NULL AS "t",
+  boolor_statefunc(NULL, TRUE)  IS NULL AS "t",
+  boolor_statefunc(NULL, FALSE) IS NULL AS "t",
+  boolor_statefunc(TRUE, TRUE) AS "t",
+  boolor_statefunc(TRUE, FALSE) AS "t",
+  boolor_statefunc(FALSE, TRUE) AS "t",
+  NOT boolor_statefunc(FALSE, FALSE) AS "t"
+-- !query schema
+struct<t:boolean,t:boolean,t:boolean,t:boolean,t:boolean,t:boolean,t:boolean,t:boolean,t:boolean>
+-- !query output
+true	true	true	true	true	true	true	true	true
+
+
+-- !query
+CREATE TEMPORARY TABLE bool_test(
+  b1 BOOL,
+  b2 BOOL,
+  b3 BOOL,
+  b4 BOOL)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT
+  BOOL_AND(b1)   AS "n",
+  BOOL_OR(b3)    AS "n"
+FROM bool_test
+-- !query schema
+struct<n:boolean,n:boolean>
+-- !query output
+NULL	NULL
+
+
+-- !query
+INSERT INTO bool_test VALUES
+  ('TRUE', NULL, 'FALSE', NULL),
+  ('FALSE', 'TRUE', NULL, NULL),
+  (NULL, 'TRUE', 'FALSE', NULL)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT
+  BOOL_AND(b1)     AS "f",
+  BOOL_AND(b2)     AS "t",
+  BOOL_AND(b3)     AS "f",
+  BOOL_AND(b4)     AS "n",
+  BOOL_AND(NOT b2) AS "f",
+  BOOL_AND(NOT b3) AS "t"
+FROM bool_test
+-- !query schema
+struct<f:boolean,t:boolean,f:boolean,n:boolean,f:boolean,t:boolean>
+-- !query output
+false	true	false	NULL	false	true
+
+
+-- !query
+SELECT
+  EVERY(b1)     AS "f",
+  EVERY(b2)     AS "t",
+  EVERY(b3)     AS "f",
+  EVERY(b4)     AS "n",
+  EVERY(NOT b2) AS "f",
+  EVERY(NOT b3) AS "t"
+FROM bool_test
+-- !query schema
+struct<f:boolean,t:boolean,f:boolean,n:boolean,f:boolean,t:boolean>
+-- !query output
+false	true	false	NULL	false	true
+
+
+-- !query
+SELECT
+  BOOL_OR(b1)      AS "t",
+  BOOL_OR(b2)      AS "t",
+  BOOL_OR(b3)      AS "f",
+  BOOL_OR(b4)      AS "n",
+  BOOL_OR(NOT b2)  AS "f",
+  BOOL_OR(NOT b3)  AS "t"
+FROM bool_test
+-- !query schema
+struct<t:boolean,t:boolean,f:boolean,n:boolean,f:boolean,t:boolean>
+-- !query output
+true	true	false	NULL	false	true
+
+
+-- !query
+select min(unique1) from tenk1
+-- !query schema
+struct<min:integer>
+-- !query output
+0
+
+
+-- !query
+select max(unique1) from tenk1
+-- !query schema
+struct<max:integer>
+-- !query output
+9999
+
+
+-- !query
+select max(unique1) from tenk1 where unique1 < 42
+-- !query schema
+struct<max:integer>
+-- !query output
+41
+
+
+-- !query
+select max(unique1) from tenk1 where unique1 > 42
+-- !query schema
+struct<max:integer>
+-- !query output
+9999
+
+
+-- !query
+select max(unique1) from tenk1 where unique1 > 42000
+-- !query schema
+struct<max:integer>
+-- !query output
+NULL
+
+
+-- !query
+select max(tenthous) from tenk1 where thousand = 33
+-- !query schema
+struct<max:integer>
+-- !query output
+9033
+
+
+-- !query
+select min(tenthous) from tenk1 where thousand = 33
+-- !query schema
+struct<min:integer>
+-- !query output
+33
+
+
+-- !query
+select f1, (select min(unique1) from tenk1 where unique1 > f1) AS gt
+  from int4_tbl
+-- !query schema
+struct<f1:integer,gt:integer>
+-- !query output
+0	1
+123456	NULL
+-123456	0
+2147483647	NULL
+-2147483647	0
+
+
+-- !query
+select distinct max(unique2) from tenk1
+-- !query schema
+struct<max:integer>
+-- !query output
+9999
+
+
+-- !query
+select max(unique2) from tenk1 order by 1
+-- !query schema
+struct<max:integer>
+-- !query output
+9999
+
+
+-- !query
+select max(unique2) from tenk1 order by max(unique2)
+-- !query schema
+struct<max:integer>
+-- !query output
+9999
+
+
+-- !query
+select max(unique2) from tenk1 order by max(unique2)+1
+-- !query schema
+struct<max:integer>
+-- !query output
+9999
+
+
+-- !query
+select max(unique2), generate_series(1,3) as g from tenk1 order by g desc
+-- !query schema
+struct<max:integer,g:integer>
+-- !query output
+9999	3
+9999	2
+9999	1
+
+
+-- !query
+select max(100) from tenk1
+-- !query schema
+struct<max:integer>
+-- !query output
+100
+
+
+-- !query
+create TEMP TABLE minmaxtest(f1 int)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into minmaxtest values(11), (12)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select min(f1), max(f1) from minmaxtest
+-- !query schema
+struct<min:integer,max:integer>
+-- !query output
+11	12
+
+
+-- !query
+select distinct min(f1), max(f1) from minmaxtest
+-- !query schema
+struct<min:integer,max:integer>
+-- !query output
+11	12
+
+
+-- !query
+drop table minmaxtest cascade
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select f1, (select distinct min(t1.f1) from int4_tbl t1 where t1.f1 = t0.f1)
+from int4_tbl t0
+-- !query schema
+struct<f1:integer,min:integer>
+-- !query output
+0	0
+123456	123456
+-123456	-123456
+2147483647	2147483647
+-2147483647	-2147483647
+
+
+-- !query
+select max(min(unique1)) from tenk1
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42803: aggregate function calls cannot be nested
+
+
+-- !query
+select (select max(min(unique1)) from int8_tbl) from tenk1
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42803: aggregate function calls cannot be nested
+
+
+-- !query
+select avg((select avg(a1.col1 order by (select avg(a2.col2) from tenk1 a3))
+            from tenk1 a1(col1)))
+from tenk1 a2(col2)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42803: aggregate function calls cannot be nested
+
+
+-- !query
+create temp table t1 (a int, b int, c int, d int, primary key (a, b))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create temp table t2 (x int, y int, z int, primary key (x, y))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create temp table t3 (a int, b int, c int, primary key(a, b) deferrable)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+drop table t1 cascade
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+drop table t2
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+drop table t3
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create temp table t1(f1 int, f2 int)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create temp table t2(f1 bigint, f2 oid)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select f1 from t1 left join t2 using (f1) group by f1
+-- !query schema
+struct<f1:bigint>
+-- !query output
+
+
+
+-- !query
+select f1 from t1 left join t2 using (f1) group by t1.f1
+-- !query schema
+struct<f1:bigint>
+-- !query output
+
+
+
+-- !query
+select t1.f1 from t1 left join t2 using (f1) group by t1.f1
+-- !query schema
+struct<f1:integer>
+-- !query output
+
+
+
+-- !query
+select t1.f1 from t1 left join t2 using (f1) group by f1
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42803: column "t1.f1" must appear in the GROUP BY clause or be used in an aggregate function
+
+
+-- !query
+select f1, count(*) from
+t1 x(x0,x1) left join (t1 left join t2 using(f1)) on (x0 = 0)
+group by f1
+-- !query schema
+struct<f1:bigint,count:bigint>
+-- !query output
+
+
+
+-- !query
+select f2, count(*) from
+t1 x(x0,x1) left join (t1 left join t2 using(f2)) on (x0 = 0)
+group by f2
+-- !query schema
+struct<f2:oid,count:bigint>
+-- !query output
+
+
+
+-- !query
+drop table t1, t2
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select array_agg(distinct val)
+from (select null as val from generate_series(1, 2))
+-- !query schema
+struct<array_agg:text[]>
+-- !query output
+{NULL}
+
+
+-- !query
+select array_agg(a order by b)
+  from (values (1,4),(2,3),(3,1),(4,2)) v(a,b)
+-- !query schema
+struct<array_agg:integer[]>
+-- !query output
+{3,4,2,1}
+
+
+-- !query
+select array_agg(a order by a)
+  from (values (1,4),(2,3),(3,1),(4,2)) v(a,b)
+-- !query schema
+struct<array_agg:integer[]>
+-- !query output
+{1,2,3,4}
+
+
+-- !query
+select array_agg(a order by a desc)
+  from (values (1,4),(2,3),(3,1),(4,2)) v(a,b)
+-- !query schema
+struct<array_agg:integer[]>
+-- !query output
+{4,3,2,1}
+
+
+-- !query
+select array_agg(b order by a desc)
+  from (values (1,4),(2,3),(3,1),(4,2)) v(a,b)
+-- !query schema
+struct<array_agg:integer[]>
+-- !query output
+{2,1,3,4}
+
+
+-- !query
+select array_agg(distinct a)
+  from (values (1),(2),(1),(3),(null),(2)) v(a)
+-- !query schema
+struct<array_agg:integer[]>
+-- !query output
+{1,2,3,NULL}
+
+
+-- !query
+select array_agg(distinct a order by a)
+  from (values (1),(2),(1),(3),(null),(2)) v(a)
+-- !query schema
+struct<array_agg:integer[]>
+-- !query output
+{1,2,3,NULL}
+
+
+-- !query
+select array_agg(distinct a order by a desc)
+  from (values (1),(2),(1),(3),(null),(2)) v(a)
+-- !query schema
+struct<array_agg:integer[]>
+-- !query output
+{NULL,3,2,1}
+
+
+-- !query
+select array_agg(distinct a order by a desc nulls last)
+  from (values (1),(2),(1),(3),(null),(2)) v(a)
+-- !query schema
+struct<array_agg:integer[]>
+-- !query output
+{3,2,1,NULL}
+
+
+-- !query
+select
+    string_agg(distinct 'a', ','),
+    sum((
+        select sum(1)
+        from (values(1)) b(id)
+        where a.id = b.id
+)) from unnest(array[1]) a(id)
+-- !query schema
+struct<string_agg:text,sum:numeric>
+-- !query output
+a	1
+
+
+-- !query
+select string_agg(a,',') from (values('aaaa'),('bbbb'),('cccc')) g(a)
+-- !query schema
+struct<string_agg:text>
+-- !query output
+aaaa,bbbb,cccc
+
+
+-- !query
+select string_agg(a,',') from (values('aaaa'),(null),('bbbb'),('cccc')) g(a)
+-- !query schema
+struct<string_agg:text>
+-- !query output
+aaaa,bbbb,cccc
+
+
+-- !query
+select string_agg(a,'AB') from (values(null),(null),('bbbb'),('cccc')) g(a)
+-- !query schema
+struct<string_agg:text>
+-- !query output
+bbbbABcccc
+
+
+-- !query
+select string_agg(a,',') from (values(null),(null)) g(a)
+-- !query schema
+struct<string_agg:text>
+-- !query output
+NULL
+
+
+-- !query
+select string_agg(distinct f1, ',' order by f1) from varchar_tbl
+-- !query schema
+struct<string_agg:text>
+-- !query output
+a,ab,abcd
+
+
+-- !query
+select string_agg(distinct f1::text, ',' order by f1) from varchar_tbl
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P10: in an aggregate with DISTINCT, ORDER BY expressions must appear in argument list
+
+
+-- !query
+select string_agg(distinct f1, ',' order by f1::text) from varchar_tbl
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P10: in an aggregate with DISTINCT, ORDER BY expressions must appear in argument list
+
+
+-- !query
+select string_agg(distinct f1::text, ',' order by f1::text) from varchar_tbl
+-- !query schema
+struct<string_agg:text>
+-- !query output
+a,ab,abcd
+
+
+-- !query
+create TEMP TABLE bytea_test_table(v bytea)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select string_agg(v, '') from bytea_test_table
+-- !query schema
+struct<string_agg:bytea>
+-- !query output
+NULL
+
+
+-- !query
+insert into bytea_test_table values(decode('ff','hex'))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select string_agg(v, '') from bytea_test_table
+-- !query schema
+struct<string_agg:bytea>
+-- !query output
+\xff
+
+
+-- !query
+insert into bytea_test_table values(decode('aa','hex'))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select string_agg(v, '') from bytea_test_table
+-- !query schema
+struct<string_agg:bytea>
+-- !query output
+\xffaa
+
+
+-- !query
+select string_agg(v, NULL) from bytea_test_table
+-- !query schema
+struct<string_agg:bytea>
+-- !query output
+\xffaa
+
+
+-- !query
+select string_agg(v, decode('ee', 'hex')) from bytea_test_table
+-- !query schema
+struct<string_agg:bytea>
+-- !query output
+\xffeeaa
+
+
+-- !query
+select min(v) from bytea_test_table
+-- !query schema
+struct<min:bytea>
+-- !query output
+\xaa
+
+
+-- !query
+select max(v) from bytea_test_table
+-- !query schema
+struct<max:bytea>
+-- !query output
+\xff
+
+
+-- !query
+insert into bytea_test_table values(decode('ffff','hex'))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+insert into bytea_test_table values(decode('aaaa','hex'))
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select min(v) from bytea_test_table
+-- !query schema
+struct<min:bytea>
+-- !query output
+\xaa
+
+
+-- !query
+select max(v) from bytea_test_table
+-- !query schema
+struct<max:bytea>
+-- !query output
+\xffff
+
+
+-- !query
+drop table bytea_test_table
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+select min(unique1) filter (where unique1 > 100) from tenk1
+-- !query schema
+struct<min:integer>
+-- !query output
+101
+
+
+-- !query
+select sum(1/ten) filter (where ten > 0) from tenk1
+-- !query schema
+struct<sum:bigint>
+-- !query output
+1000
+
+
+-- !query
+select ten, sum(distinct four) filter (where four::text ~ '123') from onek a
+group by ten
+-- !query schema
+struct<ten:integer,sum:bigint>
+-- !query output
+0	NULL
+1	NULL
+2	NULL
+3	NULL
+4	NULL
+5	NULL
+6	NULL
+7	NULL
+8	NULL
+9	NULL
+
+
+-- !query
+select ten, sum(distinct four) filter (where four > 10) from onek a
+group by ten
+having exists (select 1 from onek b where sum(distinct a.four) = b.four)
+-- !query schema
+struct<ten:integer,sum:bigint>
+-- !query output
+0	NULL
+2	NULL
+4	NULL
+6	NULL
+8	NULL
+
+
+-- !query
+select max(foo COLLATE "C") filter (where (bar collate "POSIX") > '0')
+from (values ('a', 'b')) AS v(foo,bar)
+-- !query schema
+struct<max:text>
+-- !query output
+a
+
+
+-- !query
+select any_value(v) filter (where v > 2) from (values (1), (2), (3)) as v (v)
+-- !query schema
+struct<any_value:integer>
+-- !query output
+3
+
+
+-- !query
+select (select count(*)
+        from (values (1)) t0(inner_c))
+from (values (2),(3)) t1(outer_c)
+-- !query schema
+struct<count:bigint>
+-- !query output
+1
+1
+
+
+-- !query
+select (select count(*) filter (where outer_c <> 0)
+        from (values (1)) t0(inner_c))
+from (values (2),(3)) t1(outer_c)
+-- !query schema
+struct<count:bigint>
+-- !query output
+2
+
+
+-- !query
+select (select count(inner_c) filter (where outer_c <> 0)
+        from (values (1)) t0(inner_c))
+from (values (2),(3)) t1(outer_c)
+-- !query schema
+struct<count:bigint>
+-- !query output
+1
+1
+
+
+-- !query
+select
+  (select max((select i.unique2 from tenk1 i where i.unique1 = o.unique1))
+     filter (where o.unique1 < 10))
+from tenk1 o
+-- !query schema
+struct<max:integer>
+-- !query output
+9998
+
+
+-- !query
+select sum(unique1) FILTER (WHERE
+  unique1 IN (SELECT unique1 FROM onek where unique1 < 100)) FROM tenk1
+-- !query schema
+struct<sum:bigint>
+-- !query output
+4950
+
+
+-- !query
+select max(0) filter (where b1) from bool_test
+-- !query schema
+struct<max:integer>
+-- !query output
+0
+
+
+-- !query
+select (select max(0) filter (where b1)) from bool_test
+-- !query schema
+struct<max:integer>
+-- !query output
+0
+
+
+-- !query
+select max(unique1) filter (where sum(ten) > 0) from tenk1
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42803: aggregate functions are not allowed in FILTER
+
+
+-- !query
+select (select max(unique1) filter (where sum(ten) > 0) from int8_tbl) from tenk1
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42803: aggregate function calls cannot be nested
+
+
+-- !query
+select max(unique1) filter (where bool_or(ten > 0)) from tenk1
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42803: aggregate functions are not allowed in FILTER
+
+
+-- !query
+select (select max(unique1) filter (where bool_or(ten > 0)) from int8_tbl) from tenk1
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42803: aggregate function calls cannot be nested
+
+
+-- !query
+select p, percentile_cont(p) within group (order by x::float8)
+from generate_series(1,5) x,
+     (values (0::float8),(0.1),(0.25),(0.4),(0.5),(0.6),(0.75),(0.9),(1)) v(p)
+group by p order by p
+-- !query schema
+struct<p:double precision,percentile_cont:double precision>
+-- !query output
+0	1
+0.1	1.4
+0.25	2
+0.4	2.6
+0.5	3
+0.6	3.4
+0.75	4
+0.9	4.6
+1	5
+
+
+-- !query
+select p, percentile_cont(p order by p) within group (order by x)  -- error
+from generate_series(1,5) x,
+     (values (0::float8),(0.1),(0.25),(0.4),(0.5),(0.6),(0.75),(0.9),(1)) v(p)
+group by p order by p
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: cannot use multiple ORDER BY clauses with WITHIN GROUP
+
+
+-- !query
+select p, sum() within group (order by x::float8)  -- error
+from generate_series(1,5) x,
+     (values (0::float8),(0.1),(0.25),(0.4),(0.5),(0.6),(0.75),(0.9),(1)) v(p)
+group by p order by p
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42809: sum is not an ordered-set aggregate, so it cannot have WITHIN GROUP
+
+
+-- !query
+select p, percentile_cont(p,p)  -- error
+from generate_series(1,5) x,
+     (values (0::float8),(0.1),(0.25),(0.4),(0.5),(0.6),(0.75),(0.9),(1)) v(p)
+group by p order by p
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42809: WITHIN GROUP is required for ordered-set aggregate percentile_cont
+
+
+-- !query
+select percentile_cont(0.5) within group (order by b) from aggtest
+-- !query schema
+struct<percentile_cont:double precision>
+-- !query output
+53.44850015640259
+
+
+-- !query
+select percentile_cont(0.5) within group (order by b), sum(b) from aggtest
+-- !query schema
+struct<percentile_cont:double precision,sum:real>
+-- !query output
+53.44850015640259	431.7726
+
+
+-- !query
+select percentile_cont(0.5) within group (order by thousand) from tenk1
+-- !query schema
+struct<percentile_cont:double precision>
+-- !query output
+499.5
+
+
+-- !query
+select percentile_disc(0.5) within group (order by thousand) from tenk1
+-- !query schema
+struct<percentile_disc:integer>
+-- !query output
+499
+
+
+-- !query
+select rank(3) within group (order by x)
+from (values (1),(1),(2),(2),(3),(3),(4)) v(x)
+-- !query schema
+struct<rank:bigint>
+-- !query output
+5
+
+
+-- !query
+select cume_dist(3) within group (order by x)
+from (values (1),(1),(2),(2),(3),(3),(4)) v(x)
+-- !query schema
+struct<cume_dist:double precision>
+-- !query output
+0.875
+
+
+-- !query
+select percent_rank(3) within group (order by x)
+from (values (1),(1),(2),(2),(3),(3),(4),(5)) v(x)
+-- !query schema
+struct<percent_rank:double precision>
+-- !query output
+0.5
+
+
+-- !query
+select dense_rank(3) within group (order by x)
+from (values (1),(1),(2),(2),(3),(3),(4)) v(x)
+-- !query schema
+struct<dense_rank:bigint>
+-- !query output
+3
+
+
+-- !query
+select percentile_disc(array[0,0.1,0.25,0.5,0.75,0.9,1]) within group (order by thousand)
+from tenk1
+-- !query schema
+struct<percentile_disc:integer[]>
+-- !query output
+{0,99,249,499,749,899,999}
+
+
+-- !query
+select percentile_cont(array[0,0.25,0.5,0.75,1]) within group (order by thousand)
+from tenk1
+-- !query schema
+struct<percentile_cont:double precision[]>
+-- !query output
+{0,249.75,499.5,749.25,999}
+
+
+-- !query
+select percentile_disc(array[[null,1,0.5],[0.75,0.25,null]]) within group (order by thousand)
+from tenk1
+-- !query schema
+struct<percentile_disc:integer[]>
+-- !query output
+{{NULL,999,499},{749,249,NULL}}
+
+
+-- !query
+select percentile_cont(array[0,1,0.25,0.75,0.5,1,0.3,0.32,0.35,0.38,0.4]) within group (order by x)
+from generate_series(1,6) x
+-- !query schema
+struct<percentile_cont:double precision[]>
+-- !query output
+{1,6,2.25,4.75,3.5,6,2.5,2.6,2.75,2.9,3}
+
+
+-- !query
+select ten, mode() within group (order by string4) from tenk1 group by ten
+-- !query schema
+struct<ten:integer,mode:text>
+-- !query output
+0	HHHHxx
+1	OOOOxx
+2	VVVVxx
+3	OOOOxx
+4	HHHHxx
+5	HHHHxx
+6	OOOOxx
+7	AAAAxx
+8	VVVVxx
+9	VVVVxx
+
+
+-- !query
+select percentile_disc(array[0.25,0.5,0.75]) within group (order by x)
+from unnest('{fred,jim,fred,jack,jill,fred,jill,jim,jim,sheila,jim,sheila}'::text[]) u(x)
+-- !query schema
+struct<percentile_disc:text[]>
+-- !query output
+{fred,jill,jim}
+
+
+-- !query
+select rank(x) within group (order by x) from generate_series(1,5) x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42803: column "x.x" must appear in the GROUP BY clause or be used in an aggregate function
+
+
+-- !query
+select array(select percentile_disc(a) within group (order by x)
+               from (values (0.3),(0.7)) v(a) group by a)
+  from generate_series(1,5) g(x)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42803: outer-level aggregate cannot contain a lower-level variable in its direct arguments
+
+
+-- !query
+select rank(sum(x)) within group (order by x) from generate_series(1,5) x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42803: aggregate function calls cannot be nested
+
+
+-- !query
+select rank(3) within group (order by x) from (values ('fred'),('jim')) v(x)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42804: WITHIN GROUP types text and integer cannot be matched
+
+
+-- !query
+select rank(3) within group (order by stringu1,stringu2) from tenk1
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42883: function rank(integer, text, text) does not exist
+
+
+-- !query
+select rank('fred') within group (order by x) from generate_series(1,5) x
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22P02: invalid input syntax for type integer: "fred"
+
+
+-- !query
+select rank('adam'::text collate "C") within group (order by x collate "POSIX")
+  from (values ('fred'),('jim')) v(x)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P21: collation mismatch between explicit collations "C" and "POSIX"
+
+
+-- !query
+select rank('adam'::varchar) within group (order by x) from (values ('fred'),('jim')) v(x)
+-- !query schema
+struct<rank:bigint>
+-- !query output
+1
+
+
+-- !query
+select rank('3') within group (order by x) from generate_series(1,5) x
+-- !query schema
+struct<rank:bigint>
+-- !query output
+3
+
+
+-- !query
+select percent_rank(0) within group (order by x) from generate_series(1,0) x
+-- !query schema
+struct<percent_rank:double precision>
+-- !query output
+0
+
+
+-- !query
+select
+  percentile_cont(0.5) within group (order by a),
+  percentile_disc(0.5) within group (order by a)
+from (values(1::float8),(3),(5),(7)) t(a)
+-- !query schema
+struct<percentile_cont:double precision,percentile_disc:double precision>
+-- !query output
+4	3
+
+
+-- !query
+select
+  percentile_cont(0.25) within group (order by a),
+  percentile_disc(0.5) within group (order by a)
+from (values(1::float8),(3),(5),(7)) t(a)
+-- !query schema
+struct<percentile_cont:double precision,percentile_disc:double precision>
+-- !query output
+2.5	3
+
+
+-- !query
+select
+  rank(4) within group (order by a),
+  dense_rank(4) within group (order by a)
+from (values(1),(3),(5),(7)) t(a)
+-- !query schema
+struct<rank:bigint,dense_rank:bigint>
+-- !query output
+3	3
+
+
+-- !query
+CREATE TEMP TABLE btg AS SELECT
+  i % 10 AS x,
+  i % 10 AS y,
+  'abc' || i % 10 AS z,
+  i AS w
+FROM generate_series(1, 100) AS i
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+CREATE TEMP TABLE group_agg_pk AS SELECT
+  i % 10 AS x,
+  i % 2 AS y,
+  i % 2 AS z,
+  2 AS w,
+  i % 10 AS f
+FROM generate_series(1,100) AS i
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT avg(c1.f ORDER BY c1.x, c1.y)
+FROM group_agg_pk c1 JOIN group_agg_pk c2 ON c1.x = c2.x
+GROUP BY c1.w, c1.z
+-- !query schema
+struct<avg:numeric>
+-- !query output
+4.0000000000000000
+5.0000000000000000
+
+
+-- !query
+DROP TABLE group_agg_pk
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+CREATE TEMP TABLE agg_sort_order (c1 int PRIMARY KEY, c2 int)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO agg_sort_order SELECT i, i FROM generate_series(1,100)i
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+DROP TABLE agg_sort_order CASCADE
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+DROP TABLE btg
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT variance(unique1::int4), sum(unique1::int8), regr_count(unique1::float8, unique1::float8)
+FROM (SELECT * FROM tenk1
+      UNION ALL SELECT * FROM tenk1
+      UNION ALL SELECT * FROM tenk1
+      UNION ALL SELECT * FROM tenk1) u
+-- !query schema
+struct<variance:numeric,sum:numeric,regr_count:bigint>
+-- !query output
+8333541.588539713493	199980000	40000
+
+
+-- !query
+SELECT variance(unique1::int8), avg(unique1::numeric)
+FROM (SELECT * FROM tenk1
+      UNION ALL SELECT * FROM tenk1
+      UNION ALL SELECT * FROM tenk1
+      UNION ALL SELECT * FROM tenk1) u
+-- !query schema
+struct<variance:numeric,avg:numeric>
+-- !query output
+8333541.588539713493	4999.5000000000000000
+
+
+-- !query
+SELECT dense_rank(x) WITHIN GROUP (ORDER BY x) FROM (VALUES (1),(1),(2),(2),(3),(3)) v(x) GROUP BY (x) ORDER BY 1
+-- !query schema
+struct<dense_rank:bigint>
+-- !query output
+1
+1
+1
+
+
+-- !query
+SELECT min(x ORDER BY y) FROM (VALUES(1, NULL)) AS d(x,y)
+-- !query schema
+struct<min:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT min(x ORDER BY y) FROM (VALUES(1, 2)) AS d(x,y)
+-- !query schema
+struct<min:integer>
+-- !query output
+1
+
+
+-- !query
+select v||'a', case v||'a' when 'aa' then 1 else 0 end, count(*)
+  from unnest(array['a','b']) u(v)
+ group by v||'a' order by 1
+-- !query schema
+struct<?column?:text,case:integer,count:bigint>
+-- !query output
+aa	1	1
+ba	0	1
+
+
+-- !query
+select v||'a', case when v||'a' = 'aa' then 1 else 0 end, count(*)
+  from unnest(array['a','b']) u(v)
+ group by v||'a' order by 1
+-- !query schema
+struct<?column?:text,case:integer,count:bigint>
+-- !query output
+aa	1	1
+ba	0	1
+
+
+-- !query
+select unique1, count(*), sum(twothousand) from tenk1
+group by unique1
+having sum(fivethous) > 4975
+order by sum(twothousand)
+-- !query schema
+struct<unique1:integer,count:bigint,sum:bigint>
+-- !query output
+4976	1	976
+4977	1	977
+4978	1	978
+4979	1	979
+4980	1	980
+4981	1	981
+4982	1	982
+4983	1	983
+4984	1	984
+4985	1	985
+4986	1	986
+4987	1	987
+4988	1	988
+4989	1	989
+4990	1	990
+4991	1	991
+4992	1	992
+4993	1	993
+4994	1	994
+4995	1	995
+4996	1	996
+4997	1	997
+4998	1	998
+4999	1	999
+9976	1	1976
+9977	1	1977
+9978	1	1978
+9979	1	1979
+9980	1	1980
+9981	1	1981
+9982	1	1982
+9983	1	1983
+9984	1	1984
+9985	1	1985
+9986	1	1986
+9987	1	1987
+9988	1	1988
+9989	1	1989
+9990	1	1990
+9991	1	1991
+9992	1	1992
+9993	1	1993
+9994	1	1994
+9995	1	1995
+9996	1	1996
+9997	1	1997
+9998	1	1998
+9999	1	1999
+
+
+-- !query
+create TEMP TABLE agg_data_2k as
+select g from generate_series(0, 1999) g
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create TEMP TABLE agg_data_20k as
+select g from generate_series(0, 19999) g
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create TEMP TABLE agg_group_1 as
+select g%10000 as c1, sum(g::numeric) as c2, count(*) as c3
+  from agg_data_20k group by g%10000
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create TEMP TABLE agg_group_2 as
+select * from
+  (values (100), (300), (500)) as r(a),
+  lateral (
+    select (g/2)::numeric as c1,
+           array_agg(g::numeric) as c2,
+	   count(*) as c3
+    from agg_data_2k
+    where g < r.a
+    group by g/2) as s
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create TEMP TABLE agg_group_3 as
+select (g/2)::numeric as c1, sum(7::int4) as c2, count(*) as c3
+  from agg_data_2k group by g/2
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create TEMP TABLE agg_group_4 as
+select (g/2)::numeric as c1, array_agg(g::numeric) as c2, count(*) as c3
+  from agg_data_2k group by g/2
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create TEMP TABLE agg_hash_1 as
+select g%10000 as c1, sum(g::numeric) as c2, count(*) as c3
+  from agg_data_20k group by g%10000
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create TEMP TABLE agg_hash_2 as
+select * from
+  (values (100), (300), (500)) as r(a),
+  lateral (
+    select (g/2)::numeric as c1,
+           array_agg(g::numeric) as c2,
+	   count(*) as c3
+    from agg_data_2k
+    where g < r.a
+    group by g/2) as s
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create TEMP TABLE agg_hash_3 as
+select (g/2)::numeric as c1, sum(7::int4) as c2, count(*) as c3
+  from agg_data_2k group by g/2
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+create TEMP TABLE agg_hash_4 as
+select (g/2)::numeric as c1, array_agg(g::numeric) as c2, count(*) as c3
+  from agg_data_2k group by g/2
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+(select * from agg_hash_1 except select * from agg_group_1)
+  union all
+(select * from agg_group_1 except select * from agg_hash_1)
+-- !query schema
+struct<c1:integer,c2:numeric,c3:bigint>
+-- !query output
+
+
+
+-- !query
+(select * from agg_hash_2 except select * from agg_group_2)
+  union all
+(select * from agg_group_2 except select * from agg_hash_2)
+-- !query schema
+struct<a:integer,c1:numeric,c2:numeric[],c3:bigint>
+-- !query output
+
+
+
+-- !query
+(select * from agg_hash_3 except select * from agg_group_3)
+  union all
+(select * from agg_group_3 except select * from agg_hash_3)
+-- !query schema
+struct<c1:numeric,c2:bigint,c3:bigint>
+-- !query output
+
+
+
+-- !query
+(select * from agg_hash_4 except select * from agg_group_4)
+  union all
+(select * from agg_group_4 except select * from agg_hash_4)
+-- !query schema
+struct<c1:numeric,c2:numeric[],c3:bigint>
+-- !query output
+
+
+
+-- !query
+drop table agg_group_1
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+drop table agg_group_2
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+drop table agg_group_3
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+drop table agg_group_4
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+drop table agg_hash_1
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+drop table agg_hash_2
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+drop table agg_hash_3
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+drop table agg_hash_4
+-- !query schema
+struct<>
+-- !query output
+
+
+

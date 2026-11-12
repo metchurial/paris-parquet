@@ -1,0 +1,716 @@
+{
+ "file": "agg-10m.parquet: tools/generators/mixed-fixture.py --only (10 M rows, 12 columns, 20 row groups, 190 MB)",
+ "machine": "Apple M4, 16 GB, macOS",
+ "runs": {
+  "chromium": {
+   "before": {
+    "app": "before.html",
+    "file": "agg-10m.parquet",
+    "label": "before",
+    "engine": "chromium",
+    "aggOff": false,
+    "fresh": true,
+    "when": "2026-11-03T07:28:45.811Z",
+    "runs": [
+     {
+      "s": 0,
+      "sql": "SELECT id, COUNT(*), SUM(metric_f_000) FROM T GROUP BY id",
+      "ms": 61185,
+      "peakMB": 3838,
+      "openedMB": 414,
+      "rows": 10000000,
+      "digest": 541362177,
+      "first": [
+       "0|1|866.450000000|",
+       "1000000|1|149.510000000|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": null
+     },
+     {
+      "s": 1,
+      "sql": "SELECT COUNT(DISTINCT hi_s_000), COUNT(*) FROM T",
+      "ms": 6120,
+      "peakMB": 987,
+      "openedMB": 383,
+      "rows": 1,
+      "digest": 515974302,
+      "first": [
+       "9988352|10000000|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": null
+     },
+     {
+      "s": 2,
+      "sql": "SELECT cat_s_000, COUNT(*), AVG(metric_f_000), STDDEV_SAMP(metric_f_001), MIN(metric_f_000), MAX(count_l_000), SUM(count_l_000) FROM T GROUP BY cat_s_000",
+      "ms": 1541,
+      "peakMB": 479,
+      "openedMB": 331,
+      "rows": 4,
+      "digest": 983103805,
+      "first": [
+       "country-00|2500298|500.290647387|14.9909229386|0|14|7498841|",
+       "country-01|2498928|499.769215892|15.0103471558|0|15|7495690|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": null
+     },
+     {
+      "s": 3,
+      "sql": "SELECT cat_i_000, cat_s_003, COUNT(*), SUM(money_d_000), AVG(count_l_000) FROM T GROUP BY cat_i_000, cat_s_003",
+      "ms": 3116,
+      "peakMB": 548,
+      "openedMB": 439,
+      "rows": 65,
+      "digest": 892121147,
+      "first": [
+       "0|country-00|153727|7696657292.57|2.99908278962|",
+       "0|country-01|154271|7710924689.75|3.00545792793|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": null
+     },
+     {
+      "s": 4,
+      "sql": "SELECT sparse_005, COUNT(*), COUNT(sparse_005), COUNT(DISTINCT cat_s_000), MIN(day_d_000), MAX(hi_s_000) FROM T GROUP BY sparse_005",
+      "ms": 2469,
+      "peakMB": 463,
+      "openedMB": 347,
+      "rows": 17,
+      "digest": 16708430,
+      "first": [
+       "alpha|125001|125001|4|1468800000000|ffffcc31|",
+       "bravo|124736|124736|4|1468800000000|ffffa0eb|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": null
+     },
+     {
+      "s": 5,
+      "sql": "SELECT count_l_000, COUNT(DISTINCT cat_i_000), VAR_SAMP(metric_f_000) FROM T WHERE metric_f_000 < 500 GROUP BY count_l_000",
+      "ms": 865,
+      "peakMB": 424,
+      "openedMB": 350,
+      "rows": 16,
+      "digest": 883916388,
+      "first": [
+       "0|5|20810.6719848|",
+       "10|5|20696.1069979|"
+      ],
+      "said": "",
+      "plan": "Whole file. Aggregated over read every one of 20 row groups — nothing in this file's statistics rules any of them out.",
+      "kernel": null
+     },
+     {
+      "s": 6,
+      "sql": "SELECT COUNT(*), SUM(count_l_000), AVG(metric_f_001), MIN(hi_s_000), MAX(hi_s_000) FROM T",
+      "ms": 2223,
+      "peakMB": 457,
+      "openedMB": 403,
+      "rows": 1,
+      "digest": 758242616,
+      "first": [
+       "10000000|29990730|49.9983099880|0000000f|ffffff9a|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": null
+     },
+     {
+      "s": 7,
+      "sql": "SELECT hi_s_000, COUNT(*) FROM T GROUP BY hi_s_000",
+      "ms": 50108,
+      "peakMB": 3673,
+      "openedMB": 345,
+      "rows": 9988352,
+      "digest": 177650118,
+      "first": [
+       "0000000f|1|",
+       "0000020c|1|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": null
+     }
+    ],
+    "budgetMB": 2048,
+    "kernels": {
+     "counts": {
+      "rleKernel": 0,
+      "rleJs": 0,
+      "rleFallback": 0,
+      "codecKernel": 27,
+      "codecJs": 0,
+      "codecFallback": 0,
+      "encKernel": 18,
+      "encJs": 0,
+      "pageKernel": 27,
+      "batchKernel": 14,
+      "batchJs": 0,
+      "batchFallback": 0,
+      "predKernel": 0,
+      "predJs": 0,
+      "predUndecided": 0,
+      "pageSkipped": 0
+     }
+    },
+    "logs": []
+   },
+   "after": {
+    "app": "index.html",
+    "file": "agg-10m.parquet",
+    "label": "after",
+    "engine": "chromium",
+    "aggOff": false,
+    "fresh": true,
+    "when": "2026-11-03T07:27:03.450Z",
+    "runs": [
+     {
+      "s": 0,
+      "sql": "SELECT id, COUNT(*), SUM(metric_f_000) FROM T GROUP BY id",
+      "ms": 2700,
+      "peakMB": 1860,
+      "openedMB": 399,
+      "rows": 10000000,
+      "digest": 541362177,
+      "first": [
+       "0|1|866.450000000|",
+       "1000000|1|149.510000000|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": {
+       "passes": 1,
+       "arenaMB": 424,
+       "direct": true
+      }
+     },
+     {
+      "s": 1,
+      "sql": "SELECT COUNT(DISTINCT hi_s_000), COUNT(*) FROM T",
+      "ms": 1729,
+      "peakMB": 994,
+      "openedMB": 479,
+      "rows": 1,
+      "digest": 515974302,
+      "first": [
+       "9988352|10000000|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": {
+       "passes": 1,
+       "arenaMB": 490,
+       "direct": false
+      }
+     },
+     {
+      "s": 2,
+      "sql": "SELECT cat_s_000, COUNT(*), AVG(metric_f_000), STDDEV_SAMP(metric_f_001), MIN(metric_f_000), MAX(count_l_000), SUM(count_l_000) FROM T GROUP BY cat_s_000",
+      "ms": 680,
+      "peakMB": 451,
+      "openedMB": 428,
+      "rows": 4,
+      "digest": 983103805,
+      "first": [
+       "country-00|2500298|500.290647387|14.9909229386|0|14|7498841|",
+       "country-01|2498928|499.769215892|15.0103471558|0|15|7495690|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": {
+       "passes": 1,
+       "arenaMB": 10,
+       "direct": false
+      }
+     },
+     {
+      "s": 3,
+      "sql": "SELECT cat_i_000, cat_s_003, COUNT(*), SUM(money_d_000), AVG(count_l_000) FROM T GROUP BY cat_i_000, cat_s_003",
+      "ms": 910,
+      "peakMB": 450,
+      "openedMB": 406,
+      "rows": 65,
+      "digest": 892121147,
+      "first": [
+       "0|country-00|153727|7696657292.57|2.99908278962|",
+       "0|country-01|154271|7710924689.75|3.00545792793|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": {
+       "passes": 1,
+       "arenaMB": 8,
+       "direct": false
+      }
+     },
+     {
+      "s": 4,
+      "sql": "SELECT sparse_005, COUNT(*), COUNT(sparse_005), COUNT(DISTINCT cat_s_000), MIN(day_d_000), MAX(hi_s_000) FROM T GROUP BY sparse_005",
+      "ms": 1022,
+      "peakMB": 480,
+      "openedMB": 356,
+      "rows": 17,
+      "digest": 16708430,
+      "first": [
+       "alpha|125001|125001|4|1468800000000|ffffcc31|",
+       "bravo|124736|124736|4|1468800000000|ffffa0eb|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": {
+       "passes": 1,
+       "arenaMB": 10,
+       "direct": false
+      }
+     },
+     {
+      "s": 5,
+      "sql": "SELECT count_l_000, COUNT(DISTINCT cat_i_000), VAR_SAMP(metric_f_000) FROM T WHERE metric_f_000 < 500 GROUP BY count_l_000",
+      "ms": 564,
+      "peakMB": 509,
+      "openedMB": 432,
+      "rows": 16,
+      "digest": 883916388,
+      "first": [
+       "0|5|20810.6719848|",
+       "10|5|20696.1069979|"
+      ],
+      "said": "",
+      "plan": "Whole file. Aggregated over read every one of 20 row groups — nothing in this file's statistics rules any of them out.",
+      "kernel": {
+       "passes": 1,
+       "arenaMB": 6,
+       "direct": true
+      }
+     },
+     {
+      "s": 6,
+      "sql": "SELECT COUNT(*), SUM(count_l_000), AVG(metric_f_001), MIN(hi_s_000), MAX(hi_s_000) FROM T",
+      "ms": 831,
+      "peakMB": 478,
+      "openedMB": 406,
+      "rows": 1,
+      "digest": 758242616,
+      "first": [
+       "10000000|29990730|49.9983099880|0000000f|ffffff9a|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": {
+       "passes": 1,
+       "arenaMB": 13,
+       "direct": false
+      }
+     },
+     {
+      "s": 7,
+      "sql": "SELECT hi_s_000, COUNT(*) FROM T GROUP BY hi_s_000",
+      "ms": 5819,
+      "peakMB": 1560,
+      "openedMB": 424,
+      "rows": 9988352,
+      "digest": 177650118,
+      "first": [
+       "0000000f|1|",
+       "0000020c|1|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": {
+       "passes": 1,
+       "arenaMB": 490,
+       "direct": false
+      }
+     }
+    ],
+    "budgetMB": 2048,
+    "kernels": {
+     "counts": {
+      "rleKernel": 0,
+      "rleJs": 0,
+      "rleFallback": 0,
+      "codecKernel": 27,
+      "codecJs": 0,
+      "codecFallback": 0,
+      "encKernel": 18,
+      "encJs": 0,
+      "pageKernel": 27,
+      "batchKernel": 14,
+      "batchJs": 0,
+      "batchFallback": 0,
+      "predKernel": 0,
+      "predJs": 0,
+      "predUndecided": 0,
+      "pageSkipped": 0,
+      "aggKernel": 1,
+      "aggJs": 0,
+      "aggDecline": 0
+     }
+    },
+    "logs": []
+   }
+  },
+  "webkit": {
+   "before": {
+    "app": "before.html",
+    "file": "agg-10m.parquet",
+    "label": "before",
+    "engine": "webkit",
+    "aggOff": false,
+    "fresh": true,
+    "when": "2026-11-03T07:34:49.165Z",
+    "runs": [
+     {
+      "s": 0,
+      "sql": "SELECT id, COUNT(*), SUM(metric_f_000) FROM T GROUP BY id",
+      "ms": 96927,
+      "peakMB": null,
+      "openedMB": null,
+      "rows": 10000000,
+      "digest": 541362177,
+      "first": [
+       "0|1|866.450000000|",
+       "1000000|1|149.510000000|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": null
+     },
+     {
+      "s": 1,
+      "sql": "SELECT COUNT(DISTINCT hi_s_000), COUNT(*) FROM T",
+      "ms": 5721,
+      "peakMB": null,
+      "openedMB": null,
+      "rows": 1,
+      "digest": 515974302,
+      "first": [
+       "9988352|10000000|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": null
+     },
+     {
+      "s": 2,
+      "sql": "SELECT cat_s_000, COUNT(*), AVG(metric_f_000), STDDEV_SAMP(metric_f_001), MIN(metric_f_000), MAX(count_l_000), SUM(count_l_000) FROM T GROUP BY cat_s_000",
+      "ms": 1281,
+      "peakMB": null,
+      "openedMB": null,
+      "rows": 4,
+      "digest": 983103805,
+      "first": [
+       "country-00|2500298|500.290647387|14.9909229386|0|14|7498841|",
+       "country-01|2498928|499.769215892|15.0103471558|0|15|7495690|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": null
+     },
+     {
+      "s": 3,
+      "sql": "SELECT cat_i_000, cat_s_003, COUNT(*), SUM(money_d_000), AVG(count_l_000) FROM T GROUP BY cat_i_000, cat_s_003",
+      "ms": 3387,
+      "peakMB": null,
+      "openedMB": null,
+      "rows": 65,
+      "digest": 892121147,
+      "first": [
+       "0|country-00|153727|7696657292.57|2.99908278962|",
+       "0|country-01|154271|7710924689.75|3.00545792793|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": null
+     },
+     {
+      "s": 4,
+      "sql": "SELECT sparse_005, COUNT(*), COUNT(sparse_005), COUNT(DISTINCT cat_s_000), MIN(day_d_000), MAX(hi_s_000) FROM T GROUP BY sparse_005",
+      "ms": 2420,
+      "peakMB": null,
+      "openedMB": null,
+      "rows": 17,
+      "digest": 16708430,
+      "first": [
+       "alpha|125001|125001|4|1468800000000|ffffcc31|",
+       "bravo|124736|124736|4|1468800000000|ffffa0eb|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": null
+     },
+     {
+      "s": 5,
+      "sql": "SELECT count_l_000, COUNT(DISTINCT cat_i_000), VAR_SAMP(metric_f_000) FROM T WHERE metric_f_000 < 500 GROUP BY count_l_000",
+      "ms": 612,
+      "peakMB": null,
+      "openedMB": null,
+      "rows": 16,
+      "digest": 883916388,
+      "first": [
+       "0|5|20810.6719848|",
+       "10|5|20696.1069979|"
+      ],
+      "said": "",
+      "plan": "Whole file. Aggregated over read every one of 20 row groups — nothing in this file's statistics rules any of them out.",
+      "kernel": null
+     },
+     {
+      "s": 6,
+      "sql": "SELECT COUNT(*), SUM(count_l_000), AVG(metric_f_001), MIN(hi_s_000), MAX(hi_s_000) FROM T",
+      "ms": 1920,
+      "peakMB": null,
+      "openedMB": null,
+      "rows": 1,
+      "digest": 758242616,
+      "first": [
+       "10000000|29990730|49.9983099880|0000000f|ffffff9a|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": null
+     },
+     {
+      "s": 7,
+      "sql": "SELECT hi_s_000, COUNT(*) FROM T GROUP BY hi_s_000",
+      "ms": 80754,
+      "peakMB": null,
+      "openedMB": null,
+      "rows": 9988352,
+      "digest": 177650118,
+      "first": [
+       "0000000f|1|",
+       "0000020c|1|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": null
+     }
+    ],
+    "budgetMB": 1536,
+    "kernels": {
+     "counts": {
+      "rleKernel": 0,
+      "rleJs": 0,
+      "rleFallback": 0,
+      "codecKernel": 27,
+      "codecJs": 0,
+      "codecFallback": 0,
+      "encKernel": 18,
+      "encJs": 0,
+      "pageKernel": 27,
+      "batchKernel": 14,
+      "batchJs": 0,
+      "batchFallback": 0,
+      "predKernel": 0,
+      "predJs": 0,
+      "predUndecided": 0,
+      "pageSkipped": 0
+     }
+    },
+    "logs": []
+   },
+   "after": {
+    "app": "index.html",
+    "file": "agg-10m.parquet",
+    "label": "after",
+    "engine": "webkit",
+    "aggOff": false,
+    "fresh": true,
+    "when": "2026-11-03T07:32:29.692Z",
+    "runs": [
+     {
+      "s": 0,
+      "sql": "SELECT id, COUNT(*), SUM(metric_f_000) FROM T GROUP BY id",
+      "ms": 4774,
+      "peakMB": null,
+      "openedMB": null,
+      "rows": 10000000,
+      "digest": 541362177,
+      "first": [
+       "0|1|866.450000000|",
+       "1000000|1|149.510000000|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": {
+       "passes": 1,
+       "arenaMB": 424,
+       "direct": true
+      }
+     },
+     {
+      "s": 1,
+      "sql": "SELECT COUNT(DISTINCT hi_s_000), COUNT(*) FROM T",
+      "ms": 1727,
+      "peakMB": null,
+      "openedMB": null,
+      "rows": 1,
+      "digest": 515974302,
+      "first": [
+       "9988352|10000000|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": {
+       "passes": 1,
+       "arenaMB": 490,
+       "direct": false
+      }
+     },
+     {
+      "s": 2,
+      "sql": "SELECT cat_s_000, COUNT(*), AVG(metric_f_000), STDDEV_SAMP(metric_f_001), MIN(metric_f_000), MAX(count_l_000), SUM(count_l_000) FROM T GROUP BY cat_s_000",
+      "ms": 601,
+      "peakMB": null,
+      "openedMB": null,
+      "rows": 4,
+      "digest": 983103805,
+      "first": [
+       "country-00|2500298|500.290647387|14.9909229386|0|14|7498841|",
+       "country-01|2498928|499.769215892|15.0103471558|0|15|7495690|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": {
+       "passes": 1,
+       "arenaMB": 10,
+       "direct": false
+      }
+     },
+     {
+      "s": 3,
+      "sql": "SELECT cat_i_000, cat_s_003, COUNT(*), SUM(money_d_000), AVG(count_l_000) FROM T GROUP BY cat_i_000, cat_s_003",
+      "ms": 800,
+      "peakMB": null,
+      "openedMB": null,
+      "rows": 65,
+      "digest": 892121147,
+      "first": [
+       "0|country-00|153727|7696657292.57|2.99908278962|",
+       "0|country-01|154271|7710924689.75|3.00545792793|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": {
+       "passes": 1,
+       "arenaMB": 8,
+       "direct": false
+      }
+     },
+     {
+      "s": 4,
+      "sql": "SELECT sparse_005, COUNT(*), COUNT(sparse_005), COUNT(DISTINCT cat_s_000), MIN(day_d_000), MAX(hi_s_000) FROM T GROUP BY sparse_005",
+      "ms": 903,
+      "peakMB": null,
+      "openedMB": null,
+      "rows": 17,
+      "digest": 16708430,
+      "first": [
+       "alpha|125001|125001|4|1468800000000|ffffcc31|",
+       "bravo|124736|124736|4|1468800000000|ffffa0eb|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": {
+       "passes": 1,
+       "arenaMB": 10,
+       "direct": false
+      }
+     },
+     {
+      "s": 5,
+      "sql": "SELECT count_l_000, COUNT(DISTINCT cat_i_000), VAR_SAMP(metric_f_000) FROM T WHERE metric_f_000 < 500 GROUP BY count_l_000",
+      "ms": 456,
+      "peakMB": null,
+      "openedMB": null,
+      "rows": 16,
+      "digest": 883916388,
+      "first": [
+       "0|5|20810.6719848|",
+       "10|5|20696.1069979|"
+      ],
+      "said": "",
+      "plan": "Whole file. Aggregated over read every one of 20 row groups — nothing in this file's statistics rules any of them out.",
+      "kernel": {
+       "passes": 1,
+       "arenaMB": 6,
+       "direct": true
+      }
+     },
+     {
+      "s": 6,
+      "sql": "SELECT COUNT(*), SUM(count_l_000), AVG(metric_f_001), MIN(hi_s_000), MAX(hi_s_000) FROM T",
+      "ms": 662,
+      "peakMB": null,
+      "openedMB": null,
+      "rows": 1,
+      "digest": 758242616,
+      "first": [
+       "10000000|29990730|49.9983099880|0000000f|ffffff9a|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": {
+       "passes": 1,
+       "arenaMB": 13,
+       "direct": false
+      }
+     },
+     {
+      "s": 7,
+      "sql": "SELECT hi_s_000, COUNT(*) FROM T GROUP BY hi_s_000",
+      "ms": 8752,
+      "peakMB": null,
+      "openedMB": null,
+      "rows": 9988352,
+      "digest": 177650118,
+      "first": [
+       "0000000f|1|",
+       "0000020c|1|"
+      ],
+      "said": "",
+      "plan": "Whole file. Searched all 10,000,000 rows.",
+      "kernel": {
+       "passes": 1,
+       "arenaMB": 490,
+       "direct": false
+      }
+     }
+    ],
+    "budgetMB": 1536,
+    "kernels": {
+     "counts": {
+      "rleKernel": 0,
+      "rleJs": 0,
+      "rleFallback": 0,
+      "codecKernel": 27,
+      "codecJs": 0,
+      "codecFallback": 0,
+      "encKernel": 9,
+      "encJs": 0,
+      "pageKernel": 27,
+      "batchKernel": 14,
+      "batchJs": 0,
+      "batchFallback": 0,
+      "predKernel": 0,
+      "predJs": 0,
+      "predUndecided": 0,
+      "pageSkipped": 0,
+      "aggKernel": 1,
+      "aggJs": 0,
+      "aggDecline": 0
+     }
+    },
+    "logs": []
+   }
+  }
+ }
+}

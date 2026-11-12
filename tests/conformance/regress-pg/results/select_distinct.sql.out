@@ -1,0 +1,461 @@
+-- Recorded by tools/oracles/record-oracle.mjs from PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) (container metchurial-pg18, database paris_conformance made afresh, UTF8 with the builtin C.UTF-8 locale: text ordered by code point, as COLLATE "C"; session TimeZone UTC, DateStyle ISO, extra_float_digits 1; one psql session per file, \gdesc + COPY TO STDOUT) on 2026-11-02
+-- command: node tools/oracles/record-oracle.mjs --postgres tests/conformance/regress-pg/select_distinct.sql --timeout 30
+
+-- !query
+SELECT DISTINCT two FROM onek ORDER BY 1
+-- !query schema
+struct<two:integer>
+-- !query output
+0
+1
+
+
+-- !query
+SELECT DISTINCT ten FROM onek ORDER BY 1
+-- !query schema
+struct<ten:integer>
+-- !query output
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+
+
+-- !query
+SELECT DISTINCT string4 FROM onek ORDER BY 1
+-- !query schema
+struct<string4:text>
+-- !query output
+AAAAxx
+HHHHxx
+OOOOxx
+VVVVxx
+
+
+-- !query
+SELECT DISTINCT two, string4, ten
+   FROM onek
+   ORDER BY two using <, string4 using <, ten using <
+-- !query schema
+struct<two:integer,string4:text,ten:integer>
+-- !query output
+0	AAAAxx	0
+0	AAAAxx	2
+0	AAAAxx	4
+0	AAAAxx	6
+0	AAAAxx	8
+0	HHHHxx	0
+0	HHHHxx	2
+0	HHHHxx	4
+0	HHHHxx	6
+0	HHHHxx	8
+0	OOOOxx	0
+0	OOOOxx	2
+0	OOOOxx	4
+0	OOOOxx	6
+0	OOOOxx	8
+0	VVVVxx	0
+0	VVVVxx	2
+0	VVVVxx	4
+0	VVVVxx	6
+0	VVVVxx	8
+1	AAAAxx	1
+1	AAAAxx	3
+1	AAAAxx	5
+1	AAAAxx	7
+1	AAAAxx	9
+1	HHHHxx	1
+1	HHHHxx	3
+1	HHHHxx	5
+1	HHHHxx	7
+1	HHHHxx	9
+1	OOOOxx	1
+1	OOOOxx	3
+1	OOOOxx	5
+1	OOOOxx	7
+1	OOOOxx	9
+1	VVVVxx	1
+1	VVVVxx	3
+1	VVVVxx	5
+1	VVVVxx	7
+1	VVVVxx	9
+
+
+-- !query
+SELECT count(*) FROM
+  (SELECT DISTINCT two, four, two FROM tenk1) ss
+-- !query schema
+struct<count:bigint>
+-- !query output
+4
+
+
+-- !query
+CREATE TEMP TABLE distinct_group_1 AS
+SELECT DISTINCT g%1000 FROM generate_series(0,9999) g
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+CREATE TEMP TABLE distinct_group_2 AS
+SELECT DISTINCT (g%1000)::text FROM generate_series(0,9999) g
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+CREATE TEMP TABLE distinct_hash_1 AS
+SELECT DISTINCT g%1000 FROM generate_series(0,9999) g
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+CREATE TEMP TABLE distinct_hash_2 AS
+SELECT DISTINCT (g%1000)::text FROM generate_series(0,9999) g
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+(SELECT * FROM distinct_hash_1 EXCEPT SELECT * FROM distinct_group_1)
+  UNION ALL
+(SELECT * FROM distinct_group_1 EXCEPT SELECT * FROM distinct_hash_1)
+-- !query schema
+struct<?column?:integer>
+-- !query output
+
+
+
+-- !query
+(SELECT * FROM distinct_hash_1 EXCEPT SELECT * FROM distinct_group_1)
+  UNION ALL
+(SELECT * FROM distinct_group_1 EXCEPT SELECT * FROM distinct_hash_1)
+-- !query schema
+struct<?column?:integer>
+-- !query output
+
+
+
+-- !query
+DROP TABLE distinct_hash_1
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+DROP TABLE distinct_hash_2
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+DROP TABLE distinct_group_1
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+DROP TABLE distinct_group_2
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT DISTINCT four FROM tenk1
+-- !query schema
+struct<four:integer>
+-- !query output
+3
+0
+2
+1
+
+
+-- !query
+SELECT DISTINCT four FROM tenk1 WHERE four = 0
+-- !query schema
+struct<four:integer>
+-- !query output
+0
+
+
+-- !query
+SELECT DISTINCT four FROM tenk1 WHERE four = 0 AND two <> 0
+-- !query schema
+struct<four:integer>
+-- !query output
+
+
+
+-- !query
+SELECT DISTINCT four,1,2,3 FROM tenk1 WHERE four = 0
+-- !query schema
+struct<four:integer,?column?:integer,?column?:integer,?column?:integer>
+-- !query output
+0	1	2	3
+
+
+-- !query
+CREATE TEMP TABLE disttable (f1 integer)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO DISTTABLE VALUES(1)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO DISTTABLE VALUES(2)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO DISTTABLE VALUES(3)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO DISTTABLE VALUES(NULL)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT f1, f1 IS DISTINCT FROM 2 as "not 2" FROM disttable
+-- !query schema
+struct<f1:integer,not 2:boolean>
+-- !query output
+1	true
+2	false
+3	true
+NULL	true
+
+
+-- !query
+SELECT f1, f1 IS DISTINCT FROM NULL as "not null" FROM disttable
+-- !query schema
+struct<f1:integer,not null:boolean>
+-- !query output
+1	true
+2	true
+3	true
+NULL	false
+
+
+-- !query
+SELECT f1, f1 IS DISTINCT FROM f1 as "false" FROM disttable
+-- !query schema
+struct<f1:integer,false:boolean>
+-- !query output
+1	false
+2	false
+3	false
+NULL	false
+
+
+-- !query
+SELECT f1, f1 IS DISTINCT FROM f1+1 as "not null" FROM disttable
+-- !query schema
+struct<f1:integer,not null:boolean>
+-- !query output
+1	true
+2	true
+3	true
+NULL	false
+
+
+-- !query
+SELECT 1 IS DISTINCT FROM 2 as "yes"
+-- !query schema
+struct<yes:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 2 IS DISTINCT FROM 2 as "no"
+-- !query schema
+struct<no:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 2 IS DISTINCT FROM null as "yes"
+-- !query schema
+struct<yes:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT null IS DISTINCT FROM null as "no"
+-- !query schema
+struct<no:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 1 IS NOT DISTINCT FROM 2 as "no"
+-- !query schema
+struct<no:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT 2 IS NOT DISTINCT FROM 2 as "yes"
+-- !query schema
+struct<yes:boolean>
+-- !query output
+true
+
+
+-- !query
+SELECT 2 IS NOT DISTINCT FROM null as "no"
+-- !query schema
+struct<no:boolean>
+-- !query output
+false
+
+
+-- !query
+SELECT null IS NOT DISTINCT FROM null as "yes"
+-- !query schema
+struct<yes:boolean>
+-- !query output
+true
+
+
+-- !query
+CREATE TEMP TABLE distinct_tbl (x int, y int)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO distinct_tbl SELECT i%10, i%10 FROM generate_series(1, 1000) AS i
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT DISTINCT y, x FROM distinct_tbl
+-- !query schema
+struct<y:integer,x:integer>
+-- !query output
+1	1
+3	3
+7	7
+2	2
+8	8
+0	0
+5	5
+9	9
+6	6
+4	4
+
+
+-- !query
+SELECT DISTINCT y, x FROM (SELECT * FROM distinct_tbl ORDER BY x) s
+-- !query schema
+struct<y:integer,x:integer>
+-- !query output
+1	1
+3	3
+7	7
+2	2
+8	8
+0	0
+5	5
+9	9
+6	6
+4	4
+
+
+-- !query
+SELECT DISTINCT y, x FROM distinct_tbl limit 10
+-- !query schema
+struct<y:integer,x:integer>
+-- !query output
+1	1
+3	3
+7	7
+2	2
+8	8
+0	0
+5	5
+9	9
+6	6
+4	4
+
+
+-- !query
+SELECT DISTINCT y, x FROM distinct_tbl ORDER BY y
+-- !query schema
+struct<y:integer,x:integer>
+-- !query output
+0	0
+1	1
+2	2
+3	3
+4	4
+5	5
+6	6
+7	7
+8	8
+9	9
+
+
+-- !query
+DROP TABLE distinct_tbl
+-- !query schema
+struct<>
+-- !query output
+
+
+

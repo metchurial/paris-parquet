@@ -1,0 +1,65 @@
+{
+  "version": "0.0.0",
+  "artifacts": [
+    {
+      "file": "metchurial-postgres.js",
+      "dialects": [
+        "postgres"
+      ],
+      "bytes": 2439290,
+      "gzipBytes": 432198,
+      "sha256": "929403edefc449cecba3b694a4790217ce28dcaeace06ddf706b6e924c1fa4eb"
+    },
+    {
+      "file": "metchurial-client.js",
+      "dialects": [],
+      "bytes": 4354,
+      "gzipBytes": 1621,
+      "sha256": "12501defb042d0f6e9ec32ecb472e805dc695391f2aaeee48482b07d33fc7c31"
+    }
+  ],
+  "floor": {
+    "bytes": 542383,
+    "gzipBytes": 140077,
+    "note": "every artifact's shared part: the entry with no dialect and no conversion"
+  },
+  "grammars": {
+    "db2": {
+      "license": "MIT",
+      "by": "Michal Lorek (antlr/grammars-v4), patched fork via metchurial",
+      "pins": {
+        "Db2Lexer.g4": "b1b2319d1514",
+        "Db2Parser.g4": "c34cb33bd165"
+      }
+    },
+    "spark": {
+      "license": "Apache-2.0",
+      "by": "The Apache Software Foundation (Apache Spark v4.2.0)",
+      "pins": {
+        "spark/SqlBaseLexer.g4": "08dd0747c33d",
+        "spark/SqlBaseParser.g4": "22f8da9555b6"
+      }
+    },
+    "postgres": {
+      "license": "MIT",
+      "by": "antlr/grammars-v4 sql/postgresql, generated from PostgreSQL's own Bison grammar, via metchurial",
+      "pins": {
+        "PostgreSQLLexer.g4": "77a0c986e1df",
+        "PostgreSQLParser.g4": "5783c8d48251"
+      }
+    },
+    "tsql": {
+      "license": "MIT",
+      "by": "antlr/grammars-v4 sql/tsql (community-maintained), via metchurial",
+      "pins": {
+        "TSqlLexer.g4": "c2ea8c633c26",
+        "TSqlParser.g4": "1a7e935763af"
+      }
+    }
+  },
+  "license": "metchurial-js Bundle License (LICENSE-BUNDLE.md); third-party: THIRD_PARTY_NOTICES.txt",
+  "notices": {
+    "file": "THIRD_PARTY_NOTICES.txt",
+    "sha256": "7241b7f8b2f96e0b87484fbec87485b274fefa52e99670cef71fe03b10511d2d"
+  }
+}

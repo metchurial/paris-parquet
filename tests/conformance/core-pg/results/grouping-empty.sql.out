@@ -1,0 +1,53 @@
+-- Recorded by tools/oracles/record-oracle.mjs from PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) (container metchurial-pg18, database paris_conformance made afresh, UTF8 with the builtin C.UTF-8 locale: text ordered by code point, as COLLATE "C"; session TimeZone UTC, DateStyle ISO, extra_float_digits 1; one psql session per file, \gdesc + COPY TO STDOUT) on 2026-11-02
+-- command: node tools/oracles/record-oracle.mjs --postgres tests/conformance/core-pg/grouping-empty.sql --timeout 5
+
+-- !query
+SELECT a, count(*) AS n FROM (VALUES (1), (2)) AS t(a) WHERE a > 5 GROUP BY ROLLUP(a)
+-- !query schema
+struct<a:integer,n:bigint>
+-- !query output
+NULL	0
+
+
+-- !query
+SELECT a, count(*) AS n FROM (VALUES (1), (2)) AS t(a) WHERE a > 5 GROUP BY CUBE(a)
+-- !query schema
+struct<a:integer,n:bigint>
+-- !query output
+NULL	0
+
+
+-- !query
+SELECT a, count(*) AS n FROM (VALUES (1), (2)) AS t(a) WHERE a > 5 GROUP BY GROUPING SETS ((a), ())
+-- !query schema
+struct<a:integer,n:bigint>
+-- !query output
+NULL	0
+
+
+-- !query
+SELECT count(*) AS n, sum(a) AS s FROM (VALUES (1), (2)) AS t(a) WHERE a > 5 GROUP BY GROUPING SETS (())
+-- !query schema
+struct<n:bigint,s:bigint>
+-- !query output
+0	NULL
+
+
+-- !query
+SELECT a, avg(a) AS m FROM (VALUES (1), (2)) AS t(a) WHERE a > 5 GROUP BY ROLLUP(a) ORDER BY a
+-- !query schema
+struct<a:integer,m:numeric>
+-- !query output
+NULL	NULL
+
+
+-- !query
+SELECT a, count(*) AS n FROM (VALUES (1), (2), (2)) AS t(a) GROUP BY ROLLUP(a) ORDER BY a
+-- !query schema
+struct<a:integer,n:bigint>
+-- !query output
+1	1
+2	2
+NULL	3
+
+

@@ -1,0 +1,43 @@
+-- Recorded by tools/oracles/record-oracle.mjs from PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) (container metchurial-pg18, database paris_tpcds, UTF8 with the builtin C.UTF-8 locale: text ordered by code point, as COLLATE "C"; session TimeZone UTC, DateStyle ISO, extra_float_digits 1; one psql session per file, \gdesc + COPY TO STDOUT) on 2026-11-02
+-- command: node tools/oracles/record-oracle.mjs --postgres tests/conformance/tpcds-pg/q84.sql --database paris_tpcds --timeout 600 --set enable_nestloop=off
+
+-- !query
+SELECT c_customer_id AS customer_id ,
+       concat(concat(coalesce(c_last_name, '') , ', '), coalesce(c_first_name, '')) AS customername
+FROM customer ,
+     customer_address ,
+     customer_demographics ,
+     household_demographics ,
+     income_band ,
+     store_returns
+WHERE ca_city = 'Edgewood'
+  AND c_current_addr_sk = ca_address_sk
+  AND ib_lower_bound >= 38128
+  AND ib_upper_bound <= 38128 + 50000
+  AND ib_income_band_sk = hd_income_band_sk
+  AND cd_demo_sk = c_current_cdemo_sk
+  AND hd_demo_sk = c_current_hdemo_sk
+  AND sr_cdemo_sk = cd_demo_sk
+ORDER BY c_customer_id NULLS FIRST
+LIMIT 100
+-- !query schema
+struct<customer_id:character varying,customername:text>
+-- !query output
+AAAAAAAAAAPDAAAA	Benson, Floyd
+AAAAAAAAAAPDAAAA	Benson, Floyd
+AAAAAAAACBNCBAAA	Ferraro, Timothy
+AAAAAAAADMMCBAAA	Sandoval, Rosemary
+AAAAAAAAEDFBAAAA	Smallwood, Betty
+AAAAAAAAEEGCBAAA	Mattson, Alyson
+AAAAAAAAGLHFBAAA	Fisher, David
+AAAAAAAAIANKAAAA	Nelson, William
+AAAAAAAAIAODBAAA	Murray, Karen
+AAAAAAAAJFJGBAAA	Wing, Deborah
+AAAAAAAALCLABAAA	Whitaker, Lettie
+AAAAAAAAMGLBAAAA	Johnson, Wendy
+AAAAAAAAMKIFBAAA	Evans, Marianna
+AAAAAAAAMPPAAAAA	Cunningham, Katrina
+AAAAAAAAOLANAAAA	Bostick, Eric
+AAAAAAAAPKABAAAA	Jones, Terri
+
+

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.13/schema.json",
+  "files": {
+    "includes": [
+      "src/**/*.js",
+      "src/**/*.mjs",
+      "tests/**/*.js",
+      "tests/**/*.mjs",
+      "tools/**/*.mjs",
+      "deploy/**/*.mjs",
+      "!src/page/*.html"
+    ]
+  },
+  "formatter": {
+    "enabled": false
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "complexity": {
+        "useOptionalChain": "off",
+        "noCommaOperator": "off"
+      },
+      "style": {
+        "useTemplate": "off",
+        "useExponentiationOperator": "off"
+      },
+      "suspicious": {
+        "noSelfCompare": "off",
+        "noControlCharactersInRegex": "off",
+        "noGlobalIsFinite": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "src/page/**",
+        "!src/page/vendor/**"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/page/infrastructure/trace/**"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    }
+  ]
+}

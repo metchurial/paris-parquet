@@ -1,0 +1,493 @@
+-- Recorded by tools/oracles/record-oracle.mjs from PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) (container metchurial-pg18, database paris_conformance_qs made afresh, UTF8 with the builtin C.UTF-8 locale: text ordered by code point, as COLLATE "C"; session TimeZone UTC, DateStyle ISO, extra_float_digits 1; one psql session per file, \gdesc + COPY TO STDOUT) on 2026-11-03
+-- command: node tools/oracles/record-oracle.mjs --postgres tests/conformance/core-pg/lateral-frames.sql --timeout 5
+
+-- !query
+SELECT o, sum(v) OVER (ORDER BY o GROUPS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS s FROM (VALUES (1, 10), (1, 11), (2, 20), (3, 30), (3, 31), (NULL, 5), (NULL, 6)) AS t(o, v) ORDER BY o, v
+-- !query schema
+struct<o:integer,s:bigint>
+-- !query output
+1	41
+1	41
+2	102
+3	92
+3	92
+NULL	72
+NULL	72
+
+
+-- !query
+SELECT o, v, count(*) OVER (ORDER BY o DESC NULLS FIRST GROUPS BETWEEN CURRENT ROW AND 1 FOLLOWING) AS n FROM (VALUES (1, 10), (1, 11), (2, 20), (3, 30), (NULL, 5)) AS t(o, v) ORDER BY o, v
+-- !query schema
+struct<o:integer,v:integer,n:bigint>
+-- !query output
+1	10	2
+1	11	2
+2	20	3
+3	30	2
+NULL	5	2
+
+
+-- !query
+SELECT o, v, sum(v) OVER (ORDER BY o GROUPS BETWEEN 1 FOLLOWING AND 2 FOLLOWING) AS s FROM (VALUES (1, 10), (1, 11), (2, 20), (3, 30), (4, 40)) AS t(o, v) ORDER BY o, v
+-- !query schema
+struct<o:integer,v:integer,s:bigint>
+-- !query output
+1	10	50
+1	11	50
+2	20	70
+3	30	40
+4	40	NULL
+
+
+-- !query
+SELECT o, v, sum(v) OVER (ORDER BY o GROUPS BETWEEN 2 PRECEDING AND 1 PRECEDING) AS s FROM (VALUES (1, 10), (1, 11), (2, 20), (3, 30), (4, 40)) AS t(o, v) ORDER BY o, v
+-- !query schema
+struct<o:integer,v:integer,s:bigint>
+-- !query output
+1	10	NULL
+1	11	NULL
+2	20	21
+3	30	41
+4	40	50
+
+
+-- !query
+SELECT p, o, v, sum(v) OVER (PARTITION BY p ORDER BY o GROUPS 1 PRECEDING) AS s FROM (VALUES ('a', 1, 1), ('a', 1, 2), ('a', 2, 3), ('b', 1, 4), ('b', 5, 5), ('b', 6, 6)) AS t(p, o, v) ORDER BY p, o, v
+-- !query schema
+struct<p:text,o:integer,v:integer,s:bigint>
+-- !query output
+a	1	1	3
+a	1	2	3
+a	2	3	6
+b	1	4	4
+b	5	5	9
+b	6	6	11
+
+
+-- !query
+SELECT o, q, v, sum(v) OVER (ORDER BY o, q GROUPS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS s FROM (VALUES (1, 1, 1), (1, 1, 2), (1, 2, 3), (2, 1, 4)) AS t(o, q, v) ORDER BY o, q, v
+-- !query schema
+struct<o:integer,q:integer,v:integer,s:bigint>
+-- !query output
+1	1	1	3
+1	1	2	3
+1	2	3	6
+2	1	4	10
+
+
+-- !query
+SELECT o, v, avg(v) OVER (ORDER BY o GROUPS BETWEEN 1 PRECEDING AND UNBOUNDED FOLLOWING) AS a FROM (VALUES (1, 1.5), (2, 2.5), (2, 3.0), (3, 4.25)) AS t(o, v) ORDER BY o, v
+-- !query schema
+struct<o:integer,v:numeric,a:numeric>
+-- !query output
+1	1.5	2.8125000000000000
+2	2.5	2.8125000000000000
+2	3.0	2.8125000000000000
+3	4.25	3.2500000000000000
+
+
+-- !query
+SELECT o, v, sum(v) OVER (ORDER BY o GROUPS BETWEEN 5 FOLLOWING AND 6 FOLLOWING) AS s FROM (VALUES (1, 10), (2, 20)) AS t(o, v) ORDER BY o
+-- !query schema
+struct<o:integer,v:integer,s:bigint>
+-- !query output
+1	10	NULL
+2	20	NULL
+
+
+-- !query
+SELECT o, v, sum(v) OVER (ORDER BY o RANGE UNBOUNDED PRECEDING EXCLUDE CURRENT ROW) AS s FROM (VALUES (1, 10), (1, 11), (2, 20), (3, 30)) AS t(o, v) ORDER BY o, v
+-- !query schema
+struct<o:integer,v:integer,s:bigint>
+-- !query output
+1	10	11
+1	11	10
+2	20	21
+3	30	41
+
+
+-- !query
+SELECT o, v, sum(v) OVER (ORDER BY o, v ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING EXCLUDE GROUP) AS s FROM (VALUES (1, 10), (1, 11), (2, 20), (3, 30)) AS t(o, v) ORDER BY o, v
+-- !query schema
+struct<o:integer,v:integer,s:bigint>
+-- !query output
+1	10	11
+1	11	30
+2	20	41
+3	30	20
+
+
+-- !query
+SELECT o, v, sum(v) OVER (ORDER BY o ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING EXCLUDE GROUP) AS s FROM (VALUES (1, 10), (1, 11), (2, 20), (3, 30)) AS t(o, v) ORDER BY o, v
+-- !query schema
+struct<o:integer,v:integer,s:bigint>
+-- !query output
+1	10	NULL
+1	11	20
+2	20	41
+3	30	20
+
+
+-- !query
+SELECT o, v, sum(v) OVER (ORDER BY o RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING EXCLUDE TIES) AS s FROM (VALUES (1, 10), (1, 11), (2, 20), (3, 30), (3, 31)) AS t(o, v) ORDER BY o, v
+-- !query schema
+struct<o:integer,v:integer,s:bigint>
+-- !query output
+1	10	91
+1	11	92
+2	20	102
+3	30	71
+3	31	72
+
+
+-- !query
+SELECT o, v, sum(v) OVER (ORDER BY o ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW EXCLUDE NO OTHERS) AS s FROM (VALUES (1, 10), (1, 11), (2, 20)) AS t(o, v) ORDER BY o, v
+-- !query schema
+struct<o:integer,v:integer,s:bigint>
+-- !query output
+1	10	10
+1	11	21
+2	20	41
+
+
+-- !query
+SELECT o, v, count(*) OVER (ORDER BY o GROUPS BETWEEN 1 PRECEDING AND 1 FOLLOWING EXCLUDE GROUP) AS n FROM (VALUES (1, 10), (1, 11), (2, 20), (3, 30), (NULL, 1)) AS t(o, v) ORDER BY o, v
+-- !query schema
+struct<o:integer,v:integer,n:bigint>
+-- !query output
+1	10	1
+1	11	1
+2	20	3
+3	30	2
+NULL	1	1
+
+
+-- !query
+SELECT o, v, sum(v) OVER (ORDER BY o RANGE BETWEEN 1 PRECEDING AND 1 FOLLOWING EXCLUDE TIES) AS s FROM (VALUES (1, 10), (1, 11), (2, 20), (4, 40), (4, 41)) AS t(o, v) ORDER BY o, v
+-- !query schema
+struct<o:integer,v:integer,s:bigint>
+-- !query output
+1	10	30
+1	11	31
+2	20	41
+4	40	40
+4	41	41
+
+
+-- !query
+SELECT o, v, first_value(v) OVER w AS f, last_value(v) OVER w AS l, nth_value(v, 2) OVER w AS n2 FROM (VALUES (1, 10), (2, 20), (2, 21), (3, 30)) AS t(o, v) WINDOW w AS (ORDER BY o, v ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING EXCLUDE CURRENT ROW) ORDER BY o, v
+-- !query schema
+struct<o:integer,v:integer,f:integer,l:integer,n2:integer>
+-- !query output
+1	10	20	30	21
+2	20	10	30	21
+2	21	10	30	20
+3	30	10	21	20
+
+
+-- !query
+SELECT o, v, first_value(v) OVER w AS f, last_value(v) OVER w AS l FROM (VALUES (1, 10), (2, 20), (2, 21), (3, 30)) AS t(o, v) WINDOW w AS (ORDER BY o GROUPS BETWEEN CURRENT ROW AND 1 FOLLOWING EXCLUDE TIES) ORDER BY o, v
+-- !query schema
+struct<o:integer,v:integer,f:integer,l:integer>
+-- !query output
+1	10	10	21
+2	20	20	30
+2	21	21	30
+3	30	30	30
+
+
+-- !query
+SELECT o, string_agg(v, ',' ) OVER (ORDER BY o ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING EXCLUDE GROUP) AS s FROM (VALUES (1, 'a'), (2, 'b'), (2, 'c'), (3, 'd')) AS t(o, v) ORDER BY o, s
+-- !query schema
+struct<o:integer,s:text>
+-- !query output
+1	b,c,d
+2	a,d
+2	a,d
+3	a,b,c
+
+
+-- !query
+SELECT o, max(v) OVER (ORDER BY o ROWS CURRENT ROW EXCLUDE CURRENT ROW) AS m FROM (VALUES (1, 10), (2, 20)) AS t(o, v) ORDER BY o
+-- !query schema
+struct<o:integer,m:integer>
+-- !query output
+1	NULL
+2	NULL
+
+
+-- !query
+SELECT o, sum(v) OVER (ORDER BY o ROWS 1.5 PRECEDING) AS s FROM (VALUES (1, 1), (2, 2), (3, 3), (4, 4)) AS t(o, v) ORDER BY o
+-- !query schema
+struct<o:integer,s:bigint>
+-- !query output
+1	1
+2	3
+3	6
+4	9
+
+
+-- !query
+SELECT o, sum(v) OVER (ORDER BY o GROUPS '1' PRECEDING) AS s FROM (VALUES (1, 1), (2, 2), (3, 3)) AS t(o, v) ORDER BY o
+-- !query schema
+struct<o:integer,s:bigint>
+-- !query output
+1	1
+2	3
+3	5
+
+
+-- !query
+SELECT o, sum(v) OVER (GROUPS BETWEEN 1 PRECEDING AND CURRENT ROW) AS s FROM (VALUES (1, 1), (2, 2)) AS t(o, v)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P20: GROUPS mode requires an ORDER BY clause
+
+
+-- !query
+SELECT o, sum(v) OVER (ORDER BY o GROUPS BETWEEN -1 PRECEDING AND CURRENT ROW) AS s FROM (VALUES (1, 1), (2, 2)) AS t(o, v)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22013: frame starting offset must not be negative
+
+
+-- !query
+SELECT o, sum(v) OVER (ORDER BY o GROUPS BETWEEN CURRENT ROW AND NULL FOLLOWING) AS s FROM (VALUES (1, 1), (2, 2)) AS t(o, v)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22004: frame ending offset must not be null
+
+
+-- !query
+SELECT o, sum(v) OVER (ORDER BY o GROUPS BETWEEN o PRECEDING AND CURRENT ROW) AS s FROM (VALUES (1, 1), (2, 2)) AS t(o, v)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P10: argument of GROUPS must not contain variables
+
+
+-- !query
+SELECT o, sum(v) OVER (ORDER BY o GROUPS BETWEEN 1 FOLLOWING AND CURRENT ROW) AS s FROM (VALUES (1, 1), (2, 2)) AS t(o, v)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P20: frame starting from following row cannot have preceding rows
+
+
+-- !query
+SELECT t.a, s.x FROM (VALUES (1), (2), (2)) AS t(a), LATERAL (SELECT t.a * 10 AS x) AS s ORDER BY t.a
+-- !query schema
+struct<a:integer,x:integer>
+-- !query output
+1	10
+2	20
+2	20
+
+
+-- !query
+SELECT t.a, g.n FROM (VALUES (1), (3), (0)) AS t(a), generate_series(1, t.a) AS g(n) ORDER BY t.a, g.n
+-- !query schema
+struct<a:integer,n:integer>
+-- !query output
+1	1
+3	1
+3	2
+3	3
+
+
+-- !query
+SELECT t.a, g.n, g.ordinality FROM (VALUES (2), (3)) AS t(a) CROSS JOIN LATERAL generate_series(t.a, 4) WITH ORDINALITY AS g(n, ordinality) ORDER BY 1, 2
+-- !query schema
+struct<a:integer,n:integer,ordinality:bigint>
+-- !query output
+2	2	1
+2	3	2
+2	4	3
+3	3	1
+3	4	2
+
+
+-- !query
+SELECT t.a, s.b FROM (VALUES (1), (2), (NULL)) AS t(a) LEFT JOIN LATERAL (SELECT b FROM (VALUES (1, 'x'), (1, 'y'), (2, 'z')) AS u(k, b) WHERE u.k = t.a) AS s ON true ORDER BY 1, 2
+-- !query schema
+struct<a:integer,b:text>
+-- !query output
+1	x
+1	y
+2	z
+NULL	NULL
+
+
+-- !query
+SELECT t.a, s.b FROM (VALUES (1), (2), (NULL)) AS t(a) JOIN LATERAL (SELECT b FROM (VALUES (1, 'x'), (1, 'y'), (2, 'z')) AS u(k, b) WHERE u.k = t.a) AS s ON true ORDER BY 1, 2
+-- !query schema
+struct<a:integer,b:text>
+-- !query output
+1	x
+1	y
+2	z
+
+
+-- !query
+SELECT t.a, s.n, s.total FROM (VALUES (0), (1), (2)) AS t(a) CROSS JOIN LATERAL (SELECT count(*) AS n, sum(k) + t.a AS total FROM (VALUES (1), (2)) AS u(k) WHERE u.k <= t.a) AS s ORDER BY 1
+-- !query schema
+struct<a:integer,n:bigint,total:bigint>
+-- !query output
+0	0	NULL
+1	1	2
+2	2	5
+
+
+-- !query
+SELECT t.g, s.v FROM (VALUES ('a'), ('b'), ('c')) AS t(g), LATERAL (SELECT v FROM (VALUES ('a', 3), ('a', 1), ('a', 2), ('b', 5)) AS u(g, v) WHERE u.g = t.g ORDER BY v DESC LIMIT 2) AS s ORDER BY 1, 2
+-- !query schema
+struct<g:text,v:integer>
+-- !query output
+a	2
+a	3
+b	5
+
+
+-- !query
+SELECT a.x, b.y, s.z FROM (VALUES (1), (2)) AS a(x), (VALUES (10), (20)) AS b(y), LATERAL (SELECT a.x + b.y AS z) AS s ORDER BY 3
+-- !query schema
+struct<x:integer,y:integer,z:integer>
+-- !query output
+1	10	11
+2	10	12
+1	20	21
+2	20	22
+
+
+-- !query
+SELECT t.a, s.x FROM (VALUES (1), (2), (3)) AS t(a) JOIN LATERAL (SELECT k AS x FROM (VALUES (1), (2), (3)) AS u(k)) AS s ON s.x > t.a ORDER BY 1, 2
+-- !query schema
+struct<a:integer,x:integer>
+-- !query output
+1	2
+1	3
+2	3
+
+
+-- !query
+SELECT t.a, s.x FROM (VALUES (1), (2), (3)) AS t(a) LEFT JOIN LATERAL (SELECT k AS x FROM (VALUES (1), (2), (3)) AS u(k) WHERE k > t.a) AS s ON s.x <> 3 ORDER BY 1, 2
+-- !query schema
+struct<a:integer,x:integer>
+-- !query output
+1	2
+2	NULL
+3	NULL
+
+
+-- !query
+SELECT * FROM (VALUES (1.0), (1.00), (NULL)) AS t(a), LATERAL (SELECT t.a AS b, t.a IS NULL AS missing) AS s ORDER BY 2, 1
+-- !query schema
+struct<a:numeric,b:numeric,missing:boolean>
+-- !query output
+1.0	1.0	false
+1.00	1.00	false
+NULL	NULL	true
+
+
+-- !query
+SELECT t.a, s.m FROM (VALUES (1), (3)) AS t(a), LATERAL (SELECT (SELECT max(k) FROM (VALUES (1), (2), (3)) AS u(k) WHERE k < t.a) AS m) AS s ORDER BY 1
+-- !query schema
+struct<a:integer,m:integer>
+-- !query output
+1	NULL
+3	2
+
+
+-- !query
+SELECT t.a, s.b FROM (VALUES (1), (2)) AS t(a), LATERAL (SELECT x AS b FROM (VALUES (5)) AS q(x) WHERE EXISTS (SELECT 1 WHERE t.a = 2)) AS s
+-- !query schema
+struct<a:integer,b:integer>
+-- !query output
+2	5
+
+
+-- !query
+SELECT t.a, s.c FROM (VALUES (1), (2)) AS t(a), LATERAL (SELECT 'k' AS c) AS s ORDER BY 1
+-- !query schema
+struct<a:integer,c:text>
+-- !query output
+1	k
+2	k
+
+
+-- !query
+SELECT t.a, s.x FROM (VALUES (4), (5)) AS t(a), LATERAL (SELECT t.a / (t.a - 5) AS x) AS s
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22012: division by zero
+
+
+-- !query
+SELECT * FROM (VALUES (1)) AS t(a) RIGHT JOIN LATERAL (SELECT t.a AS b) AS s ON true
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P10: invalid reference to FROM-clause entry for table "t"
+
+
+-- !query
+SELECT * FROM (VALUES (1)) AS t(a) FULL JOIN LATERAL (SELECT 2 AS b) AS s ON true
+-- !query schema
+struct<a:integer,b:integer>
+-- !query output
+1	2
+
+
+-- !query
+SELECT count(*) AS n, sum(h.j) AS s FROM generate_series(1, 300) AS g(i), generate_series(1, g.i) AS h(j)
+-- !query schema
+struct<n:bigint,s:bigint>
+-- !query output
+45150	4545100
+
+
+-- !query
+SELECT d, count(*) OVER (ORDER BY d RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) AS n FROM (VALUES (DATE '2024-01-01')) AS t(d)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  0A000: RANGE with offset PRECEDING/FOLLOWING is not supported for column type date and offset type integer
+
+
+-- !query
+SELECT x, sum(x) OVER (ORDER BY x RANGE BETWEEN -1 PRECEDING AND CURRENT ROW EXCLUDE TIES) AS s FROM (VALUES (1)) AS t(x)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22013: invalid preceding or following size in window function
+
+
+-- !query
+SELECT x, sum(x) OVER (ORDER BY x RANGE BETWEEN -1 PRECEDING AND CURRENT ROW) AS s FROM (VALUES (1)) AS t(x) WHERE x > 5
+-- !query schema
+struct<x:integer,s:bigint>
+-- !query output
+
+
+
+-- !query
+SELECT 1 AS one FROM (VALUES (1)) AS a(x), LATERAL (SELECT max(a.x) AS m FROM (VALUES (2)) AS b(y)) AS ss
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42803: aggregate functions are not allowed in FROM clause of their own query level
+
+
+-- !query
+SELECT * FROM (VALUES (1, 'a'), (2, 'b')) AS t(x, y), LATERAL (SELECT t.*, t.x * 2 AS z) AS s ORDER BY 1
+-- !query schema
+struct<x:integer,y:text,x:integer,y:text,z:integer>
+-- !query output
+1	a	1	a	2
+2	b	2	b	4
+
+

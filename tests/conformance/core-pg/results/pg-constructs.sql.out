@@ -1,0 +1,373 @@
+-- Recorded by tools/oracles/record-oracle.mjs from PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) (container metchurial-pg18, database paris_sqlwt_conf made afresh, UTF8 with the builtin C.UTF-8 locale: text ordered by code point, as COLLATE "C"; session TimeZone UTC, DateStyle ISO, extra_float_digits 1; one psql session per file, \gdesc + COPY TO STDOUT) on 2026-11-03
+-- command: node tools/oracles/record-oracle.mjs --postgres tests/conformance/core-pg/pg-constructs.sql --timeout 5
+
+-- !query
+SELECT DISTINCT ON (a) a, b FROM (VALUES (1, 'x'), (1, 'y'), (2, 'z'), (NULL, 'n')) AS t(a, b) ORDER BY a, b DESC
+-- !query schema
+struct<a:integer,b:text>
+-- !query output
+1	y
+2	z
+NULL	n
+
+
+-- !query
+SELECT DISTINCT ON (a) a, b FROM (VALUES (2, 'x'), (1, 'y'), (2, 'a'), (1, 'b')) AS t(a, b) ORDER BY a DESC, b
+-- !query schema
+struct<a:integer,b:text>
+-- !query output
+2	a
+1	b
+
+
+-- !query
+SELECT DISTINCT ON (1, 2) a, b, c FROM (VALUES (1, 1, 'p'), (1, 1, 'q'), (1, 2, 'r')) AS t(a, b, c) ORDER BY 2, 1, c
+-- !query schema
+struct<a:integer,b:integer,c:text>
+-- !query output
+1	1	p
+1	2	r
+
+
+-- !query
+SELECT DISTINCT ON (a % 2) a FROM (VALUES (1), (2), (3), (4)) AS t(a) ORDER BY a % 2, a DESC
+-- !query schema
+struct<a:integer>
+-- !query output
+4
+3
+
+
+-- !query
+SELECT DISTINCT ON (k) k, count(*) AS n FROM (VALUES ('a', 1), ('a', 2), ('b', 3)) AS t(k, v) GROUP BY k, v ORDER BY k, count(*) DESC LIMIT 5
+-- !query schema
+struct<k:text,n:bigint>
+-- !query output
+a	1
+b	1
+
+
+-- !query
+SELECT DISTINCT ON (a) a, b FROM (VALUES (1, 'x'), (2, 'y'), (3, 'z')) AS t(a, b) ORDER BY a LIMIT 1 OFFSET 1
+-- !query schema
+struct<a:integer,b:text>
+-- !query output
+2	y
+
+
+-- !query
+SELECT DISTINCT ON (b) a, b FROM (VALUES (1, 'x'), (1, 'y')) AS t(a, b) ORDER BY a
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P10: SELECT DISTINCT ON expressions must match initial ORDER BY expressions
+
+
+-- !query
+SELECT a FROM (VALUES (1), (1), (2), (3)) AS t(a) ORDER BY a FETCH FIRST 1 ROW WITH TIES
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+1
+
+
+-- !query
+SELECT a, b FROM (VALUES (3, 'c'), (1, 'a'), (2, 'b'), (2, 'bb'), (1, 'aa')) AS t(a, b) ORDER BY a DESC FETCH FIRST 2 ROWS WITH TIES
+-- !query schema
+struct<a:integer,b:text>
+-- !query output
+3	c
+2	b
+2	bb
+
+
+-- !query
+SELECT a FROM (VALUES (1), (1), (2), (2), (3)) AS t(a) ORDER BY a OFFSET 1 ROWS FETCH FIRST 1 ROW WITH TIES
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+
+
+-- !query
+SELECT a FROM (VALUES (1), (NULL), (NULL), (3)) AS t(a) ORDER BY a DESC FETCH FIRST 1 ROW WITH TIES
+-- !query schema
+struct<a:integer>
+-- !query output
+NULL
+NULL
+
+
+-- !query
+SELECT a FROM (VALUES (1), (1), (2)) AS t(a) ORDER BY a FETCH FIRST 0 ROWS WITH TIES
+-- !query schema
+struct<a:integer>
+-- !query output
+
+
+
+-- !query
+SELECT a FROM (VALUES (1), (1), (2)) AS t(a) FETCH FIRST 1 ROW WITH TIES
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: WITH TIES cannot be specified without ORDER BY clause
+
+
+-- !query
+SELECT a FROM (VALUES (1), (1), (2)) AS t(a) UNION ALL SELECT 1 ORDER BY 1 FETCH FIRST 1 ROW WITH TIES
+-- !query schema
+struct<a:integer>
+-- !query output
+1
+1
+1
+
+
+-- !query
+CREATE TEMP TABLE "Mixed" ("Id" int, plain int)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+INSERT INTO "Mixed" VALUES (1, 10)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT "Id", plain FROM "Mixed"
+-- !query schema
+struct<Id:integer,plain:integer>
+-- !query output
+1	10
+
+
+-- !query
+SELECT id FROM "Mixed"
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42703: column "id" does not exist
+
+
+-- !query
+SELECT "Id" FROM mixed
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P01: relation "mixed" does not exist
+
+
+-- !query
+SELECT * FROM "MIXED"
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P01: relation "MIXED" does not exist
+
+
+-- !query
+CREATE TEMP TABLE lower_t (v int)
+-- !query schema
+struct<>
+-- !query output
+
+
+
+-- !query
+SELECT v FROM LOWER_T
+-- !query schema
+struct<v:integer>
+-- !query output
+
+
+
+-- !query
+SELECT v FROM "lower_t"
+-- !query schema
+struct<v:integer>
+-- !query output
+
+
+
+-- !query
+SELECT v FROM "LOWER_T"
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42P01: relation "LOWER_T" does not exist
+
+
+-- !query
+SELECT 'NaN'::numeric
+-- !query schema
+struct<numeric:numeric>
+-- !query output
+NaN
+
+
+-- !query
+SELECT 'Infinity'::numeric + 1
+-- !query schema
+struct<?column?:numeric>
+-- !query output
+Infinity
+
+
+-- !query
+SELECT to_char(1234.5, '9G999D99')
+-- !query schema
+struct<to_char:text>
+-- !query output
+ 1,234.50
+
+
+-- !query
+SELECT exp(1.0::numeric)
+-- !query schema
+struct<exp:numeric>
+-- !query output
+2.7182818284590452
+
+
+-- !query
+SELECT ln(2.0::numeric)
+-- !query schema
+struct<ln:numeric>
+-- !query output
+0.6931471805599453
+
+
+-- !query
+SELECT log(100.0::numeric)
+-- !query schema
+struct<log:numeric>
+-- !query output
+2.0000000000000000
+
+
+-- !query
+SELECT log(2.0, 8.0)
+-- !query schema
+struct<log:numeric>
+-- !query output
+3.0000000000000000
+
+
+-- !query
+SELECT power(2.0::numeric, 10)
+-- !query schema
+struct<power:numeric>
+-- !query output
+1024.0000000000000
+
+
+-- !query
+SELECT regexp_replace('abc', 'b', 'x')
+-- !query schema
+struct<regexp_replace:text>
+-- !query output
+axc
+
+
+-- !query
+SELECT regexp_match('abc', 'b.')
+-- !query schema
+struct<regexp_match:text[]>
+-- !query output
+{bc}
+
+
+-- !query
+SELECT substring('abc' from 'b.')
+-- !query schema
+struct<substring:text>
+-- !query output
+bc
+
+
+-- !query
+SELECT a, x FROM (VALUES (1), (2)) AS t(a), LATERAL (SELECT a * 2 AS x) s ORDER BY a
+-- !query schema
+struct<a:integer,x:integer>
+-- !query output
+1	2
+2	4
+
+
+-- !query
+SELECT a, sum(a) OVER (ORDER BY a ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW EXCLUDE CURRENT ROW) AS s FROM (VALUES (1), (2), (3)) AS t(a) ORDER BY a
+-- !query schema
+struct<a:integer,s:bigint>
+-- !query output
+1	NULL
+2	1
+3	3
+
+
+-- !query
+SELECT a, sum(a) OVER (ORDER BY a GROUPS BETWEEN 1 PRECEDING AND CURRENT ROW) AS s FROM (VALUES (1), (2), (2), (3)) AS t(a) ORDER BY a
+-- !query schema
+struct<a:integer,s:bigint>
+-- !query output
+1	1
+2	5
+2	5
+3	7
+
+
+-- !query
+SELECT ARRAY[1, 2, 3] AS arr
+-- !query schema
+struct<arr:integer[]>
+-- !query output
+{1,2,3}
+
+
+-- !query
+SELECT count(*) AS n FROM (VALUES (1)) AS t(a) GROUP BY ()
+-- !query schema
+struct<n:bigint>
+-- !query output
+1
+
+
+-- !query
+SELECT substring('abcdef' for 3)
+-- !query schema
+struct<substring:text>
+-- !query output
+abc
+
+
+-- !query
+SELECT interval '1-2'
+-- !query schema
+struct<interval:interval>
+-- !query output
+1 year 2 mons
+
+
+-- !query
+SELECT timestamptz '2026-01-02 03:04:05+02'
+-- !query schema
+struct<timestamptz:timestamp with time zone>
+-- !query output
+2026-01-02 01:04:05+00
+
+
+-- !query
+SELECT (1, 2) < (1, 3) AS lt
+-- !query schema
+struct<lt:boolean>
+-- !query output
+true
+
+

@@ -1,0 +1,1642 @@
+file	line	reason	statement
+select.sql	65	maintenance (ANALYZE)	ANALYZE onek2
+select.sql	67	server setting (SET)	SET enable_seqscan TO off
+select.sql	68	server setting (SET)	SET enable_bitmapscan TO off
+select.sql	69	server setting (SET)	SET enable_sort TO off
+select.sql	89	server setting (RESET)	RESET enable_seqscan
+select.sql	90	server setting (RESET)	RESET enable_bitmapscan
+select.sql	91	server setting (RESET)	RESET enable_sort
+select.sql	100	needs person, made by a statement that is dropped or failed	SELECT p.name, p.age FROM person* p
+select.sql	109	needs person, made by a statement that is dropped or failed	SELECT p.name, p.age FROM person* p ORDER BY age using >, name
+select.sql	149	result without columns	SELECT * FROM nocols n, LATERAL (VALUES(n.*)) v
+select.sql	166	DDL: CREATE INDEX	CREATE INDEX fooi ON foo (f1)
+select.sql	167	server setting (SET)	SET enable_sort = false
+select.sql	174	DDL: DROP INDEX	DROP INDEX fooi
+select.sql	175	DDL: CREATE INDEX	CREATE INDEX fooi ON foo (f1 DESC)
+select.sql	182	DDL: DROP INDEX	DROP INDEX fooi
+select.sql	183	DDL: CREATE INDEX	CREATE INDEX fooi ON foo (f1 DESC NULLS LAST)
+select.sql	195	EXPLAIN	explain (costs off) select * from onek2 where unique2 = 11 and stringu1 = 'ATAAAA'
+select.sql	199	EXPLAIN	explain (costs off, analyze on, timing off, summary off, buffers off) select * from onek2 where uniq
+select.sql	201	EXPLAIN	explain (costs off) select unique2 from onek2 where unique2 = 11 and stringu1 = 'ATAAAA'
+select.sql	205	EXPLAIN	explain (costs off) select * from onek2 where unique2 = 11 and stringu1 < 'B'
+select.sql	208	EXPLAIN	explain (costs off) select unique2 from onek2 where unique2 = 11 and stringu1 < 'B'
+select.sql	212	EXPLAIN	explain (costs off) select unique2 from onek2 where unique2 = 11 and stringu1 < 'B' for update
+select.sql	214	row locking (FOR UPDATE/SHARE)	select unique2 from onek2 where unique2 = 11 and stringu1 < 'B' for update
+select.sql	216	EXPLAIN	explain (costs off) select unique2 from onek2 where unique2 = 11 and stringu1 < 'C'
+select.sql	220	server setting (SET)	SET enable_indexscan TO off
+select.sql	221	EXPLAIN	explain (costs off) select unique2 from onek2 where unique2 = 11 and stringu1 < 'B'
+select.sql	224	server setting (RESET)	RESET enable_indexscan
+select.sql	226	EXPLAIN	explain (costs off) select unique1, unique2 from onek2 where (unique2 = 11 or unique1 = 0) and strin
+select.sql	231	EXPLAIN	explain (costs off) select unique1, unique2 from onek2 where (unique2 = 11 and stringu1 < 'B') or un
+select.sql	245	DDL: CREATE FUNCTION	create function sillysrf(int) returns setof int as 'values (1),(10),(2),($1)' language sql immutable
+select.sql	248	needs sillysrf, made by a statement that is dropped or failed	select sillysrf(42)
+select.sql	249	needs sillysrf, made by a statement that is dropped or failed	select sillysrf(-1) order by 1
+select.sql	251	DDL: DROP FUNCTION	drop function sillysrf(int)
+select.sql	260	table inheritance, partitioning or storage options	create table list_parted_tbl (a int,b int) partition by list (a)
+select.sql	261	table inheritance, partitioning or storage options	create table list_parted_tbl1 partition of list_parted_tbl for values in (1) partition by list(b)
+select.sql	263	EXPLAIN	explain (costs off) select * from list_parted_tbl
+select.sql	264	needs list_parted_tbl, made by a statement that is dropped or failed	drop table list_parted_tbl
+aggregates.sql	9	server setting (SET)	SET extra_float_digits = 0
+aggregates.sql	20	maintenance (ANALYZE)	ANALYZE aggtest
+aggregates.sql	37	table inheritance (ONLY)	SELECT avg(gpa) AS avg_3_4 FROM ONLY student
+aggregates.sql	43	table inheritance (ONLY)	SELECT sum(gpa) AS avg_6_8 FROM ONLY student
+aggregates.sql	48	needs student, made by a statement that is dropped or failed	SELECT max(student.gpa) AS max_3_7 FROM student
+aggregates.sql	178	needs newavg, made by another regression file	SELECT newavg(four) AS avg_1 FROM onek
+aggregates.sql	179	needs newsum, made by another regression file	SELECT newsum(four) AS sum_1500 FROM onek
+aggregates.sql	180	needs newcnt, made by another regression file	SELECT newcnt(four) AS cnt_1000 FROM onek
+aggregates.sql	181	needs newcnt, made by another regression file	SELECT newcnt(*) AS cnt_1000 FROM onek
+aggregates.sql	182	needs oldcnt, made by another regression file	SELECT oldcnt(*) AS cnt_1000 FROM onek
+aggregates.sql	183	needs sum2, made by another regression file	SELECT sum2(q1,q2) FROM int8_tbl
+aggregates.sql	206	EXPLAIN	explain (verbose, costs off) select s1, s2, sm from generate_series(1, 3) s1, lateral (select s2, su
+aggregates.sql	218	EXPLAIN	explain (verbose, costs off) select array(select sum(x+y) s from generate_series(1,3) y group by y o
+aggregates.sql	358	EXPLAIN	explain (costs off) select min(unique1) from tenk1
+aggregates.sql	361	EXPLAIN	explain (costs off) select max(unique1) from tenk1
+aggregates.sql	364	EXPLAIN	explain (costs off) select max(unique1) from tenk1 where unique1 < 42
+aggregates.sql	367	EXPLAIN	explain (costs off) select max(unique1) from tenk1 where unique1 > 42
+aggregates.sql	375	transaction control	begin
+aggregates.sql	376	server setting (SET)	set local max_parallel_workers_per_gather = 0
+aggregates.sql	377	EXPLAIN	explain (costs off) select max(unique1) from tenk1 where unique1 > 42000
+aggregates.sql	380	transaction control	rollback
+aggregates.sql	383	EXPLAIN	explain (costs off) select max(tenthous) from tenk1 where thousand = 33
+aggregates.sql	386	EXPLAIN	explain (costs off) select min(tenthous) from tenk1 where thousand = 33
+aggregates.sql	391	EXPLAIN	explain (costs off) select f1, (select min(unique1) from tenk1 where unique1 > f1) AS gt from int4_t
+aggregates.sql	398	EXPLAIN	explain (costs off) select distinct max(unique2) from tenk1
+aggregates.sql	401	EXPLAIN	explain (costs off) select max(unique2) from tenk1 order by 1
+aggregates.sql	404	EXPLAIN	explain (costs off) select max(unique2) from tenk1 order by max(unique2)
+aggregates.sql	407	EXPLAIN	explain (costs off) select max(unique2) from tenk1 order by max(unique2)+1
+aggregates.sql	410	EXPLAIN	explain (costs off) select max(unique2), generate_series(1,3) as g from tenk1 order by g desc
+aggregates.sql	415	EXPLAIN	explain (costs off) select max(100) from tenk1
+aggregates.sql	421	table inheritance, partitioning or storage options	create table minmaxtest1() inherits (minmaxtest)
+aggregates.sql	422	table inheritance, partitioning or storage options	create table minmaxtest2() inherits (minmaxtest)
+aggregates.sql	423	table inheritance, partitioning or storage options	create table minmaxtest3() inherits (minmaxtest)
+aggregates.sql	424	DDL: CREATE INDEX	create index minmaxtesti on minmaxtest(f1)
+aggregates.sql	425	DDL: CREATE INDEX	create index minmaxtest1i on minmaxtest1(f1)
+aggregates.sql	426	DDL: CREATE INDEX	create index minmaxtest2i on minmaxtest2(f1 desc)
+aggregates.sql	427	DDL: CREATE INDEX	create index minmaxtest3i on minmaxtest3(f1) where f1 is not null
+aggregates.sql	430	needs minmaxtest1, made by a statement that is dropped or failed	insert into minmaxtest1 values(13), (14)
+aggregates.sql	431	needs minmaxtest2, made by a statement that is dropped or failed	insert into minmaxtest2 values(15), (16)
+aggregates.sql	432	needs minmaxtest3, made by a statement that is dropped or failed	insert into minmaxtest3 values(17), (18)
+aggregates.sql	434	EXPLAIN	explain (costs off) select min(f1), max(f1) from minmaxtest
+aggregates.sql	439	EXPLAIN	explain (costs off) select distinct min(f1), max(f1) from minmaxtest
+aggregates.sql	446	transaction control	begin
+aggregates.sql	447	server setting (SET)	set local enable_sort = off
+aggregates.sql	448	EXPLAIN	explain (costs off) select f1, (select distinct min(t1.f1) from int4_tbl t1 where t1.f1 = t0.f1) fro
+aggregates.sql	453	transaction control	rollback
+aggregates.sql	471	EXPLAIN	explain (costs off) select * from t1 group by a,b,c,d
+aggregates.sql	474	EXPLAIN	explain (costs off) select a,c from t1 group by a,c,d
+aggregates.sql	477	EXPLAIN	explain (costs off) select * from t1 inner join t2 on t1.a = t2.x and t1.b = t2.y group by t1.a,t1.b
+aggregates.sql	482	EXPLAIN	explain (costs off) select t1.*,t2.x,t2.z from t1 inner join t2 on t1.a = t2.x and t1.b = t2.y group
+aggregates.sql	487	EXPLAIN	explain (costs off) select * from t3 group by a,b,c
+aggregates.sql	489	table inheritance, partitioning or storage options	create temp table t1c () inherits (t1)
+aggregates.sql	492	EXPLAIN	explain (costs off) select * from t1 group by a,b,c,d
+aggregates.sql	495	EXPLAIN	explain (costs off) select * from only t1 group by a,b,c,d
+aggregates.sql	497	table inheritance, partitioning or storage options	create temp table p_t1 ( a int, b int, c int, d int, primary key(a,b) ) partition by list(a)
+aggregates.sql	504	table inheritance, partitioning or storage options	create temp table p_t1_1 partition of p_t1 for values in(1)
+aggregates.sql	505	table inheritance, partitioning or storage options	create temp table p_t1_2 partition of p_t1 for values in(2)
+aggregates.sql	508	EXPLAIN	explain (costs off) select * from p_t1 group by a,b,c,d
+aggregates.sql	510	DDL: CREATE INDEX	create unique index t2_z_uidx on t2(z)
+aggregates.sql	514	EXPLAIN	explain (costs off) select y,z from t2 group by y,z
+aggregates.sql	517	DDL: ALTER TABLE	alter table t2 alter column z set not null
+aggregates.sql	518	EXPLAIN	explain (costs off) select y,z from t2 group by y,z
+aggregates.sql	523	EXPLAIN	explain (costs off) select x,y,z from t2 group by x,y,z
+aggregates.sql	527	EXPLAIN	explain (costs off) select x,y,z from t2 group by z,x,y
+aggregates.sql	530	DDL: DROP INDEX	drop index t2_z_uidx
+aggregates.sql	531	DDL: CREATE INDEX	create index t2_z_uidx on t2 (z) where z > 0
+aggregates.sql	532	EXPLAIN	explain (costs off) select y,z from t2 group by y,z
+aggregates.sql	537	DDL: DROP INDEX	drop index t2_z_uidx
+aggregates.sql	538	DDL: ALTER TABLE	alter table t2 alter column z drop not null
+aggregates.sql	539	DDL: CREATE INDEX	create unique index t2_z_uidx on t2(z) nulls not distinct
+aggregates.sql	540	EXPLAIN	explain (costs off) select y,z from t2 group by y,z
+aggregates.sql	545	needs p_t1, made by a statement that is dropped or failed	drop table p_t1
+aggregates.sql	551	DDL: CREATE TYPE	create type avg_rec as (x numeric)
+aggregates.sql	557	needs avg_rec, made by a statement that is dropped or failed	create temp table t_opf (a avg_rec not null, b text)
+aggregates.sql	558	DDL: CREATE INDEX	create unique index on t_opf (a record_image_ops)
+aggregates.sql	562	needs t_opf, made by a statement that is dropped or failed	insert into t_opf values (row(1.0)::avg_rec, 'X'), (row(1.00)::avg_rec, 'Y')
+aggregates.sql	563	EXPLAIN	explain (costs off) select a, b from t_opf group by a, b order by b
+aggregates.sql	565	needs t_opf, made by a statement that is dropped or failed	select a, b from t_opf group by a, b order by b
+aggregates.sql	566	needs t_opf, made by a statement that is dropped or failed	drop table t_opf
+aggregates.sql	570	needs avg_rec, made by a statement that is dropped or failed	create temp table t_having (id int, a avg_rec)
+aggregates.sql	571	needs t_having, made by a statement that is dropped or failed	insert into t_having values (1, row(1.0)::avg_rec), (2, row(1.00)::avg_rec), (3, row(2)::avg_rec)
+aggregates.sql	577	EXPLAIN	explain (costs off) select a, count(*) from t_having group by a having a *= row(1.0)::avg_rec
+aggregates.sql	579	needs t_having, made by a statement that is dropped or failed	select a, count(*) from t_having group by a having a *= row(1.0)::avg_rec
+aggregates.sql	582	EXPLAIN	explain (costs off) select a, count(*) from t_having group by a having a *= any (array[row(1.0)::avg
+aggregates.sql	584	needs t_having, made by a statement that is dropped or failed	select a, count(*) from t_having group by a having a *= any (array[row(1.0)::avg_rec])
+aggregates.sql	587	EXPLAIN	explain (costs off) select a, count(*) from t_having group by a having a = row(1.0)::avg_rec
+aggregates.sql	589	needs t_having, made by a statement that is dropped or failed	select a, count(*) from t_having group by a having a = row(1.0)::avg_rec
+aggregates.sql	591	needs t_having, made by a statement that is dropped or failed	drop table t_having
+aggregates.sql	592	DDL: DROP TYPE	drop type avg_rec
+aggregates.sql	618	DDL: CREATE VIEW	create temp view v1 as select f1::int from t1 left join t2 using (f1) group by f1
+aggregates.sql	620	system catalog or pg_* function	select pg_get_viewdef('v1'::regclass)
+aggregates.sql	622	DDL: DROP VIEW	drop view v1
+aggregates.sql	630	EXPLAIN	explain (costs off) select sum(two order by two),max(four order by four), min(four order by four) fr
+aggregates.sql	636	EXPLAIN	explain (costs off) select sum(two order by two), max(four order by four), min(four order by four), 
+aggregates.sql	643	EXPLAIN	explain (costs off) select max(four order by four), sum(two order by two), min(four order by four), 
+aggregates.sql	651	EXPLAIN	explain (costs off) select max(four order by four), sum(two order by two), min(four order by four), 
+aggregates.sql	661	EXPLAIN	explain (costs off) select sum(unique1 order by ten, two), sum(unique1 order by four), sum(unique1 o
+aggregates.sql	671	EXPLAIN	explain (costs off) select sum(unique1 order by two), sum(unique1 order by four), sum(unique1 order 
+aggregates.sql	684	server setting (SET)	set enable_presorted_aggregate to off
+aggregates.sql	685	EXPLAIN	explain (costs off) select sum(two order by two) from tenk1
+aggregates.sql	687	server setting (RESET)	reset enable_presorted_aggregate
+aggregates.sql	694	EXPLAIN	explain (costs off) select sum(two order by two) filter (where two > 1) from tenk1
+aggregates.sql	698	EXPLAIN	explain (costs off) select string_agg(distinct f1, ',') filter (where length(f1) > 1) from varchar_t
+aggregates.sql	704	EXPLAIN	explain (costs off) select string_agg(distinct f1::varchar(2), ',') filter (where length(f1) > 1) fr
+aggregates.sql	732	needs aggfstr, made by another regression file	select aggfstr(a,b,c) from (values (1,3,'foo'),(0,null,null),(2,2,'bar'),(3,1,'baz')) v(a,b,c)
+aggregates.sql	734	needs aggfns, made by another regression file	select aggfns(a,b,c) from (values (1,3,'foo'),(0,null,null),(2,2,'bar'),(3,1,'baz')) v(a,b,c)
+aggregates.sql	737	needs aggfstr, made by another regression file	select aggfstr(distinct a,b,c) from (values (1,3,'foo'),(0,null,null),(2,2,'bar'),(3,1,'baz')) v(a,b
+aggregates.sql	740	needs aggfns, made by another regression file	select aggfns(distinct a,b,c) from (values (1,3,'foo'),(0,null,null),(2,2,'bar'),(3,1,'baz')) v(a,b,
+aggregates.sql	744	needs aggfstr, made by another regression file	select aggfstr(distinct a,b,c order by b) from (values (1,3,'foo'),(0,null,null),(2,2,'bar'),(3,1,'b
+aggregates.sql	747	needs aggfns, made by another regression file	select aggfns(distinct a,b,c order by b) from (values (1,3,'foo'),(0,null,null),(2,2,'bar'),(3,1,'ba
+aggregates.sql	753	needs aggfns, made by another regression file	select aggfns(distinct a,a,c order by c using ~<~,a) from (values (1,3,'foo'),(0,null,null),(2,2,'ba
+aggregates.sql	756	needs aggfns, made by another regression file	select aggfns(distinct a,a,c order by c using ~<~) from (values (1,3,'foo'),(0,null,null),(2,2,'bar'
+aggregates.sql	759	needs aggfns, made by another regression file	select aggfns(distinct a,a,c order by a) from (values (1,3,'foo'),(0,null,null),(2,2,'bar'),(3,1,'ba
+aggregates.sql	762	needs aggfns, made by another regression file	select aggfns(distinct a,b,c order by a,c using ~<~,b) from (values (1,3,'foo'),(0,null,null),(2,2,'
+aggregates.sql	777	DDL: CREATE VIEW	create view agg_view1 as select aggfns(a,b,c) from (values (1,3,'foo'),(0,null,null),(2,2,'bar'),(3,
+aggregates.sql	781	needs agg_view1, made by a statement that is dropped or failed	select * from agg_view1
+aggregates.sql	782	system catalog or pg_* function	select pg_get_viewdef('agg_view1'::regclass)
+aggregates.sql	784	DDL: CREATE VIEW	create or replace view agg_view1 as select aggfns(distinct a,b,c) from (values (1,3,'foo'),(0,null,n
+aggregates.sql	789	needs agg_view1, made by a statement that is dropped or failed	select * from agg_view1
+aggregates.sql	790	system catalog or pg_* function	select pg_get_viewdef('agg_view1'::regclass)
+aggregates.sql	792	DDL: CREATE VIEW	create or replace view agg_view1 as select aggfns(distinct a,b,c order by b) from (values (1,3,'foo'
+aggregates.sql	797	needs agg_view1, made by a statement that is dropped or failed	select * from agg_view1
+aggregates.sql	798	system catalog or pg_* function	select pg_get_viewdef('agg_view1'::regclass)
+aggregates.sql	800	DDL: CREATE VIEW	create or replace view agg_view1 as select aggfns(a,b,c order by b+1) from (values (1,3,'foo'),(0,nu
+aggregates.sql	804	needs agg_view1, made by a statement that is dropped or failed	select * from agg_view1
+aggregates.sql	805	system catalog or pg_* function	select pg_get_viewdef('agg_view1'::regclass)
+aggregates.sql	807	DDL: CREATE VIEW	create or replace view agg_view1 as select aggfns(a,a,c order by b) from (values (1,3,'foo'),(0,null
+aggregates.sql	811	needs agg_view1, made by a statement that is dropped or failed	select * from agg_view1
+aggregates.sql	812	system catalog or pg_* function	select pg_get_viewdef('agg_view1'::regclass)
+aggregates.sql	814	DDL: CREATE VIEW	create or replace view agg_view1 as select aggfns(a,b,c order by c using ~<~) from (values (1,3,'foo
+aggregates.sql	818	needs agg_view1, made by a statement that is dropped or failed	select * from agg_view1
+aggregates.sql	819	system catalog or pg_* function	select pg_get_viewdef('agg_view1'::regclass)
+aggregates.sql	821	DDL: CREATE VIEW	create or replace view agg_view1 as select aggfns(distinct a,b,c order by a,c using ~<~,b) from (val
+aggregates.sql	826	needs agg_view1, made by a statement that is dropped or failed	select * from agg_view1
+aggregates.sql	827	system catalog or pg_* function	select pg_get_viewdef('agg_view1'::regclass)
+aggregates.sql	829	DDL: DROP VIEW	drop view agg_view1
+aggregates.sql	833	needs aggfns, made by another regression file	select aggfns(distinct a,b,c order by i) from (values (1,1,'foo')) v(a,b,c), generate_series(1,2) i
+aggregates.sql	835	needs aggfns, made by another regression file	select aggfns(distinct a,b,c order by a,b+1) from (values (1,1,'foo')) v(a,b,c), generate_series(1,2
+aggregates.sql	837	needs aggfns, made by another regression file	select aggfns(distinct a,b,c order by a,b,i,c) from (values (1,1,'foo')) v(a,b,c), generate_series(1
+aggregates.sql	839	needs aggfns, made by another regression file	select aggfns(distinct a,a,c order by a,b) from (values (1,1,'foo')) v(a,b,c), generate_series(1,2) 
+aggregates.sql	881	table inheritance, partitioning or storage options	create table pagg_test (x int, y int) with (autovacuum_enabled = off)
+aggregates.sql	882	needs pagg_test, made by a statement that is dropped or failed	insert into pagg_test select (case x % 4 when 1 then null else x end), x % 10 from generate_series(1
+aggregates.sql	886	server setting (SET)	set parallel_setup_cost TO 0
+aggregates.sql	887	server setting (SET)	set parallel_tuple_cost TO 0
+aggregates.sql	888	server setting (SET)	set parallel_leader_participation TO 0
+aggregates.sql	889	server setting (SET)	set min_parallel_table_scan_size = 0
+aggregates.sql	890	server setting (SET)	set bytea_output = 'escape'
+aggregates.sql	891	server setting (SET)	set max_parallel_workers_per_gather = 2
+aggregates.sql	894	DDL: CREATE VIEW	create view v_pagg_test AS select y, min(t) AS tmin,max(t) AS tmax,count(distinct t) AS tndistinct, 
+aggregates.sql	922	needs v_pagg_test, made by a statement that is dropped or failed	select * from v_pagg_test order by y
+aggregates.sql	925	EXPLAIN	explain (costs off) select * from v_pagg_test order by y
+aggregates.sql	928	server setting (SET)	set max_parallel_workers_per_gather = 0
+aggregates.sql	929	needs v_pagg_test, made by a statement that is dropped or failed	select * from v_pagg_test order by y
+aggregates.sql	932	server setting (SET)	set max_parallel_workers_per_gather = 2
+aggregates.sql	933	EXPLAIN	explain (costs off) select array_dims(array_agg(s)) from (select * from pagg_test) s
+aggregates.sql	935	needs pagg_test, made by a statement that is dropped or failed	select array_dims(array_agg(s)) from (select * from pagg_test) s
+aggregates.sql	938	server setting (RESET)	reset max_parallel_workers_per_gather
+aggregates.sql	939	server setting (RESET)	reset bytea_output
+aggregates.sql	940	server setting (RESET)	reset min_parallel_table_scan_size
+aggregates.sql	941	server setting (RESET)	reset parallel_leader_participation
+aggregates.sql	942	server setting (RESET)	reset parallel_tuple_cost
+aggregates.sql	943	server setting (RESET)	reset parallel_setup_cost
+aggregates.sql	945	DDL: DROP VIEW	drop view v_pagg_test
+aggregates.sql	946	needs pagg_test, made by a statement that is dropped or failed	drop table pagg_test
+aggregates.sql	986	needs aggfns, made by another regression file	select aggfns(distinct a,b,c order by a,c using ~<~,b) filter (where a > 1) from (values (1,3,'foo')
+aggregates.sql	1051	system catalog or pg_* function	select pg_collation_for(percentile_disc(1) within group (order by x collate "POSIX")) from (values (
+aggregates.sql	1055	needs test_rank, made by another regression file	select test_rank(3) within group (order by x) from (values (1),(1),(2),(2),(3),(3),(4)) v(x)
+aggregates.sql	1057	needs test_percentile_disc, made by another regression file	select test_percentile_disc(0.5) within group (order by thousand) from tenk1
+aggregates.sql	1084	DDL: CREATE VIEW	create view aggordview1 as select ten, percentile_disc(0.5) within group (order by thousand) as p50,
+aggregates.sql	1092	system catalog or pg_* function	select pg_get_viewdef('aggordview1')
+aggregates.sql	1093	needs aggordview1, made by a statement that is dropped or failed	select * from aggordview1 order by ten
+aggregates.sql	1094	DDL: DROP VIEW	drop view aggordview1
+aggregates.sql	1097	needs least_agg, made by another regression file	select least_agg(q1,q2) from int8_tbl
+aggregates.sql	1098	needs least_agg, made by another regression file	select least_agg(variadic array[q1,q2]) from int8_tbl
+aggregates.sql	1100	needs cleast_agg, made by another regression file	select cleast_agg(q1,q2) from int8_tbl
+aggregates.sql	1101	needs cleast_agg, made by another regression file	select cleast_agg(4.5,f1) from int4_tbl
+aggregates.sql	1102	needs cleast_agg, made by another regression file	select cleast_agg(variadic array[4.5,f1]) from int4_tbl
+aggregates.sql	1103	system catalog or pg_* function	select pg_typeof(cleast_agg(variadic array[4.5,f1])) from int4_tbl
+aggregates.sql	1106	transaction control	begin work
+aggregates.sql	1108	DDL: CREATE TYPE	create type avg_state as (total bigint, count bigint)
+aggregates.sql	1110	DDL: CREATE FUNCTION	create or replace function avg_transfn(state avg_state, n int) returns avg_state as $$ declare new_s
+aggregates.sql	1132	DDL: CREATE FUNCTION	create function avg_finalfn(state avg_state) returns int4 as $$ begin if state is null then return N
+aggregates.sql	1143	DDL: CREATE FUNCTION	create function sum_finalfn(state avg_state) returns int4 as $$ begin if state is null then return N
+aggregates.sql	1154	DDL: CREATE AGGREGATE	create aggregate my_avg(int4) ( stype = avg_state, sfunc = avg_transfn, finalfunc = avg_finalfn )
+aggregates.sql	1161	DDL: CREATE AGGREGATE	create aggregate my_sum(int4) ( stype = avg_state, sfunc = avg_transfn, finalfunc = sum_finalfn )
+aggregates.sql	1169	needs my_avg, made by a statement that is dropped or failed	select my_avg(one),my_avg(one) from (values(1),(3)) t(one)
+aggregates.sql	1172	needs my_avg, made by a statement that is dropped or failed	select my_avg(one),my_sum(one) from (values(1),(3)) t(one)
+aggregates.sql	1175	needs my_avg, made by a statement that is dropped or failed	select my_avg(distinct one),my_sum(distinct one) from (values(1),(3),(1)) t(one)
+aggregates.sql	1178	needs my_avg, made by a statement that is dropped or failed	select my_avg(distinct one),my_sum(one) from (values(1),(3)) t(one)
+aggregates.sql	1181	needs my_avg, made by a statement that is dropped or failed	select my_avg(one) filter (where one > 1),my_sum(one) from (values(1),(3)) t(one)
+aggregates.sql	1184	needs my_avg, made by a statement that is dropped or failed	select my_avg(one),my_sum(two) from (values(1,2),(3,4)) t(one,two)
+aggregates.sql	1204	DDL: CREATE AGGREGATE	create aggregate my_sum_init(int4) ( stype = avg_state, sfunc = avg_transfn, finalfunc = sum_finalfn
+aggregates.sql	1212	DDL: CREATE AGGREGATE	create aggregate my_avg_init(int4) ( stype = avg_state, sfunc = avg_transfn, finalfunc = avg_finalfn
+aggregates.sql	1220	DDL: CREATE AGGREGATE	create aggregate my_avg_init2(int4) ( stype = avg_state, sfunc = avg_transfn, finalfunc = avg_finalf
+aggregates.sql	1229	needs my_sum_init, made by a statement that is dropped or failed	select my_sum_init(one),my_avg_init(one) from (values(1),(3)) t(one)
+aggregates.sql	1232	needs my_sum_init, made by a statement that is dropped or failed	select my_sum_init(one),my_avg_init2(one) from (values(1),(3)) t(one)
+aggregates.sql	1234	transaction control	rollback
+aggregates.sql	1238	transaction control	begin work
+aggregates.sql	1240	DDL: CREATE FUNCTION	create or replace function sum_transfn(state int4, n int4) returns int4 as $$ declare new_state int4
+aggregates.sql	1260	DDL: CREATE FUNCTION	create function halfsum_finalfn(state int4) returns int4 as $$ begin if state is null then return NU
+aggregates.sql	1271	DDL: CREATE AGGREGATE	create aggregate my_sum(int4) ( stype = int4, sfunc = sum_transfn )
+aggregates.sql	1277	DDL: CREATE AGGREGATE	create aggregate my_half_sum(int4) ( stype = int4, sfunc = sum_transfn, finalfunc = halfsum_finalfn 
+aggregates.sql	1285	needs my_sum, made by a statement that is dropped or failed	select my_sum(one),my_half_sum(one) from (values(1),(2),(3),(4)) t(one)
+aggregates.sql	1287	transaction control	rollback
+aggregates.sql	1294	transaction control	BEGIN
+aggregates.sql	1295	DDL: CREATE FUNCTION	CREATE FUNCTION balkifnull(int8, int4) RETURNS int8 STRICT LANGUAGE plpgsql AS $$ BEGIN IF $1 IS NUL
+aggregates.sql	1306	DDL: CREATE AGGREGATE	CREATE AGGREGATE balk(int4) ( SFUNC = balkifnull(int8, int4), STYPE = int8, PARALLEL = SAFE, INITCON
+aggregates.sql	1314	needs balk, made by a statement that is dropped or failed	SELECT balk(hundred) FROM tenk1
+aggregates.sql	1316	transaction control	ROLLBACK
+aggregates.sql	1325	DDL: CREATE INDEX	CREATE INDEX btg_x_y_idx ON btg(x, y)
+aggregates.sql	1326	maintenance (ANALYZE)	ANALYZE btg
+aggregates.sql	1328	server setting (SET)	SET enable_hashagg = off
+aggregates.sql	1329	server setting (SET)	SET enable_seqscan = off
+aggregates.sql	1332	EXPLAIN	EXPLAIN (COSTS OFF) SELECT count(*) FROM btg GROUP BY y, x
+aggregates.sql	1336	EXPLAIN	EXPLAIN (COSTS OFF) SELECT count(*) FROM btg GROUP BY z, y, w, x
+aggregates.sql	1340	EXPLAIN	EXPLAIN (COSTS OFF) SELECT count(*) FROM (SELECT * FROM btg ORDER BY x, y, w, z) AS q1 GROUP BY w, x
+aggregates.sql	1345	server setting (SET)	SET enable_hashjoin = off
+aggregates.sql	1346	server setting (SET)	SET enable_nestloop = off
+aggregates.sql	1347	EXPLAIN	EXPLAIN (COSTS OFF) SELECT count(*) FROM btg t1 JOIN btg t2 ON t1.w = t2.w AND t1.x = t2.x AND t1.z 
+aggregates.sql	1351	server setting (RESET)	RESET enable_nestloop
+aggregates.sql	1352	server setting (RESET)	RESET enable_hashjoin
+aggregates.sql	1355	EXPLAIN	EXPLAIN (COSTS OFF) SELECT count(*) FROM btg GROUP BY w, x, z, y ORDER BY y, x, z, w
+aggregates.sql	1359	EXPLAIN	EXPLAIN (COSTS OFF) SELECT count(*) FROM btg GROUP BY w, x, y, z ORDER BY x*x, z
+aggregates.sql	1364	DDL: CREATE INDEX	CREATE INDEX btg_y_x_w_idx ON btg(y, x, w)
+aggregates.sql	1365	EXPLAIN	EXPLAIN (VERBOSE, COSTS OFF) SELECT y, x, array_agg(distinct w) FROM btg WHERE y < 0 GROUP BY x, y
+aggregates.sql	1378	maintenance (ANALYZE)	ANALYZE group_agg_pk
+aggregates.sql	1379	server setting (SET)	SET enable_nestloop = off
+aggregates.sql	1380	server setting (SET)	SET enable_hashjoin = off
+aggregates.sql	1382	EXPLAIN	EXPLAIN (COSTS OFF) SELECT avg(c1.f ORDER BY c1.x, c1.y) FROM group_agg_pk c1 JOIN group_agg_pk c2 O
+aggregates.sql	1393	EXPLAIN	EXPLAIN (COSTS OFF) SELECT c1.y,c1.x FROM group_agg_pk c1 JOIN group_agg_pk c2 ON c1.x = c2.x GROUP 
+aggregates.sql	1398	EXPLAIN	EXPLAIN (COSTS OFF) SELECT c1.y,c1.x FROM group_agg_pk c1 JOIN group_agg_pk c2 ON c1.x = c2.x GROUP 
+aggregates.sql	1404	server setting (RESET)	RESET enable_nestloop
+aggregates.sql	1405	server setting (RESET)	RESET enable_hashjoin
+aggregates.sql	1411	DDL: CREATE INDEX	CREATE UNIQUE INDEX agg_sort_order_c2_idx ON agg_sort_order(c2)
+aggregates.sql	1413	maintenance (ANALYZE)	ANALYZE agg_sort_order
+aggregates.sql	1415	EXPLAIN	EXPLAIN (COSTS OFF) SELECT array_agg(c1 ORDER BY c2),c2 FROM agg_sort_order WHERE c2 < 100 GROUP BY 
+aggregates.sql	1423	server setting (RESET)	RESET enable_hashagg
+aggregates.sql	1424	server setting (RESET)	RESET enable_seqscan
+aggregates.sql	1429	transaction control	BEGIN
+aggregates.sql	1430	DDL: CREATE FUNCTION	CREATE FUNCTION balkifnull(int8, int8) RETURNS int8 PARALLEL SAFE STRICT LANGUAGE plpgsql AS $$ BEGI
+aggregates.sql	1442	DDL: CREATE AGGREGATE	CREATE AGGREGATE balk(int4) ( SFUNC = int4_sum(int8, int4), STYPE = int8, COMBINEFUNC = balkifnull(i
+aggregates.sql	1452	DDL: ALTER TABLE	ALTER TABLE tenk1 set (parallel_workers = 4)
+aggregates.sql	1453	server setting (SET)	SET LOCAL parallel_setup_cost=0
+aggregates.sql	1454	server setting (SET)	SET LOCAL max_parallel_workers_per_gather=4
+aggregates.sql	1456	EXPLAIN	EXPLAIN (COSTS OFF) SELECT balk(hundred) FROM tenk1
+aggregates.sql	1457	needs balk, made by a statement that is dropped or failed	SELECT balk(hundred) FROM tenk1
+aggregates.sql	1459	transaction control	ROLLBACK
+aggregates.sql	1462	transaction control	BEGIN
+aggregates.sql	1464	DDL: CREATE FUNCTION	CREATE FUNCTION rwagg_sfunc(x anyarray, y anyarray) RETURNS anyarray LANGUAGE plpgsql IMMUTABLE AS $
+aggregates.sql	1471	DDL: CREATE FUNCTION	CREATE FUNCTION rwagg_finalfunc(x anyarray) RETURNS anyarray LANGUAGE plpgsql STRICT IMMUTABLE AS $$
+aggregates.sql	1482	DDL: CREATE AGGREGATE	CREATE AGGREGATE rwagg(anyarray) ( STYPE = anyarray, SFUNC = rwagg_sfunc, FINALFUNC = rwagg_finalfun
+aggregates.sql	1488	DDL: CREATE FUNCTION	CREATE FUNCTION eatarray(x real[]) RETURNS real[] LANGUAGE plpgsql STRICT IMMUTABLE AS $$ BEGIN x[1]
+aggregates.sql	1496	needs rwagg, made by a statement that is dropped or failed	SELECT eatarray(rwagg(ARRAY[1.0::real])), eatarray(rwagg(ARRAY[1.0::real]))
+aggregates.sql	1498	transaction control	ROLLBACK
+aggregates.sql	1501	transaction control	BEGIN
+aggregates.sql	1503	server setting (SET)	SET parallel_setup_cost = 0
+aggregates.sql	1504	server setting (SET)	SET parallel_tuple_cost = 0
+aggregates.sql	1505	server setting (SET)	SET min_parallel_table_scan_size = 0
+aggregates.sql	1506	server setting (SET)	SET max_parallel_workers_per_gather = 4
+aggregates.sql	1507	server setting (SET)	SET parallel_leader_participation = off
+aggregates.sql	1508	server setting (SET)	SET enable_indexonlyscan = off
+aggregates.sql	1513	EXPLAIN	EXPLAIN (COSTS OFF, VERBOSE) SELECT variance(unique1::int4), sum(unique1::int8), regr_count(unique1:
+aggregates.sql	1528	EXPLAIN	EXPLAIN (COSTS OFF, VERBOSE) SELECT variance(unique1::int8), avg(unique1::numeric) FROM (SELECT * FR
+aggregates.sql	1541	transaction control	ROLLBACK
+aggregates.sql	1565	server setting (SET)	set enable_sort=false
+aggregates.sql	1566	server setting (SET)	set work_mem='64kB'
+aggregates.sql	1573	server setting (SET)	set work_mem to default
+aggregates.sql	1574	server setting (SET)	set enable_sort to default
+aggregates.sql	1581	server setting (SET)	set work_mem='64kB'
+aggregates.sql	1585	maintenance (ANALYZE)	analyze agg_data_2k
+aggregates.sql	1589	maintenance (ANALYZE)	analyze agg_data_20k
+aggregates.sql	1593	server setting (SET)	set enable_hashagg = false
+aggregates.sql	1595	server setting (SET)	set jit_above_cost = 0
+aggregates.sql	1597	EXPLAIN	explain (costs off) select g%10000 as c1, sum(g::numeric) as c2, count(*) as c3 from agg_data_20k gr
+aggregates.sql	1616	server setting (SET)	set jit_above_cost to default
+aggregates.sql	1628	server setting (SET)	set enable_hashagg = true
+aggregates.sql	1629	server setting (SET)	set enable_sort = false
+aggregates.sql	1631	server setting (SET)	set jit_above_cost = 0
+aggregates.sql	1633	EXPLAIN	explain (costs off) select g%10000 as c1, sum(g::numeric) as c2, count(*) as c3 from agg_data_20k gr
+aggregates.sql	1652	server setting (SET)	set jit_above_cost to default
+aggregates.sql	1662	server setting (SET)	set enable_sort = true
+aggregates.sql	1663	server setting (SET)	set work_mem to default
+join.sql	43	maintenance (ANALYZE)	analyze onerow
+join.sql	216	EXPLAIN	explain (costs off) select * from tenk1 a, tenk1 b where exists(select * from tenk1 c where b.twotho
+join.sql	380	transaction control	begin
+join.sql	381	server setting (SET)	set geqo = on
+join.sql	382	server setting (SET)	set geqo_threshold = 2
+join.sql	387	transaction control	rollback
+join.sql	392	EXPLAIN	explain (costs off) select aa, bb, unique1, unique1 from tenk1 right join b_star on aa = unique1 whe
+join.sql	397	needs b_star, made by another regression file	select aa, bb, unique1, unique1 from tenk1 right join b_star on aa = unique1 where bb < bb and bb is
+join.sql	404	EXPLAIN	explain (costs off) select * from int8_tbl i1 left join (int8_tbl i2 join (select 123 as x) ss on i2
+join.sql	431	EXPLAIN	explain (costs off) select a.f1, b.f1, t.thousand, t.tenthous from tenk1 t, (select sum(f1)+1 as f1 
+join.sql	449	EXPLAIN	explain (costs off) select t1.unique1,t2.unique1 from tenk1 t1 inner join tenk1 t2 on t1.two = t2.tw
+join.sql	468	EXPLAIN	explain (costs off) select t1.f1 from int4_tbl t1, int4_tbl t2 left join int4_tbl t3 on t3.f1 > 0 le
+join.sql	481	EXPLAIN	explain (costs off) select * from int4_tbl t1 left join int4_tbl t2 on true left join int4_tbl t3 on
+join.sql	487	EXPLAIN	explain (costs off) select * from onek t1 left join onek t2 on t1.unique1 = t2.unique1 left join one
+join.sql	493	EXPLAIN	explain (costs off) select * from int4_tbl t1 left join (select now() from int4_tbl t2 left join int
+join.sql	500	EXPLAIN	explain (costs off) select * from int4_tbl t1 left join int4_tbl t2 on true left join int4_tbl t3 on
+join.sql	506	EXPLAIN	explain (costs off) select * from int4_tbl t1 left join int4_tbl t2 on true left join int4_tbl t3 on
+join.sql	512	EXPLAIN	explain (costs off) select * from int4_tbl t1 left join (int4_tbl t2 left join int4_tbl t3 on t2.f1 
+join.sql	518	EXPLAIN	explain (costs off) select * from int4_tbl t1 left join ((select t2.f1 from int4_tbl t2 left join in
+join.sql	526	EXPLAIN	explain (costs off) select * from int4_tbl t1 left join ((select t2.f1 from int4_tbl t2 left join in
+join.sql	534	EXPLAIN	explain (costs off) select * from onek t1 left join onek t2 on t1.unique1 = t2.unique1 left join one
+join.sql	540	EXPLAIN	explain (costs off) select * from int8_tbl t1 left join (int8_tbl t2 left join int8_tbl t3 full join
+join.sql	546	EXPLAIN	explain (costs off) select * from int8_tbl t1 left join int8_tbl t2 on true left join lateral (selec
+join.sql	553	EXPLAIN	explain (costs off) select * from int8_tbl t1 left join int8_tbl t2 on true left join lateral (selec
+join.sql	560	EXPLAIN	explain (costs off) select * from int8_tbl t1 left join int8_tbl t2 on true left join lateral (selec
+join.sql	567	EXPLAIN	explain (costs off) select * from onek t1 left join onek t2 on true left join lateral (select * from
+join.sql	578	EXPLAIN	explain (costs off) select * from j1_tbl full join (select * from j2_tbl order by j2_tbl.i desc, j2_
+join.sql	592	EXPLAIN	explain (costs off) select count(*) from (select * from tenk1 x order by x.thousand, x.twothousand, 
+join.sql	605	server setting (SET)	set enable_hashjoin = 0
+join.sql	606	server setting (SET)	set enable_nestloop = 0
+join.sql	607	server setting (SET)	set enable_hashagg = 0
+join.sql	614	EXPLAIN	explain (costs off) select x.thousand, x.twothousand, count(*) from tenk1 x inner join tenk1 y on x.
+join.sql	620	server setting (RESET)	reset enable_hashagg
+join.sql	621	server setting (RESET)	reset enable_nestloop
+join.sql	622	server setting (RESET)	reset enable_hashjoin
+join.sql	652	write other than INSERT (DELETE)	DELETE FROM t3 USING t1 table1 WHERE t3.x = table1.a
+join.sql	654	write other than INSERT (DELETE)	DELETE FROM t3 USING t1 JOIN t2 USING (a) WHERE t3.x > t1.a
+join.sql	656	write other than INSERT (DELETE)	DELETE FROM t3 USING t3 t3_other WHERE t3.x = t3_other.x AND t3.y = t3_other.y
+join.sql	661	table inheritance, partitioning or storage options	create temp table t2a () inherits (t2)
+join.sql	663	needs t2a, made by a statement that is dropped or failed	insert into t2a values (200, 2001)
+join.sql	673	row locking (FOR UPDATE/SHARE)	select t1.*, t2.*, unnamed_join.* from t1 join t2 on (t1.a = t2.a), t3 as unnamed_join for update of
+join.sql	677	row locking (FOR UPDATE/SHARE)	select foo.*, unnamed_join.* from t1 join t2 using (a) as foo, t3 as unnamed_join for update of unna
+join.sql	681	row locking (FOR UPDATE/SHARE)	select foo.*, unnamed_join.* from t1 join t2 using (a) as foo, t3 as unnamed_join for update of foo
+join.sql	685	row locking (FOR UPDATE/SHARE)	select bar.*, unnamed_join.* from (t1 join t2 using (a) as foo) as bar, t3 as unnamed_join for updat
+join.sql	689	row locking (FOR UPDATE/SHARE)	select bar.*, unnamed_join.* from (t1 join t2 using (a) as foo) as bar, t3 as unnamed_join for updat
+join.sql	705	server setting (SET)	set enable_hashjoin to off
+join.sql	706	server setting (SET)	set enable_nestloop to off
+join.sql	714	server setting (RESET)	reset enable_hashjoin
+join.sql	715	server setting (RESET)	reset enable_nestloop
+join.sql	723	DDL: CREATE INDEX	create index on tbl_ra (b)
+join.sql	724	maintenance (ANALYZE)	analyze tbl_ra
+join.sql	726	server setting (SET)	set enable_hashjoin to off
+join.sql	727	server setting (SET)	set enable_nestloop to off
+join.sql	730	EXPLAIN	explain (costs off) select * from tbl_ra t1 where not exists (select 1 from tbl_ra t2 where t2.b = t
+join.sql	738	server setting (RESET)	reset enable_hashjoin
+join.sql	739	server setting (RESET)	reset enable_nestloop
+join.sql	747	maintenance (ANALYZE)	analyze tbl_rs
+join.sql	750	EXPLAIN	explain (costs off) select * from tbl_rs t1 join lateral (select * from tbl_rs t2 where t2.a in (sel
+join.sql	766	transaction control	begin
+join.sql	769	server setting (SET)	set local parallel_setup_cost=0
+join.sql	770	server setting (SET)	set local parallel_tuple_cost=0
+join.sql	771	server setting (SET)	set local min_parallel_table_scan_size=0
+join.sql	772	server setting (SET)	set local max_parallel_workers_per_gather=4
+join.sql	775	EXPLAIN	explain (costs off) select * from tenk1 t1 where exists (select 1 from tenk1 t2 where fivethous = t1
+join.sql	780	transaction control	rollback
+join.sql	786	server setting (SET)	set work_mem to '64kB'
+join.sql	787	server setting (SET)	set enable_mergejoin to off
+join.sql	788	server setting (SET)	set enable_memoize to off
+join.sql	790	EXPLAIN	explain (costs off) select count(*) from tenk1 a, tenk1 b where a.hundred = b.thousand and (b.fiveth
+join.sql	796	server setting (RESET)	reset work_mem
+join.sql	797	server setting (RESET)	reset enable_mergejoin
+join.sql	798	server setting (RESET)	reset enable_memoize
+join.sql	806	maintenance (ANALYZE)	analyze tt3
+join.sql	810	maintenance (ANALYZE)	analyze tt4
+join.sql	812	server setting (SET)	set enable_nestloop to off
+join.sql	814	EXPLAIN	EXPLAIN (COSTS OFF) SELECT a.f1 FROM tt4 a LEFT JOIN ( SELECT b.f1 FROM tt3 b LEFT JOIN tt3 c ON (b.
+join.sql	835	server setting (RESET)	reset enable_nestloop
+join.sql	841	EXPLAIN	explain (costs off) select a.* from tenk1 a where unique1 in (select unique2 from tenk1 b)
+join.sql	846	EXPLAIN	explain (costs off) select a.* from tenk1 a where unique1 not in (select unique2 from tenk1 b)
+join.sql	850	EXPLAIN	explain (costs off) select a.* from tenk1 a where exists (select 1 from tenk1 b where a.unique1 = b.
+join.sql	854	EXPLAIN	explain (costs off) select a.* from tenk1 a where not exists (select 1 from tenk1 b where a.unique1 
+join.sql	858	EXPLAIN	explain (costs off) select a.* from tenk1 a left join tenk1 b on a.unique1 = b.unique2 where b.uniqu
+join.sql	863	server setting (SET)	set enable_memoize to off
+join.sql	864	EXPLAIN	explain (costs off) select 1 from tenk1 where (hundred, thousand) in (select twothousand, twothousan
+join.sql	867	server setting (RESET)	reset enable_memoize
+join.sql	873	EXPLAIN	explain (costs off) select a.* from tenk1 a where exists (select 1 from tenk1 b where a.unique1 = b.
+join.sql	883	EXPLAIN	explain (costs off) select * from tt4x t1 where not exists ( select 1 from tt4x t2 left join tt4x t3
+join.sql	948	DDL: CREATE VIEW	create temp view zv1 as select *,'dummy'::text AS junk from zt1
+join.sql	950	needs zv1, made by a statement that is dropped or failed	select * from zt2 left join zt3 on (f2 = f3) left join zv1 on (f3 = f1) where f2 = 53
+join.sql	968	prepared statement	prepare foo(bool) as select count(*) from tenk1 a left join tenk1 b on (a.unique2 = b.unique1 and ex
+join.sql	972	prepared statement	execute foo(true)
+join.sql	973	prepared statement	execute foo(false)
+join.sql	979	transaction control	begin
+join.sql	981	server setting (SET)	set enable_mergejoin = 1
+join.sql	982	server setting (SET)	set enable_hashjoin = 0
+join.sql	983	server setting (SET)	set enable_nestloop = 0
+join.sql	990	transaction control	rollback
+join.sql	995	transaction control	begin
+join.sql	997	DDL: CREATE TYPE	create type mycomptype as (id int, v bigint)
+join.sql	999	needs mycomptype, made by a statement that is dropped or failed	create temp table tidv (idv mycomptype)
+join.sql	1000	DDL: CREATE INDEX	create index on tidv (idv)
+join.sql	1002	EXPLAIN	explain (costs off) select a.idv, b.idv from tidv a, tidv b where a.idv = b.idv
+join.sql	1005	server setting (SET)	set enable_mergejoin = 0
+join.sql	1006	server setting (SET)	set enable_hashjoin = 0
+join.sql	1008	EXPLAIN	explain (costs off) select a.idv, b.idv from tidv a, tidv b where a.idv = b.idv
+join.sql	1011	transaction control	rollback
+join.sql	1037	transaction control	begin
+join.sql	1072	transaction control	rollback
+join.sql	1115	EXPLAIN	EXPLAIN (COSTS OFF) SELECT qq, unique1 FROM ( SELECT COALESCE(q1, 0) AS qq FROM int8_tbl a ) AS ss1 
+join.sql	1165	EXPLAIN	explain (costs off) select nt3.id from nt3 as nt3 left join (select nt2.*, (nt2.b1 and ss1.a3) AS b3
+join.sql	1194	EXPLAIN	explain (costs off) select * from int8_tbl t1 left join (select q1 as x, 42 as y from int8_tbl t2) s
+join.sql	1215	EXPLAIN	explain (costs off) select * from int4_tbl as i41, lateral (select 1 as x from (select i41.f1 as lat
+join.sql	1250	maintenance (ANALYZE)	analyze q1
+join.sql	1251	maintenance (ANALYZE)	analyze q2
+join.sql	1253	EXPLAIN	explain (costs off) select * from tenk1 join int4_tbl on f1 = twothousand, q1, q2 where q1 = thousan
+join.sql	1259	EXPLAIN	explain (costs off) select * from tenk1 join int4_tbl on f1 = twothousand, q1, q2 where thousand = (
+join.sql	1269	EXPLAIN	explain (costs off) select * from tenk1, int8_tbl a, int8_tbl b where thousand = a.q1 and tenthous =
+join.sql	1278	EXPLAIN	explain (costs off) select t1.unique2, t1.stringu1, t2.unique1, t2.stringu2 from tenk1 t1 inner join
+join.sql	1307	EXPLAIN	explain (verbose, costs off) select ss1.d1 from tenk1 as t1 inner join tenk1 as t2 on t1.tenthous = 
+join.sql	1324	system catalog or pg_* function	select ss1.d1 from tenk1 as t1 inner join tenk1 as t2 on t1.tenthous = t2.ten inner join int8_tbl as
+join.sql	1342	EXPLAIN	explain (costs off) select t1.unique2, t1.stringu1, t2.unique1, t2.stringu2 from tenk1 t1 inner join
+join.sql	1371	EXPLAIN	explain (verbose, costs off) select * from (select 1 as x) ss1 left join (select 2 as y) ss2 on (tru
+join.sql	1381	EXPLAIN	explain (verbose, costs off) select * from (values (1),(2)) v(x) left join (select q from (select 7 
+join.sql	1390	transaction control	begin
+join.sql	1391	server setting (SET)	set local from_collapse_limit to 2
+join.sql	1392	EXPLAIN	explain (verbose, costs off) select * from int8_tbl t1 left join (select coalesce(t2.q1 + x, 0) from
+join.sql	1399	transaction control	rollback
+join.sql	1402	transaction control	begin
+join.sql	1405	EXPLAIN	explain (verbose, costs off) select * from t t1 left join (select 1 as x, * from t t2(i2)) t2ss on t
+join.sql	1411	EXPLAIN	explain (verbose, costs off) select * from (select k from (select i, coalesce(i, j) as k from (selec
+join.sql	1422	transaction control	rollback
+join.sql	1425	EXPLAIN	explain (verbose, costs off) select * from int8_tbl i8 inner join (select (select true) as x from in
+join.sql	1436	EXPLAIN	explain (verbose, costs off) select * from int8_tbl i8 inner join (select (select true) as x from in
+join.sql	1448	EXPLAIN	explain (costs off) select * from (select 0 as z) as t1 left join (select true as a) as t2 on true, 
+join.sql	1470	EXPLAIN	explain (verbose, costs off) with ctetable as not materialized ( select 1 as f1 ) select * from ctet
+join.sql	1480	EXPLAIN	explain (verbose, costs off) select table_catalog, table_name from int4_tbl t1 inner join (int8_tbl 
+join.sql	1488	EXPLAIN	explain (verbose, costs off) select * from int4_tbl left join ( select text 'foo' union all select t
+join.sql	1495	transaction control	begin
+join.sql	1501	EXPLAIN	explain (verbose, costs off) select t1.a, s.a from t_append t1 left join t_append t2 on t1.a = t2.b 
+join.sql	1516	transaction control	rollback
+join.sql	1521	DDL: CREATE FUNCTION	create function f_immutable_int4(i integer) returns integer as $$ begin return i; end; $$ language p
+join.sql	1525	EXPLAIN	explain (costs off) select unique1 from tenk1, (select * from f_immutable_int4(1) x) x where x = uni
+join.sql	1529	EXPLAIN	explain (verbose, costs off) select unique1, x.* from tenk1, (select *, random() from f_immutable_in
+join.sql	1534	EXPLAIN	explain (costs off) select unique1 from tenk1, f_immutable_int4(1) x where x = unique1
+join.sql	1537	EXPLAIN	explain (costs off) select unique1 from tenk1, lateral f_immutable_int4(1) x where x = unique1
+join.sql	1540	EXPLAIN	explain (costs off) select unique1 from tenk1, lateral f_immutable_int4(1) x where x in (select 17)
+join.sql	1543	EXPLAIN	explain (costs off) select unique1, x from tenk1 join f_immutable_int4(1) x on unique1 = x
+join.sql	1546	EXPLAIN	explain (costs off) select unique1, x from tenk1 left join f_immutable_int4(1) x on unique1 = x
+join.sql	1549	EXPLAIN	explain (costs off) select unique1, x from tenk1 right join f_immutable_int4(1) x on unique1 = x
+join.sql	1552	EXPLAIN	explain (costs off) select unique1, x from tenk1 full join f_immutable_int4(1) x on unique1 = x
+join.sql	1556	EXPLAIN	explain (costs off) select unique1 from tenk1, f_immutable_int4(1) x where x = 42
+join.sql	1560	EXPLAIN	explain (costs off) select nt3.id from nt3 as nt3 left join (select nt2.*, (nt2.b1 or i4 = 42) AS b3
+join.sql	1573	DDL: DROP FUNCTION	drop function f_immutable_int4(int)
+join.sql	1577	DDL: CREATE FUNCTION	create function mki8(bigint, bigint) returns int8_tbl as $$select row($1,$2)::int8_tbl$$ language sq
+join.sql	1580	DDL: CREATE FUNCTION	create function mki4(int) returns int4_tbl as $$select row($1)::int4_tbl$$ language sql
+join.sql	1583	EXPLAIN	explain (verbose, costs off) select * from mki8(1,2)
+join.sql	1585	needs mki8, made by a statement that is dropped or failed	select * from mki8(1,2)
+join.sql	1587	EXPLAIN	explain (verbose, costs off) select * from mki4(42)
+join.sql	1589	needs mki4, made by a statement that is dropped or failed	select * from mki4(42)
+join.sql	1591	DDL: DROP FUNCTION	drop function mki8(bigint, bigint)
+join.sql	1592	DDL: DROP FUNCTION	drop function mki4(int)
+join.sql	1596	DDL: CREATE FUNCTION	create function f_field_select(t onek) returns int4 as $$ select t.unique2; $$ language sql immutabl
+join.sql	1599	EXPLAIN	explain (verbose, costs off) select (t2.*).unique1, f_field_select(t2) from tenk1 t1 left join onek 
+join.sql	1604	DDL: DROP FUNCTION	drop function f_field_select(t onek)
+join.sql	1611	EXPLAIN	explain (costs off) select * from tenk1 a join tenk1 b on (a.unique1 = 1 and b.unique1 = 2) or (a.un
+join.sql	1614	EXPLAIN	explain (costs off) select * from tenk1 a join tenk1 b on (a.unique1 = 1 and b.unique1 = 2) or (a.un
+join.sql	1617	EXPLAIN	explain (costs off) select * from tenk1 a join tenk1 b on (a.unique1 = 1 and b.unique1 = 2) or ((a.u
+join.sql	1622	EXPLAIN	explain (costs off) select * from tenk1 a join tenk1 b on (a.unique1 = 1 and b.unique1 = 2) or ((a.u
+join.sql	1626	EXPLAIN	explain (costs off) select * from tenk1 a join tenk1 b on (a.unique1 < 20 or a.unique1 = 3 or a.uniq
+join.sql	1635	EXPLAIN	explain (costs off) select * from tenk1 t1 left join (tenk1 t2 join tenk1 t3 on t2.thousand = t3.uni
+join.sql	1641	EXPLAIN	explain (costs off) select * from tenk1 t1 left join (tenk1 t2 join tenk1 t3 on t2.thousand = t3.uni
+join.sql	1647	EXPLAIN	explain (costs off) select count(*) from tenk1 a join tenk1 b on a.unique1 = b.unique2 left join ten
+join.sql	1658	EXPLAIN	explain (costs off) select b.unique1 from tenk1 a join tenk1 b on a.unique1 = b.unique2 left join te
+join.sql	1673	EXPLAIN	explain (costs off) select * from ( select unique1, q1, coalesce(unique1, -1) + q1 as fault from int
+join.sql	1690	EXPLAIN	explain (costs off) select * from (values (1, array[10,20]), (2, array[20,30])) as v1(v1x,v1ys) left
+join.sql	1705	EXPLAIN	explain (costs off) select q1, unique2, thousand, hundred from int8_tbl a left join tenk1 b on q1 = 
+join.sql	1714	EXPLAIN	explain (costs off) select f1, unique2, case when unique2 is null then f1 else 0 end from int4_tbl a
+join.sql	1727	EXPLAIN	explain (costs off) select a.unique1, b.unique1, c.unique1, coalesce(b.twothousand, a.twothousand) f
+join.sql	1738	EXPLAIN	explain (costs off) select * from int8_tbl t1 left join int8_tbl t2 on t1.q2 = t2.q1, lateral (selec
+join.sql	1749	EXPLAIN	explain (verbose, costs off) select foo1.join_key as foo1_id, foo3.join_key AS foo3_id, bug_field fr
+join.sql	1779	EXPLAIN	explain (verbose, costs off) select * from int4_tbl i0 left join ( (select *, 123 as x from int4_tbl
+join.sql	1804	EXPLAIN	explain (verbose, costs off) select t1.* from text_tbl t1 left join (select *, '***'::text as d1 fro
+join.sql	1827	EXPLAIN	explain (verbose, costs off) select t1.* from text_tbl t1 left join (select *, '***'::text as d1 fro
+join.sql	1850	EXPLAIN	explain (verbose, costs off) select t1.* from text_tbl t1 left join (select *, '***'::text as d1 fro
+join.sql	1875	EXPLAIN	explain (verbose, costs off) select * from text_tbl t1 inner join int8_tbl i8 on i8.q2 = 456 right j
+join.sql	1895	EXPLAIN	explain (costs off) select nspname from (select 1 as x) ss1 left join ( select n.nspname, c.relname 
+join.sql	1906	EXPLAIN	explain (costs off) select 1 from int4_tbl i4 left join int8_tbl i8 on i4.f1 is not null left join (
+join.sql	1919	EXPLAIN	explain (verbose, costs off) select * from text_tbl t1 left join int8_tbl i8 on i8.q2 = 123, lateral
+join.sql	1934	EXPLAIN	explain (verbose, costs off) select * from text_tbl t1 left join int8_tbl i8 on i8.q2 = 123, lateral
+join.sql	1951	EXPLAIN	explain (verbose, costs off) select 1 from text_tbl as tt1 inner join text_tbl as tt2 on (tt1.f1 = '
+join.sql	1968	EXPLAIN	explain (verbose, costs off) select 1 from int4_tbl as i4 inner join ((select 42 as n from int4_tbl 
+join.sql	1989	transaction control	begin
+join.sql	1993	EXPLAIN	explain (costs off) select 1 from t t1 join lateral (select t1.a from (select 1) foo offset 0) as s1
+join.sql	2005	transaction control	rollback
+join.sql	2011	EXPLAIN	explain (verbose, costs off) select ss2.* from int4_tbl i41 left join int8_tbl i8 join (select i42.f
+join.sql	2036	EXPLAIN	explain (costs off) select * from (select 1 as id) as xx left join (tenk1 as a1 full join (select 1 
+join.sql	2053	EXPLAIN	explain (costs off) select * from int4_tbl a left join tenk1 b on f1 = unique2 where f1 = 0
+join.sql	2056	EXPLAIN	explain (costs off) select * from tenk1 a full join tenk1 b using(unique2) where unique2 = 42
+join.sql	2065	server setting (SET)	set enable_hashjoin to off
+join.sql	2066	server setting (SET)	set enable_nestloop to off
+join.sql	2068	EXPLAIN	explain (verbose, costs off) select a.q2, b.q1 from int8_tbl a left join int8_tbl b on a.q2 = coales
+join.sql	2076	server setting (RESET)	reset enable_hashjoin
+join.sql	2077	server setting (RESET)	reset enable_nestloop
+join.sql	2083	EXPLAIN	explain (costs off) select a.unique1, b.unique2 from onek a left join onek b on a.unique1 = b.unique
+join.sql	2088	not the same answer twice (random)	select a.unique1, b.unique2 from onek a left join onek b on a.unique1 = b.unique2 where (b.unique2, 
+join.sql	2096	EXPLAIN	explain (costs off) select a.unique1, b.unique2 from onek a full join onek b on a.unique1 = b.unique
+join.sql	2105	EXPLAIN	explain (costs off) select a.unique1, b.unique2 from onek a full join onek b on a.unique1 = b.unique
+join.sql	2114	EXPLAIN	explain (costs off) select a.unique1, b.unique2 from onek a full join onek b on a.unique1 = b.unique
+join.sql	2127	EXPLAIN	explain (costs off) select * from (select * from int8_tbl i81 join (values(123,2)) v(v1,v2) on q2=v1
+join.sql	2144	transaction control	begin
+join.sql	2158	EXPLAIN	explain (costs off) SELECT a.* FROM a LEFT JOIN b ON a.b_id = b.id
+join.sql	2159	EXPLAIN	explain (costs off) SELECT b.* FROM b LEFT JOIN c ON b.c_id = c.id
+join.sql	2160	EXPLAIN	explain (costs off) SELECT a.* FROM a LEFT JOIN (b left join c on b.c_id = c.id) ON (a.b_id = b.id)
+join.sql	2163	EXPLAIN	explain (costs off) SELECT a.* FROM a LEFT JOIN b ON a.id = b.id LEFT JOIN e ON e.id1 = a.b_id AND b
+join.sql	2168	EXPLAIN	explain (costs off) select id from a where id in ( select b.id from b left join c on b.id = c.id )
+join.sql	2174	EXPLAIN	explain (costs off) select a1.id from (a a1 left join a a2 on true) left join (a a3 left join a a4 o
+join.sql	2181	EXPLAIN	explain (costs off) select a1.id from (a a1 left join a a2 on a1.id = a2.id) left join (a a3 left jo
+join.sql	2188	EXPLAIN	explain (costs off) select 1 from a t1 left join a t2 on true inner join a t3 on true left join a t4
+join.sql	2195	EXPLAIN	explain (costs off) select ss1.f1 from int4_tbl as t1 left join (int4_tbl as t2 right join int4_tbl 
+join.sql	2209	EXPLAIN	explain (costs off) select ss1.f1 from int4_tbl as t1 left join (int4_tbl as t2 right join int4_tbl 
+join.sql	2223	EXPLAIN	explain (costs off) select ss1.x from (select f1/2 as x from int4_tbl i4 left join a on a.id = i4.f1
+join.sql	2230	EXPLAIN	explain (costs off) select * from int8_tbl t1 left join (int8_tbl t2 left join onek t3 on t2.q1 > t3
+join.sql	2239	EXPLAIN	explain (costs off) select * from (select 1::int as id) as lhs full join (select dummy_source.id fro
+join.sql	2250	EXPLAIN	explain (costs off) select * from (select 1::int as id) as lhs full join (select dummy_source.id fro
+join.sql	2264	EXPLAIN	explain (costs off) select * from int8_tbl t1 left join (int8_tbl t2 inner join int8_tbl t3 on false
+join.sql	2271	EXPLAIN	explain (costs off) select * from int8_tbl t1 left join (int8_tbl t2 inner join int8_tbl t3 on (t2.q
+join.sql	2278	EXPLAIN	explain (costs off) select exists( select * from int8_tbl t1 left join (int8_tbl t2 inner join int8_
+join.sql	2288	EXPLAIN	explain (costs off) select d.* from d left join (select * from b group by b.id, b.c_id) s on d.a = s
+join.sql	2293	EXPLAIN	explain (costs off) select d.* from d left join (select distinct * from b) s on d.a = s.id and d.b =
+join.sql	2301	EXPLAIN	explain (costs off) select d.* from d left join (select * from b group by b.id, b.c_id) s on d.a = s
+join.sql	2306	EXPLAIN	explain (costs off) select d.* from d left join (select distinct * from b) s on d.a = s.id
+join.sql	2311	EXPLAIN	explain (costs off) select 1 from a t1 left join (a t2 left join a t3 on t2.id = 1) on t2.id = 1
+join.sql	2317	EXPLAIN	explain (costs off) select d.* from d left join (select id from a union select id from b) s on d.a =
+join.sql	2322	EXPLAIN	explain (costs off) select i8.* from int8_tbl i8 left join (select f1 from int4_tbl group by f1) i4 
+join.sql	2327	EXPLAIN	explain (costs off) select 1 from (select a.id FROM a left join b on a.b_id = b.id) q, lateral gener
+join.sql	2332	EXPLAIN	explain (costs off) select c.id, ss.a from c left join (select d.a from onerow, d left join b on d.a
+join.sql	2339	EXPLAIN	explain (costs off) SELECT q.val FROM b LEFT JOIN ( SELECT (q1.z IS NOT NULL) AS val FROM b LEFT JOI
+join.sql	2348	table inheritance, partitioning or storage options	CREATE TEMP TABLE parted_b (id int PRIMARY KEY) partition by range(id)
+join.sql	2349	table inheritance, partitioning or storage options	CREATE TEMP TABLE parted_b1 partition of parted_b for values from (0) to (10)
+join.sql	2352	EXPLAIN	explain (costs off) select a.* from a left join parted_b pb on a.b_id = pb.id
+join.sql	2357	EXPLAIN	explain (costs off) select 1 from (select t1.id from parted_b t1 left join parted_b t2 on t1.id = t2
+join.sql	2361	EXPLAIN	explain (costs off) select 1 from parted_b t1 join (select t2.id from parted_b t2 left join parted_b
+join.sql	2368	EXPLAIN	explain (costs off) select 1 from parted_b t1 join (select t2.id from parted_b t2 left join parted_b
+join.sql	2374	transaction control	rollback
+join.sql	2383	EXPLAIN	explain (costs off) select p.* from parent p left join child c on (p.k = c.k)
+join.sql	2390	EXPLAIN	explain (costs off) select p.*, linked from parent p left join (select c.*, true as linked from chil
+join.sql	2399	EXPLAIN	explain (costs off) select p.* from parent p left join child c on (p.k = c.k) where p.k = 1 and p.k 
+join.sql	2407	EXPLAIN	explain (costs off) select p.* from (parent p left join child c on (p.k = c.k)) join parent x on p.k
+join.sql	2413	transaction control	begin
+join.sql	2423	transaction control	rollback
+join.sql	2426	transaction control	begin
+join.sql	2439	EXPLAIN	EXPLAIN (COSTS OFF) SELECT q2 FROM (SELECT * FROM int8_tbl LEFT JOIN innertab ON q2 = id) ss WHERE C
+join.sql	2446	EXPLAIN	EXPLAIN (VERBOSE, COSTS OFF) SELECT q2 FROM (SELECT q2, 'constant'::text AS x FROM int8_tbl LEFT JOI
+join.sql	2454	EXPLAIN	EXPLAIN (COSTS OFF) SELECT f1, x FROM int4_tbl JOIN ((SELECT 42 AS x FROM int8_tbl LEFT JOIN innerta
+join.sql	2461	transaction control	rollback
+join.sql	2464	transaction control	begin
+join.sql	2468	EXPLAIN	explain (costs off) select t1.* from uniquetbl as t1 left join (select *, '***'::text as d1 from uni
+join.sql	2476	EXPLAIN	explain (costs off) select t0.* from text_tbl t0 left join (select case t1.ten when 0 then 'doh!'::t
+join.sql	2501	transaction control	rollback
+join.sql	2504	transaction control	begin
+join.sql	2509	EXPLAIN	explain (costs off) select 1 from t t1 left join (select 2 as c from t t2 left join t t3 on t2.a = t
+join.sql	2524	transaction control	rollback
+join.sql	2528	transaction control	begin
+join.sql	2533	EXPLAIN	explain (verbose, costs off) select t1.a from t t1 left join t t2 on t1.a = t2.a join t t3 on true w
+join.sql	2550	transaction control	rollback
+join.sql	2554	transaction control	begin
+join.sql	2559	EXPLAIN	explain (costs off) select * from t t1, t t2 where exists (select 1 from t t3 where t1.a = t3.a and 
+join.sql	2566	transaction control	rollback
+join.sql	2570	transaction control	begin
+join.sql	2572	table inheritance, partitioning or storage options	create temp table p (a int, b int) partition by range (a)
+join.sql	2573	table inheritance, partitioning or storage options	create temp table p1 partition of p for values from (0) to (10)
+join.sql	2574	table inheritance, partitioning or storage options	create temp table p2 partition of p for values from (10) to (20)
+join.sql	2575	needs p, made by a statement that is dropped or failed	insert into p values (1, 2)
+join.sql	2576	needs p, made by a statement that is dropped or failed	insert into p values (10, 20)
+join.sql	2578	server setting (SET)	set enable_partitionwise_join to on
+join.sql	2580	EXPLAIN	explain (costs off) select * from p t1 where exists (select 1 from p t2 where t1.a = t2.a and t1.a =
+join.sql	2584	needs p, made by a statement that is dropped or failed	select * from p t1 where exists (select 1 from p t2 where t1.a = t2.a and t1.a = 1)
+join.sql	2587	transaction control	rollback
+join.sql	2590	transaction control	begin
+join.sql	2595	EXPLAIN	explain (costs off) select 1 from t t1 left join (select t2.a, 1 as c from t t2 left join t t3 on t2
+join.sql	2604	EXPLAIN	explain (costs off) select t1.a, s.* from t t1 left join lateral (select t2.a, coalesce(t1.a, 1) as 
+join.sql	2621	transaction control	rollback
+join.sql	2624	EXPLAIN	explain (verbose, costs off) select i8.*, ss.v, t.unique2 from int8_tbl i8 left join int4_tbl i4 on 
+join.sql	2641	table inheritance, partitioning or storage options	create temp table parttbl (a integer primary key) partition by range (a)
+join.sql	2642	table inheritance, partitioning or storage options	create temp table parttbl1 partition of parttbl for values from (1) to (100)
+join.sql	2643	needs parttbl, made by a statement that is dropped or failed	insert into parttbl values (11), (12)
+join.sql	2644	EXPLAIN	explain (costs off) select * from (select *, 12 as phv from parttbl) as ss right join int4_tbl on tr
+join.sql	2650	needs parttbl, made by a statement that is dropped or failed	select * from (select *, 12 as phv from parttbl) as ss right join int4_tbl on true where ss.a = ss.p
+join.sql	2669	server setting (SET)	set enable_hashjoin to off
+join.sql	2670	server setting (SET)	set enable_mergejoin to off
+join.sql	2674	maintenance (ANALYZE)	analyze sj
+join.sql	2677	EXPLAIN	explain (costs off) select p.* from sj p, sj q where q.a = p.a and q.b = q.a - 1
+join.sql	2683	EXPLAIN	explain (costs off) select * from sj p where exists (select * from sj q where q.a = p.a and q.b < 10
+join.sql	2692	EXPLAIN	explain (costs off) select * from sj t1, sj t2 where t1.a = t2.c and t1.b is not null
+join.sql	2697	EXPLAIN	explain (costs off) select * from sj t1 join lateral (select * from sj tablesample system(t1.b)) s o
+join.sql	2704	EXPLAIN	explain (costs off) select * from sj t1 left join lateral (select t1.a as t1a, * from sj t2) s on tr
+join.sql	2712	EXPLAIN	explain (costs off) select * from (select a as x from sj where false) as q1, (select a as y from sj 
+join.sql	2720	EXPLAIN	explain (costs off) select * from sj t1, sj t2 where t1.a = t1.b and t1.b = t2.b and t2.b = t2.a
+join.sql	2722	EXPLAIN	explain (costs off) select * from sj t1, sj t2, sj t3 where t1.a = t1.b and t1.b = t2.b and t2.b = t
+join.sql	2731	EXPLAIN	explain (costs off) select * from sj t1 join sj t2 on t1.a = t2.a and t1.b = t2.b join sj t3 on t2.a
+join.sql	2738	EXPLAIN	explain (costs off) select t1.a, (select a from sj where a = t2.a and a = t1.a) from sj t1, sj t2 wh
+join.sql	2744	EXPLAIN	explain (costs off) select * from sj x join sj y on x.a = y.a left join int8_tbl z on x.a = z.q1
+join.sql	2748	EXPLAIN	explain (costs off) select * from sj x join sj y on x.a = y.a left join int8_tbl z on y.a = z.q1
+join.sql	2752	EXPLAIN	explain (costs off) select * from ( select t1.*, t2.a as ax from sj t1 join sj t2 on (t1.a = t2.a an
+join.sql	2762	EXPLAIN	explain (costs off) select * from (values (1)) x left join (select coalesce(y.q1, 1) from int8_tbl y
+join.sql	2771	EXPLAIN	explain (verbose, costs off) select t3.a from sj t1 join sj t2 on t1.a = t2.a join lateral (select t
+join.sql	2776	EXPLAIN	explain (verbose, costs off) select t3.a from sj t1 join sj t2 on t1.a = t2.a join lateral (select *
+join.sql	2781	EXPLAIN	explain (verbose, costs off) select t4.a from sj t1 join sj t2 on t1.a = t2.a join lateral (select t
+join.sql	2788	EXPLAIN	explain (verbose, costs off) select t1.a from sj t1 where t1.b in ( select t2.b from sj t2 join sj t
+join.sql	2801	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND j1.a = 2 AND j2.a = 3
+join.sql	2807	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND j1.a = 2 AND j2.a = 2
+join.sql	2813	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND j1.a = (EXTRACT(DOW FROM curren
+join.sql	2819	not the same answer twice (current_timestamp)	SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND j1.a = (EXTRACT(DOW FROM current_timestamp(0))/15 +
+join.sql	2825	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND j1.a = 1 AND j2.a = 1
+join.sql	2831	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND 1 = j1.a AND j2.a = 1
+join.sql	2838	EXPLAIN	EXPLAIN (COSTS OFF) SELECT t4.* FROM (SELECT t1.*, t2.a AS a1 FROM sj t1, sj t2 WHERE t1.b = t2.b) A
+join.sql	2847	DDL: CREATE INDEX	CREATE UNIQUE INDEX sj_fn_idx ON sj((a * a))
+join.sql	2850	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND j1.a*j1.a = 1 AND j2.a*j2.a = 1
+join.sql	2854	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND j1.a*j1.a = 1 AND j2.a*j2.a = 2
+join.sql	2859	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND (j1.a*j1.a) = (EXTRACT(DOW FROM
+join.sql	2865	not the same answer twice (current_timestamp)	SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND (j1.a*j1.a) = (EXTRACT(DOW FROM current_timestamp(0
+join.sql	2871	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND (j1.a*j1.c/3) = (random()/3 + 3
+join.sql	2877	not the same answer twice (random)	SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND (j1.a*j1.c/3) = (random()/3 + 3)::int AND (random()
+join.sql	2883	DDL: CREATE INDEX	CREATE UNIQUE INDEX sj_temp_idx1 ON sj(a,b,c)
+join.sql	2886	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND j1.a = 2 AND j1.c = 3 AND j2.a 
+join.sql	2891	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND 2 = j1.a AND j1.c = 3 AND j2.a 
+join.sql	2895	DDL: CREATE INDEX	CREATE UNIQUE INDEX sj_temp_idx ON sj(a,b)
+join.sql	2898	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND j1.a = 2
+join.sql	2902	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND 2 = j2.a
+join.sql	2906	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM sj j1, sj j2 WHERE j1.b = j2.b AND (j1.a = 1 OR j2.a = 1)
+join.sql	2909	DDL: DROP INDEX	DROP INDEX sj_fn_idx, sj_temp_idx1, sj_temp_idx
+join.sql	2913	DDL: CREATE INDEX	CREATE INDEX idx_test_is_flag ON tab_with_flag (is_flag)
+join.sql	2915	EXPLAIN	EXPLAIN (COSTS OFF) SELECT COUNT(*) FROM tab_with_flag WHERE (is_flag IS NULL OR is_flag = 0) AND id
+join.sql	2923	EXPLAIN	explain (costs off) select p.b from sj p join sj q on p.a = q.a group by p.b having sum(p.a) = 1
+join.sql	2927	EXPLAIN	explain (verbose, costs off) select 1 from (select x.* from sj x, sj y where x.a = y.a) q, lateral g
+join.sql	2931	EXPLAIN	explain (verbose, costs off) select 1 from (select y.* from sj x, sj y where x.a = y.a) q, lateral g
+join.sql	2937	EXPLAIN	explain (costs off) select * from sj p join sj q on p.a = q.a left join sj r on p.a + q.a = r.a
+join.sql	2942	EXPLAIN	explain (costs off) select * from sj p, sj q where p.a = q.a and p.b = 1 and q.b = 2
+join.sql	2952	DDL: CREATE INDEX	create index on sk(a)
+join.sql	2953	server setting (SET)	set join_collapse_limit to 1
+join.sql	2954	server setting (SET)	set enable_seqscan to off
+join.sql	2955	EXPLAIN	explain (costs off) select 1 from (sk k1 join sk k2 on k1.a = k2.a) join (sj j1 join sj j2 on j1.a =
+join.sql	2958	EXPLAIN	explain (costs off) select 1 from (sk k1 join sk k2 on k1.a = k2.a) join (sj j1 join sj j2 on j1.a =
+join.sql	2961	server setting (RESET)	reset join_collapse_limit
+join.sql	2962	server setting (RESET)	reset enable_seqscan
+join.sql	2966	EXPLAIN	EXPLAIN (VERBOSE, COSTS OFF) SELECT * FROM emp1 e1, emp1 e2 WHERE e1.id = e2.id AND e2.code <> e1.co
+join.sql	2971	DDL: CREATE INDEX	CREATE UNIQUE INDEX ON emp1((id*id))
+join.sql	2973	EXPLAIN	EXPLAIN (COSTS OFF) SELECT count(*) FROM emp1 c1, emp1 c2, emp1 c3 WHERE c1.id=c2.id AND c1.id*c2.id
+join.sql	2977	EXPLAIN	EXPLAIN (COSTS OFF) SELECT count(*) FROM emp1 c1, emp1 c2, emp1 c3 WHERE c1.id=c3.id AND c1.id*c3.id
+join.sql	2981	EXPLAIN	EXPLAIN (COSTS OFF) SELECT count(*) FROM emp1 c1, emp1 c2, emp1 c3 WHERE c3.id=c2.id AND c3.id*c2.id
+join.sql	2986	EXPLAIN	EXPLAIN (COSTS OFF) SELECT c1.code FROM emp1 c1 LEFT JOIN emp1 c2 ON c1.id = c2.id WHERE c2.id IS NO
+join.sql	2993	EXPLAIN	explain (costs off) select * from emp1 t1 left join (select coalesce(t3.code, 1) from emp1 t2 left j
+join.sql	3002	EXPLAIN	explain (verbose, costs off) select 1 from emp1 t1 left join ((select 1 as x, * from emp1 t2) s1 inn
+join.sql	3010	EXPLAIN	explain (verbose, costs off) select * from emp1 t1 join emp1 t2 on t1.id = t2.id left join lateral (
+join.sql	3014	EXPLAIN	explain (verbose, costs off) select * from generate_series(1,10) t1(id) left join lateral (select t1
+join.sql	3027	DDL: CREATE INDEX	CREATE INDEX tbl_phv_idx ON tbl_phv(x)
+join.sql	3030	maintenance (VACUUM)	VACUUM ANALYZE tbl_phv
+join.sql	3031	EXPLAIN	EXPLAIN (COSTS OFF, VERBOSE) SELECT 1 FROM tbl_phv t1 LEFT JOIN (SELECT 1 extra, x, y FROM tbl_phv t
+join.sql	3040	EXPLAIN	explain (costs off) select * from emp1 t1 inner join emp1 t2 on t1.id = t2.id left join emp1 t3 on t
+join.sql	3046	EXPLAIN	EXPLAIN (COSTS OFF) WITH t1 AS (SELECT * FROM emp1) UPDATE emp1 SET code = t1.code + 1 FROM t1 WHERE
+join.sql	3052	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM emp1 t1 INNER JOIN emp1 t2 ON t1.id = t2.id LEFT JOIN emp1 t3 ON t
+join.sql	3059	data-modifying WITH	WITH t1 AS (SELECT * FROM emp1) UPDATE emp1 SET code = t1.code + 1 FROM t1 WHERE t1.id = emp1.id RET
+join.sql	3063	write other than INSERT (TRUNCATE)	TRUNCATE emp1
+join.sql	3065	EXPLAIN	EXPLAIN (COSTS OFF) UPDATE sj sq SET b = 1 FROM sj as sz WHERE sq.a = sz.a
+join.sql	3068	DDL: CREATE RULE	CREATE RULE sj_del_rule AS ON DELETE TO sj DO INSTEAD UPDATE sj SET a = 1 WHERE a = old.a
+join.sql	3071	EXPLAIN	EXPLAIN (COSTS OFF) DELETE FROM sj
+join.sql	3072	DDL: DROP RULE	DROP RULE sj_del_rule ON sj CASCADE
+join.sql	3075	breaks a key of emp1, whose dropped write (UPDATE, DELETE, TRUNCATE) upstream made room	insert into emp1 values (1, 1)
+join.sql	3076	EXPLAIN	explain (costs off) select 1 from emp1 full join (select * from emp1 t1 join emp1 t2 join emp1 t3 on
+join.sql	3092	breaks a key of emp1, whose dropped write (UPDATE, DELETE, TRUNCATE) upstream made room	insert into emp1 values (2, 1)
+join.sql	3093	EXPLAIN	explain (costs off) select * from emp1 t1 where exists (select * from emp1 t2 where t2.id = t1.code 
+join.sql	3103	DDL: CREATE INDEX	create unique index on sl(a, b)
+join.sql	3104	maintenance (VACUUM)	vacuum analyze sl
+join.sql	3107	EXPLAIN	explain (costs off) select * from sl t1, sl t2 where t1.a = t2.a and t1.b = 1 and t2.b = 2
+join.sql	3111	EXPLAIN	explain (costs off) select * from sl t1, sl t2 where t1.a = t2.a and t1.b = 1 and t2.b = 2 and t1.c 
+join.sql	3117	EXPLAIN	explain (verbose, costs off) select * from sl t1, sl t2 where t1.b = t2.b and t2.a = 3 and t1.a = 3 
+join.sql	3125	EXPLAIN	EXPLAIN (COSTS OFF) SELECT n2.a FROM sj n1, sj n2 WHERE n1.a <> n2.a AND n2.a = 1
+join.sql	3128	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT n2.a FROM sj n1, sj n2 WHERE n1.a <> n2.a) q0, sl WHERE q0
+join.sql	3134	DDL: ALTER TABLE	ALTER TABLE sl ADD COLUMN bool_col boolean
+join.sql	3135	EXPLAIN	EXPLAIN (COSTS OFF) SELECT 1 AS c1 FROM sl sl1 LEFT JOIN (sl AS sl2 NATURAL JOIN sl AS sl3) ON sl2.b
+join.sql	3147	DDL: CREATE INDEX	CREATE UNIQUE INDEX ON sj_t3 USING btree (a,id)
+join.sql	3148	DDL: CREATE INDEX	CREATE UNIQUE INDEX ON sj_t2 USING btree (id)
+join.sql	3150	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM sj_t1 JOIN ( SELECT sj_t2.id AS id FROM sj_t2 WHERE EXISTS ( SELEC
+join.sql	3174	EXPLAIN	EXPLAIN (COSTS OFF) SELECT a1.a FROM sj a1,sj a2 WHERE (a1.a=a2.a) FOR UPDATE
+join.sql	3177	server setting (RESET)	reset enable_hashjoin
+join.sql	3178	server setting (RESET)	reset enable_mergejoin
+join.sql	3190	system column	select ctid from tenk1 t1 join tenk2 t2 on t1.two = t2.two
+join.sql	3197	system catalog or pg_* function	select atts.relid::regclass, s.* from pg_stats s join pg_attribute a on s.attname = a.attname and s.
+join.sql	3204	EXPLAIN	explain (verbose, costs off) select 1 from (select * from int8_tbl where q1 <> (select 42) offset 0)
+join.sql	3215	EXPLAIN	explain (costs off) select unique2, x.* from tenk1 a, lateral (select * from int4_tbl b where f1 = a
+join.sql	3220	EXPLAIN	explain (costs off) select unique2, x.* from int4_tbl x, lateral (select unique2 from tenk1 where f1
+join.sql	3223	EXPLAIN	explain (costs off) select unique2, x.* from int4_tbl x cross join lateral (select unique2 from tenk
+join.sql	3228	EXPLAIN	explain (costs off) select unique2, x.* from int4_tbl x left join lateral (select unique1, unique2 f
+join.sql	3239	EXPLAIN	explain (costs off) select count(*) from tenk1 a, lateral generate_series(1,two) g
+join.sql	3241	EXPLAIN	explain (costs off) select count(*) from tenk1 a cross join lateral generate_series(1,two) g
+join.sql	3244	EXPLAIN	explain (costs off) select count(*) from tenk1 a, generate_series(1,two) g
+join.sql	3248	EXPLAIN	explain (costs off) select * from generate_series(100,200) g, lateral (select * from int8_tbl a wher
+join.sql	3257	EXPLAIN	explain (costs off) select count(*) from tenk1 a, tenk1 b join lateral (values(a.unique1)) ss(x) on 
+join.sql	3264	EXPLAIN	explain (costs off) select count(*) from tenk1 a, tenk1 b join lateral (values(a.unique1),(-1)) ss(x
+join.sql	3271	EXPLAIN	explain (costs off) select * from int8_tbl a, int8_tbl x left join lateral (select a.q1 from int4_tb
+join.sql	3320	EXPLAIN	explain (verbose, costs off) select * from int8_tbl a left join lateral (select *, a.q2 as x from in
+join.sql	3327	EXPLAIN	explain (verbose, costs off) select * from int8_tbl a left join lateral (select *, coalesce(a.q2, 42
+join.sql	3337	EXPLAIN	explain (verbose, costs off) select * from int4_tbl i left join lateral (select * from int2_tbl j wh
+join.sql	3342	EXPLAIN	explain (verbose, costs off) select * from int4_tbl i left join lateral (select coalesce(i) from int
+join.sql	3347	EXPLAIN	explain (verbose, costs off) select * from int4_tbl a, lateral ( select * from int4_tbl b left join 
+join.sql	3358	EXPLAIN	explain (verbose, costs off) select * from int8_tbl a left join lateral (select b.q1 as bq1, c.q1 as
+join.sql	3371	EXPLAIN	explain (verbose, costs off) select * from int8_tbl c left join ( int8_tbl a left join (select q1, c
+join.sql	3382	EXPLAIN	explain (verbose, costs off) select * from (select 0 as val0) as ss0 left join (select 1 as val) as 
+join.sql	3394	EXPLAIN	explain (verbose, costs off) select c.*,a.*,ss1.q1,ss2.q1,ss3.* from int8_tbl c left join ( int8_tbl
+join.sql	3407	EXPLAIN	explain (verbose, costs off) select * from (select 1 as x offset 0) x cross join (select 2 as y offs
+join.sql	3415	EXPLAIN	explain (costs off) select * from int4_tbl t1, lateral (select * from int4_tbl t2 inner join int4_tb
+join.sql	3421	EXPLAIN	explain (verbose, costs off) select * from int8_tbl i8 left join lateral (select *, i8.q2 from int4_
+join.sql	3424	EXPLAIN	explain (verbose, costs off) select * from int8_tbl i8 left join lateral (select *, i8.q2 from int4_
+join.sql	3442	EXPLAIN	explain (verbose, costs off) select * from (values (0,9998), (1,1000)) v(id,x), lateral (select f1 f
+join.sql	3456	EXPLAIN	explain (verbose, costs off) select * from (values (0), (1)) v(id), lateral (select * from int8_tbl 
+join.sql	3466	not the same answer twice (random)	select * from (values (0), (1)) v(id), lateral (select * from int8_tbl t1, lateral (select * from (s
+join.sql	3494	write other than INSERT (UPDATE)	update xx1 set x2 = f1 from (select * from int4_tbl where f1 = x1) ss
+join.sql	3495	write other than INSERT (UPDATE)	update xx1 set x2 = f1 from (select * from int4_tbl where f1 = xx1.x1) ss
+join.sql	3497	write other than INSERT (UPDATE)	update xx1 set x2 = f1 from lateral (select * from int4_tbl where f1 = x1) ss
+join.sql	3499	write other than INSERT (UPDATE)	update xx1 set x2 = f1 from xx1, lateral (select * from int4_tbl where f1 = x1) ss
+join.sql	3502	write other than INSERT (DELETE)	delete from xx1 using (select * from int4_tbl where f1 = x1) ss
+join.sql	3503	write other than INSERT (DELETE)	delete from xx1 using (select * from int4_tbl where f1 = xx1.x1) ss
+join.sql	3504	write other than INSERT (DELETE)	delete from xx1 using lateral (select * from int4_tbl where f1 = x1) ss
+join.sql	3510	table inheritance, partitioning or storage options	create table join_pt1 (a int, b int, c varchar) partition by range(a)
+join.sql	3511	table inheritance, partitioning or storage options	create table join_pt1p1 partition of join_pt1 for values from (0) to (100) partition by range(b)
+join.sql	3512	table inheritance, partitioning or storage options	create table join_pt1p2 partition of join_pt1 for values from (100) to (200)
+join.sql	3513	table inheritance, partitioning or storage options	create table join_pt1p1p1 partition of join_pt1p1 for values from (0) to (100)
+join.sql	3514	needs join_pt1, made by a statement that is dropped or failed	insert into join_pt1 values (1, 1, 'x'), (101, 101, 'y')
+join.sql	3517	EXPLAIN	explain (verbose, costs off) select t1.b, ss.phv from join_ut1 t1 left join lateral (select t2.a as 
+join.sql	3522	needs join_pt1, made by a statement that is dropped or failed	select t1.b, ss.phv from join_ut1 t1 left join lateral (select t2.a as t2a, t3.a t3a, least(t1.a, t2
+join.sql	3527	needs join_pt1, made by a statement that is dropped or failed	drop table join_pt1
+join.sql	3534	transaction control	begin
+join.sql	3538	DDL: CREATE INDEX	create unique index on fkest(x, x10, x100)
+join.sql	3539	maintenance (ANALYZE)	analyze fkest
+join.sql	3541	EXPLAIN	explain (costs off) select * from fkest f1 join fkest f2 on (f1.x = f2.x and f1.x10 = f2.x10b and f1
+join.sql	3547	DDL: ALTER TABLE	alter table fkest add constraint fk foreign key (x, x10b, x100) references fkest (x, x10, x100)
+join.sql	3550	EXPLAIN	explain (costs off) select * from fkest f1 join fkest f2 on (f1.x = f2.x and f1.x10 = f2.x10b and f1
+join.sql	3556	transaction control	rollback
+join.sql	3562	transaction control	begin
+join.sql	3570	DDL: ALTER TABLE	alter table fkest1 add constraint fkest1_a_b_fkey foreign key (a,b) references fkest
+join.sql	3573	maintenance (ANALYZE)	analyze fkest
+join.sql	3574	maintenance (ANALYZE)	analyze fkest1
+join.sql	3576	EXPLAIN	explain (costs off) select * from fkest f left join fkest1 f1 on f.a = f1.a and f.b = f1.b left join
+join.sql	3584	transaction control	rollback
+join.sql	3598	maintenance (ANALYZE)	analyze j1
+join.sql	3599	maintenance (ANALYZE)	analyze j2
+join.sql	3600	maintenance (ANALYZE)	analyze j3
+join.sql	3603	EXPLAIN	explain (verbose, costs off) select * from j1 inner join j2 on j1.id = j2.id
+join.sql	3607	EXPLAIN	explain (verbose, costs off) select * from j1 inner join j2 on j1.id > j2.id
+join.sql	3611	EXPLAIN	explain (verbose, costs off) select * from j1 inner join j3 on j1.id = j3.id
+join.sql	3615	EXPLAIN	explain (verbose, costs off) select * from j1 left join j2 on j1.id = j2.id
+join.sql	3619	EXPLAIN	explain (verbose, costs off) select * from j1 right join j2 on j1.id = j2.id
+join.sql	3623	EXPLAIN	explain (verbose, costs off) select * from j1 full join j2 on j1.id = j2.id
+join.sql	3627	EXPLAIN	explain (verbose, costs off) select * from j1 cross join j2
+join.sql	3631	EXPLAIN	explain (verbose, costs off) select * from j1 natural join j2
+join.sql	3635	EXPLAIN	explain (verbose, costs off) select * from j1 inner join (select distinct id from j3) j3 on j1.id = 
+join.sql	3640	EXPLAIN	explain (verbose, costs off) select * from j1 inner join (select id from j3 group by id) j3 on j1.id
+join.sql	3658	maintenance (ANALYZE)	analyze j1
+join.sql	3659	maintenance (ANALYZE)	analyze j2
+join.sql	3660	maintenance (ANALYZE)	analyze j3
+join.sql	3664	EXPLAIN	explain (verbose, costs off) select * from j1 inner join j2 on j1.id1 = j2.id1
+join.sql	3669	EXPLAIN	explain (verbose, costs off) select * from j1 inner join j2 on j1.id1 = j2.id1 and j1.id2 = j2.id2
+join.sql	3675	EXPLAIN	explain (verbose, costs off) select * from j1 inner join j2 on j1.id1 = j2.id1 where j1.id2 = 1
+join.sql	3680	EXPLAIN	explain (verbose, costs off) select * from j1 left join j2 on j1.id1 = j2.id1 where j1.id2 = 1
+join.sql	3684	DDL: CREATE INDEX	create unique index j1_id2_idx on j1(id2) where id2 is not null
+join.sql	3687	EXPLAIN	explain (verbose, costs off) select * from j1 inner join j2 on j1.id2 = j2.id2
+join.sql	3691	DDL: DROP INDEX	drop index j1_id2_idx
+join.sql	3696	server setting (SET)	set enable_nestloop to 0
+join.sql	3697	server setting (SET)	set enable_hashjoin to 0
+join.sql	3698	server setting (SET)	set enable_sort to 0
+join.sql	3701	DDL: CREATE INDEX	create index j1_id1_idx on j1 (id1) where id1 % 1000 = 1
+join.sql	3702	DDL: CREATE INDEX	create index j2_id1_idx on j2 (id1) where id1 % 1000 = 1
+join.sql	3706	maintenance (ANALYZE)	analyze j2
+join.sql	3708	EXPLAIN	explain (costs off) select * from j1 inner join j2 on j1.id1 = j2.id1 and j1.id2 = j2.id2 where j1.i
+join.sql	3717	EXPLAIN	explain (costs off) select * from j1 inner join j2 on j1.id1 = j2.id1 and j1.id2 = j2.id2 where j1.i
+join.sql	3726	EXPLAIN	explain (costs off) select * from j1 inner join j2 on j1.id1 = j2.id1 and j1.id2 = j2.id2 where j1.i
+join.sql	3734	server setting (RESET)	reset enable_nestloop
+join.sql	3735	server setting (RESET)	reset enable_hashjoin
+join.sql	3736	server setting (RESET)	reset enable_sort
+join.sql	3743	EXPLAIN	explain (verbose, costs off) select t1.unique1, t2.hundred from onek t1, tenk1 t2 where exists (sele
+join.sql	3752	maintenance (VACUUM)	vacuum analyze j3
+join.sql	3753	DDL: CREATE INDEX	create unique index on j3(unique1, tenthous)
+join.sql	3755	EXPLAIN	explain (verbose, costs off) select t1.unique1, t2.hundred from onek t1, tenk1 t2 where exists (sele
+join.sql	3774	table inheritance, partitioning or storage options	CREATE TEMP TABLE skip_fetch (a INT, b INT) WITH (fillfactor=10)
+join.sql	3775	needs skip_fetch, made by a statement that is dropped or failed	INSERT INTO skip_fetch SELECT i % 3, i FROM generate_series(0,30) i
+join.sql	3776	DDL: CREATE INDEX	CREATE INDEX ON skip_fetch(a)
+join.sql	3777	maintenance (VACUUM)	VACUUM (ANALYZE) skip_fetch
+join.sql	3779	server setting (SET)	SET enable_indexonlyscan = off
+join.sql	3780	server setting (SET)	SET enable_seqscan = off
+join.sql	3781	EXPLAIN	EXPLAIN (COSTS OFF) SELECT t1.a FROM skip_fetch t1 LEFT JOIN skip_fetch t2 ON t2.a = 1 WHERE t2.a IS
+join.sql	3783	needs skip_fetch, made by a statement that is dropped or failed	SELECT t1.a FROM skip_fetch t1 LEFT JOIN skip_fetch t2 ON t2.a = 1 WHERE t2.a IS NULL
+join.sql	3785	server setting (RESET)	RESET enable_indexonlyscan
+join.sql	3786	server setting (RESET)	RESET enable_seqscan
+join.sql	3788	server setting (SET)	SET enable_seqscan = off
+join.sql	3789	server setting (SET)	SET enable_indexscan = off
+join.sql	3793	DDL: CREATE INDEX	CREATE INDEX ON rescan_bhs (a)
+join.sql	3795	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM rescan_bhs t1 LEFT JOIN rescan_bhs t2 ON t1.a IN (SELECT a FROM re
+join.sql	3801	server setting (RESET)	RESET enable_seqscan
+join.sql	3802	server setting (RESET)	RESET enable_indexscan
+join.sql	3807	DDL: CREATE STATISTICS	CREATE STATISTICS group_tbl_stat (ndistinct) ON a, b FROM group_tbl
+join.sql	3808	maintenance (ANALYZE)	ANALYZE group_tbl
+join.sql	3810	EXPLAIN	EXPLAIN (COSTS OFF) SELECT 1 FROM group_tbl t1 LEFT JOIN (SELECT a c1, COALESCE(a) c2 FROM group_tbl
+join.sql	3818	EXPLAIN	EXPLAIN (COSTS OFF) SELECT t1.unique1 FROM tenk1 t1 LEFT JOIN (SELECT *, 42 AS phv FROM tenk1 t2) ss
+join.sql	3832	EXPLAIN	EXPLAIN (COSTS OFF) SELECT COUNT(*) FROM tenk1 t1, tenk1 t2 WHERE t2.thousand = t1.tenthous OR t2.th
+join.sql	3838	EXPLAIN	EXPLAIN (COSTS OFF) SELECT COUNT(*) FROM onek t1 LEFT JOIN tenk1 t2 ON (t2.thousand = t1.tenthous OR
+window.sql	151	EXPLAIN	explain (costs off) select first_value(max(x)) over (), y from (select unique1 as x, ten+four as y f
+window.sql	278	DDL: CREATE VIEW	CREATE TEMP VIEW v_window AS SELECT i, sum(i) over (order by i rows between 1 preceding and 1 follow
+window.sql	282	needs v_window, made by a statement that is dropped or failed	SELECT * FROM v_window
+window.sql	284	system catalog or pg_* function	SELECT pg_get_viewdef('v_window')
+window.sql	286	DDL: CREATE VIEW	CREATE OR REPLACE TEMP VIEW v_window AS SELECT i, sum(i) over (order by i rows between 1 preceding a
+window.sql	290	needs v_window, made by a statement that is dropped or failed	SELECT * FROM v_window
+window.sql	292	system catalog or pg_* function	SELECT pg_get_viewdef('v_window')
+window.sql	294	DDL: CREATE VIEW	CREATE OR REPLACE TEMP VIEW v_window AS SELECT i, sum(i) over (order by i rows between 1 preceding a
+window.sql	298	needs v_window, made by a statement that is dropped or failed	SELECT * FROM v_window
+window.sql	300	system catalog or pg_* function	SELECT pg_get_viewdef('v_window')
+window.sql	302	DDL: CREATE VIEW	CREATE OR REPLACE TEMP VIEW v_window AS SELECT i, sum(i) over (order by i rows between 1 preceding a
+window.sql	306	needs v_window, made by a statement that is dropped or failed	SELECT * FROM v_window
+window.sql	308	system catalog or pg_* function	SELECT pg_get_viewdef('v_window')
+window.sql	310	DDL: CREATE VIEW	CREATE OR REPLACE TEMP VIEW v_window AS SELECT i, sum(i) over (order by i rows between 1 preceding a
+window.sql	314	needs v_window, made by a statement that is dropped or failed	SELECT * FROM v_window
+window.sql	316	system catalog or pg_* function	SELECT pg_get_viewdef('v_window')
+window.sql	318	DDL: CREATE VIEW	CREATE OR REPLACE TEMP VIEW v_window AS SELECT i, sum(i) over (order by i groups between 1 preceding
+window.sql	321	needs v_window, made by a statement that is dropped or failed	SELECT * FROM v_window
+window.sql	323	system catalog or pg_* function	SELECT pg_get_viewdef('v_window')
+window.sql	325	DDL: DROP VIEW	DROP VIEW v_window
+window.sql	327	DDL: CREATE VIEW	CREATE TEMP VIEW v_window AS SELECT i, min(i) over (order by i range between '1 day' preceding and '
+window.sql	331	system catalog or pg_* function	SELECT pg_get_viewdef('v_window')
+window.sql	510	DDL: CREATE FUNCTION	CREATE FUNCTION unbounded_syntax_test1a(x int) RETURNS TABLE (a int, b int, c int) LANGUAGE SQL BEGI
+window.sql	516	transaction control	END
+window.sql	518	DDL: CREATE FUNCTION	CREATE FUNCTION unbounded_syntax_test1b(x int) RETURNS TABLE (a int, b int, c int) LANGUAGE SQL AS $
+window.sql	527	needs unbounded_syntax_test1a, made by a statement that is dropped or failed	SELECT * FROM unbounded_syntax_test1a(2)
+window.sql	528	needs unbounded_syntax_test1b, made by a statement that is dropped or failed	SELECT * FROM unbounded_syntax_test1b(2)
+window.sql	530	DDL: CREATE FUNCTION	CREATE FUNCTION unbounded_syntax_test2a(unbounded int) RETURNS TABLE (a int, b int, c int) LANGUAGE 
+window.sql	536	transaction control	END
+window.sql	538	DDL: CREATE FUNCTION	CREATE FUNCTION unbounded_syntax_test2b(unbounded int) RETURNS TABLE (a int, b int, c int) LANGUAGE 
+window.sql	547	needs unbounded_syntax_test2a, made by a statement that is dropped or failed	SELECT * FROM unbounded_syntax_test2a(2)
+window.sql	548	needs unbounded_syntax_test2b, made by a statement that is dropped or failed	SELECT * FROM unbounded_syntax_test2b(2)
+window.sql	550	DDL: DROP FUNCTION	DROP FUNCTION unbounded_syntax_test1a, unbounded_syntax_test1b, unbounded_syntax_test2a, unbounded_s
+window.sql	554	DDL: CREATE FUNCTION	CREATE FUNCTION unbounded(x int) RETURNS int LANGUAGE SQL IMMUTABLE RETURN x
+window.sql	560	needs unbounded, made by a statement that is dropped or failed	SELECT sum(unique1) over (rows between unbounded(1) preceding and unbounded(1) following), unique1, 
+window.sql	568	DDL: DROP FUNCTION	DROP FUNCTION unbounded
+window.sql	1063	EXPLAIN	explain (costs off) select f1, sum(f1) over (partition by f1 order by f2 range between 1 preceding a
+window.sql	1080	EXPLAIN	explain (costs off) select f1, sum(f1) over (partition by f1 order by f2 groups between 1 preceding 
+window.sql	1098	not the same answer twice (random)	SELECT rank() OVER (ORDER BY rank() OVER (ORDER BY random()))
+window.sql	1107	not the same answer twice (random)	SELECT * FROM rank() OVER (ORDER BY random())
+window.sql	1109	write other than INSERT (DELETE)	DELETE FROM empsalary WHERE (rank() OVER (ORDER BY random())) > 10
+window.sql	1111	write other than INSERT (DELETE)	DELETE FROM empsalary RETURNING rank() OVER (ORDER BY random())
+window.sql	1140	EXPLAIN	EXPLAIN (COSTS OFF) SELECT empno, depname, row_number() OVER (PARTITION BY depname ORDER BY enroll_d
+window.sql	1159	EXPLAIN	EXPLAIN (COSTS OFF, VERBOSE) SELECT empno, depname, row_number() OVER (PARTITION BY depname ORDER BY
+window.sql	1184	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT depname, sum(salary) OVER (PARTITION BY depname) depsalary
+window.sql	1193	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT depname, sum(salary) OVER (PARTITION BY enroll_date) enrol
+window.sql	1203	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, row_number() OVER (ORDER BY empno) rn FROM empsalar
+window.sql	1230	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, rank() OVER (ORDER BY salary DESC) r FROM e
+window.sql	1246	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, dense_rank() OVER (ORDER BY salary DESC) dr
+window.sql	1262	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(*) OVER (ORDER BY salary DESC) c FROM
+window.sql	1277	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(empno) OVER (ORDER BY salary DESC) c 
+window.sql	1292	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(*) OVER (ORDER BY salary DESC ROWS BE
+window.sql	1300	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(*) OVER () c FROM empsalary) emp WHER
+window.sql	1308	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(*) OVER (ORDER BY salary DESC) c, den
+window.sql	1318	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, depname, row_number() OVER (PARTITION BY depname OR
+window.sql	1336	EXPLAIN	EXPLAIN (COSTS OFF) SELECT empno, depname FROM (SELECT empno, depname, row_number() OVER (PARTITION 
+window.sql	1345	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, depname, salary, count(empno) OVER (PARTITION BY de
+window.sql	1365	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, depname, salary, count(empno) OVER (RANGE BETWEEN C
+window.sql	1375	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, depname, salary, count(empno) OVER (RANGE BETWEEN C
+window.sql	1386	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, depname, salary, count(empno) OVER (ROWS BETWEEN CU
+window.sql	1403	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT *, count(salary) OVER (PARTITION BY depname || '') c1, -- 
+window.sql	1427	EXPLAIN	EXPLAIN (COSTS OFF) SELECT 1 FROM (SELECT ntile(e2.salary) OVER (PARTITION BY e1.depname) AS c FROM 
+window.sql	1436	EXPLAIN	EXPLAIN (COSTS OFF) SELECT 1 FROM (SELECT ntile(s1.x) OVER () AS c FROM (SELECT (SELECT 1) AS x) AS 
+window.sql	1447	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(*) OVER (ORDER BY salary DESC ROWS BE
+window.sql	1457	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(*) OVER (ORDER BY salary) c FROM emps
+window.sql	1467	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(random()) OVER (ORDER BY empno DESC) 
+window.sql	1476	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count((SELECT 1)) OVER (ORDER BY empno DESC
+window.sql	1491	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(*) OVER (ORDER BY salary ROWS BETWEEN
+window.sql	1501	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(*) OVER (ORDER BY salary GROUPS BETWE
+window.sql	1511	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(*) OVER (ORDER BY salary RANGE BETWEE
+window.sql	1520	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(*) FILTER (WHERE salary > 4000) OVER 
+window.sql	1529	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(salary) OVER (ORDER BY salary ROWS BE
+window.sql	1538	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(*) OVER (ORDER BY salary ROWS BETWEEN
+window.sql	1547	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(*) OVER (ORDER BY salary ROWS BETWEEN
+window.sql	1556	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(*) OVER (ORDER BY salary GROUPS BETWE
+window.sql	1565	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT empno, salary, count(*) OVER (ORDER BY salary GROUPS BETWE
+window.sql	1575	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT depname, sum(salary) OVER (PARTITION BY depname order by e
+window.sql	1585	EXPLAIN	EXPLAIN (COSTS OFF) SELECT empno, enroll_date, depname, sum(salary) OVER (PARTITION BY depname order
+window.sql	1596	EXPLAIN	EXPLAIN (COSTS OFF) SELECT empno, enroll_date, depname, sum(salary) OVER (PARTITION BY depname order
+window.sql	1605	server setting (SET)	SET enable_hashagg TO off
+window.sql	1609	EXPLAIN	EXPLAIN (COSTS OFF) SELECT DISTINCT empno, enroll_date, depname, sum(salary) OVER (PARTITION BY depn
+window.sql	1621	EXPLAIN	EXPLAIN (COSTS OFF) SELECT DISTINCT empno, enroll_date, depname, sum(salary) OVER (PARTITION BY depn
+window.sql	1631	server setting (RESET)	RESET enable_hashagg
+window.sql	1634	EXPLAIN	EXPLAIN (COSTS OFF) SELECT lead(1) OVER (PARTITION BY depname ORDER BY salary, enroll_date), lag(1) 
+window.sql	1641	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT depname, empno, salary, enroll_date, row_number() OVER (PA
+window.sql	1666	DDL: CREATE FUNCTION	CREATE FUNCTION nth_value_def(val anyelement, n integer = 1) RETURNS anyelement LANGUAGE internal WI
+window.sql	1669	needs nth_value_def, made by a statement that is dropped or failed	SELECT nth_value_def(n := 2, val := ten) OVER (PARTITION BY four), ten, four FROM (SELECT * FROM ten
+window.sql	1672	needs nth_value_def, made by a statement that is dropped or failed	SELECT nth_value_def(ten) OVER (PARTITION BY four), ten, four FROM (SELECT * FROM tenk1 WHERE unique
+window.sql	1682	DDL: CREATE FUNCTION	CREATE FUNCTION logging_sfunc_nonstrict(text, anyelement) RETURNS text AS $$ SELECT COALESCE($1, '')
+window.sql	1686	DDL: CREATE FUNCTION	CREATE FUNCTION logging_msfunc_nonstrict(text, anyelement) RETURNS text AS $$ SELECT COALESCE($1, ''
+window.sql	1690	DDL: CREATE FUNCTION	CREATE FUNCTION logging_minvfunc_nonstrict(text, anyelement) RETURNS text AS $$ SELECT $1 || '-' || 
+window.sql	1694	DDL: CREATE AGGREGATE	CREATE AGGREGATE logging_agg_nonstrict (anyelement) ( stype = text, sfunc = logging_sfunc_nonstrict,
+window.sql	1703	DDL: CREATE AGGREGATE	CREATE AGGREGATE logging_agg_nonstrict_initcond (anyelement) ( stype = text, sfunc = logging_sfunc_n
+window.sql	1714	DDL: CREATE FUNCTION	CREATE FUNCTION logging_sfunc_strict(text, anyelement) RETURNS text AS $$ SELECT $1 || '*' || quote_
+window.sql	1718	DDL: CREATE FUNCTION	CREATE FUNCTION logging_msfunc_strict(text, anyelement) RETURNS text AS $$ SELECT $1 || '+' || quote
+window.sql	1722	DDL: CREATE FUNCTION	CREATE FUNCTION logging_minvfunc_strict(text, anyelement) RETURNS text AS $$ SELECT $1 || '-' || quo
+window.sql	1726	DDL: CREATE AGGREGATE	CREATE AGGREGATE logging_agg_strict (text) ( stype = text, sfunc = logging_sfunc_strict, mstype = te
+window.sql	1735	DDL: CREATE AGGREGATE	CREATE AGGREGATE logging_agg_strict_initcond (anyelement) ( stype = text, sfunc = logging_sfunc_stri
+window.sql	1747	needs logging_agg_nonstrict, made by a statement that is dropped or failed	SELECT p::text || ',' || i::text || ':' || COALESCE(v::text, 'NULL') AS row, logging_agg_nonstrict(v
+window.sql	1768	needs logging_agg_nonstrict, made by a statement that is dropped or failed	SELECT p::text || ',' || i::text || ':' || CASE WHEN f THEN COALESCE(v::text, 'NULL') ELSE '-' END a
+window.sql	1790	not the same answer twice (random)	SELECT i::text || ':' || COALESCE(v::text, 'NULL') as row, logging_agg_strict(v::text) over wnd as i
+window.sql	1804	not the same answer twice (random)	SELECT i::text || ':' || COALESCE(v::text, 'NULL') as row, logging_agg_strict(v::text) filter(where 
+window.sql	1819	needs logging_agg_strict, made by a statement that is dropped or failed	SELECT logging_agg_strict(v::text) OVER wnd FROM (VALUES (1, 'a'), (2, 'b'), (3, 'c') ) AS t(i, v) W
+window.sql	1834	DDL: CREATE FUNCTION	CREATE FUNCTION sum_int_randrestart_minvfunc(int4, int4) RETURNS int4 AS $$ SELECT CASE WHEN random(
+window.sql	1838	DDL: CREATE AGGREGATE	CREATE AGGREGATE sum_int_randomrestart (int4) ( stype = int4, sfunc = int4pl, mstype = int4, msfunc 
+window.sql	1847	not the same answer twice (random)	WITH vs AS ( SELECT i, (random() * 100)::int4 AS v FROM generate_series(1, 100) AS i ), sum_followin
+window.sql	1905	not the same answer twice (now)	SELECT x, avg(x) OVER(ROWS BETWEEN CURRENT ROW AND 2 FOLLOWING) FROM (VALUES (NULL::interval), ('3 d
+window.sql	1913	not the same answer twice (now)	SELECT x, sum(x) OVER(ROWS BETWEEN CURRENT ROW AND 2 FOLLOWING) FROM (VALUES (NULL::interval), ('3 d
+window.sql	2052	EXPLAIN	EXPLAIN (COSTS OFF) SELECT COUNT(*) OVER (ORDER BY t1.unique1) FROM tenk1 t1 INNER JOIN tenk1 t2 ON 
+window.sql	2060	EXPLAIN	EXPLAIN (COSTS OFF) SELECT COUNT(*) OVER () FROM tenk1 t1 INNER JOIN tenk1 t2 ON t1.unique1 = t2.ten
+window.sql	2068	EXPLAIN	EXPLAIN (COSTS OFF) SELECT COUNT(*) OVER (ORDER BY t1.unique1 ROWS BETWEEN UNBOUNDED PRECEDING AND U
+window.sql	2075	EXPLAIN	EXPLAIN (COSTS OFF) SELECT COUNT(*) OVER (ORDER BY t1.unique1 ROWS BETWEEN UNBOUNDED PRECEDING AND 1
+window.sql	2089	DDL: CREATE FUNCTION	CREATE FUNCTION pg_temp.f(group_size BIGINT) RETURNS SETOF integer[] AS $$ SELECT array_agg(s) OVER 
+window.sql	2096	EXPLAIN	EXPLAIN (costs off) SELECT * FROM pg_temp.f(2)
+window.sql	2097	system catalog or pg_* function	SELECT * FROM pg_temp.f(2)
+numeric.sql	23	transaction control	BEGIN TRANSACTION
+numeric.sql	424	transaction control	COMMIT TRANSACTION
+numeric.sql	425	transaction control	BEGIN TRANSACTION
+numeric.sql	436	transaction control	COMMIT TRANSACTION
+numeric.sql	437	transaction control	BEGIN TRANSACTION
+numeric.sql	448	transaction control	COMMIT TRANSACTION
+numeric.sql	449	transaction control	BEGIN TRANSACTION
+numeric.sql	460	transaction control	COMMIT TRANSACTION
+numeric.sql	461	transaction control	BEGIN TRANSACTION
+numeric.sql	472	transaction control	COMMIT TRANSACTION
+numeric.sql	473	transaction control	BEGIN TRANSACTION
+numeric.sql	484	transaction control	COMMIT TRANSACTION
+numeric.sql	490	DDL: CREATE INDEX	CREATE UNIQUE INDEX num_exp_add_idx ON num_exp_add (id1, id2)
+numeric.sql	491	DDL: CREATE INDEX	CREATE UNIQUE INDEX num_exp_sub_idx ON num_exp_sub (id1, id2)
+numeric.sql	492	DDL: CREATE INDEX	CREATE UNIQUE INDEX num_exp_div_idx ON num_exp_div (id1, id2)
+numeric.sql	493	DDL: CREATE INDEX	CREATE UNIQUE INDEX num_exp_mul_idx ON num_exp_mul (id1, id2)
+numeric.sql	494	DDL: CREATE INDEX	CREATE UNIQUE INDEX num_exp_sqrt_idx ON num_exp_sqrt (id)
+numeric.sql	495	DDL: CREATE INDEX	CREATE UNIQUE INDEX num_exp_ln_idx ON num_exp_ln (id)
+numeric.sql	496	DDL: CREATE INDEX	CREATE UNIQUE INDEX num_exp_log10_idx ON num_exp_log10 (id)
+numeric.sql	497	DDL: CREATE INDEX	CREATE UNIQUE INDEX num_exp_power_10_ln_idx ON num_exp_power_10_ln (id)
+numeric.sql	499	maintenance (VACUUM)	VACUUM ANALYZE num_exp_add
+numeric.sql	500	maintenance (VACUUM)	VACUUM ANALYZE num_exp_sub
+numeric.sql	501	maintenance (VACUUM)	VACUUM ANALYZE num_exp_div
+numeric.sql	502	maintenance (VACUUM)	VACUUM ANALYZE num_exp_mul
+numeric.sql	503	maintenance (VACUUM)	VACUUM ANALYZE num_exp_sqrt
+numeric.sql	504	maintenance (VACUUM)	VACUUM ANALYZE num_exp_ln
+numeric.sql	505	maintenance (VACUUM)	VACUUM ANALYZE num_exp_log10
+numeric.sql	506	maintenance (VACUUM)	VACUUM ANALYZE num_exp_power_10_ln
+numeric.sql	515	write other than INSERT (DELETE)	DELETE FROM num_result
+numeric.sql	523	write other than INSERT (DELETE)	DELETE FROM num_result
+numeric.sql	534	write other than INSERT (DELETE)	DELETE FROM num_result
+numeric.sql	542	write other than INSERT (DELETE)	DELETE FROM num_result
+numeric.sql	553	write other than INSERT (DELETE)	DELETE FROM num_result
+numeric.sql	561	write other than INSERT (DELETE)	DELETE FROM num_result
+numeric.sql	572	write other than INSERT (DELETE)	DELETE FROM num_result
+numeric.sql	581	write other than INSERT (DELETE)	DELETE FROM num_result
+numeric.sql	593	write other than INSERT (DELETE)	DELETE FROM num_result
+numeric.sql	604	write other than INSERT (DELETE)	DELETE FROM num_result
+numeric.sql	616	write other than INSERT (DELETE)	DELETE FROM num_result
+numeric.sql	628	write other than INSERT (DELETE)	DELETE FROM num_result
+numeric.sql	901	write other than INSERT (UPDATE)	UPDATE width_bucket_test SET operand_f8 = operand_num::float8
+numeric.sql	1064	server setting (SET)	SET lc_numeric = 'C'
+numeric.sql	1121	server setting (RESET)	RESET lc_numeric
+numeric.sql	1187	system catalog or pg_* function	SELECT pg_input_is_valid('34.5', 'numeric')
+numeric.sql	1188	system catalog or pg_* function	SELECT pg_input_is_valid('34xyz', 'numeric')
+numeric.sql	1189	system catalog or pg_* function	SELECT pg_input_is_valid('1e400000', 'numeric')
+numeric.sql	1190	system catalog or pg_* function	SELECT * FROM pg_input_error_info('1e400000', 'numeric')
+numeric.sql	1191	system catalog or pg_* function	SELECT pg_input_is_valid('1234.567', 'numeric(8,4)')
+numeric.sql	1192	system catalog or pg_* function	SELECT pg_input_is_valid('1234.567', 'numeric(7,4)')
+numeric.sql	1193	system catalog or pg_* function	SELECT * FROM pg_input_error_info('1234.567', 'numeric(7,4)')
+numeric.sql	1194	system catalog or pg_* function	SELECT * FROM pg_input_error_info('0x1234.567', 'numeric')
+numeric.sql	1207	psql command \d	\d num_typemod_test
+numeric.sql	1510	transaction control	BEGIN
+numeric.sql	1511	DDL: ALTER TABLE	ALTER TABLE num_variance SET (parallel_workers = 4)
+numeric.sql	1512	server setting (SET)	SET LOCAL parallel_setup_cost = 0
+numeric.sql	1513	server setting (SET)	SET LOCAL max_parallel_workers_per_gather = 4
+numeric.sql	1515	transaction control	ROLLBACK
+numeric.sql	1518	write other than INSERT (DELETE)	DELETE FROM num_variance
+numeric.sql	1523	transaction control	BEGIN
+numeric.sql	1524	DDL: ALTER TABLE	ALTER TABLE num_variance SET (parallel_workers = 4)
+numeric.sql	1525	server setting (SET)	SET LOCAL parallel_setup_cost = 0
+numeric.sql	1526	server setting (SET)	SET LOCAL max_parallel_workers_per_gather = 4
+numeric.sql	1528	transaction control	ROLLBACK
+numeric.sql	1577	system catalog or pg_* function	SELECT pg_lsn(23783416::numeric)
+numeric.sql	1578	system catalog or pg_* function	SELECT pg_lsn(0::numeric)
+numeric.sql	1579	system catalog or pg_* function	SELECT pg_lsn(18446744073709551615::numeric)
+numeric.sql	1580	system catalog or pg_* function	SELECT pg_lsn(-1::numeric)
+numeric.sql	1581	system catalog or pg_* function	SELECT pg_lsn(18446744073709551616::numeric)
+numeric.sql	1582	system catalog or pg_* function	SELECT pg_lsn('NaN'::numeric)
+strings.sql	20	server setting (SET)	SET standard_conforming_strings TO on
+strings.sql	53	server setting (SET)	SET standard_conforming_strings TO off
+strings.sql	55	written for standard_conforming_strings = off	SELECT U&'d\0061t\+000061' AS U&"d\0061t\+000061"
+strings.sql	56	written for standard_conforming_strings = off	SELECT U&'d!0061t\+000061' UESCAPE '!' AS U&"d*0061t\+000061" UESCAPE '*'
+strings.sql	58	written for standard_conforming_strings = off	SELECT U&' \' UESCAPE '!' AS "tricky"
+strings.sql	59	written for standard_conforming_strings = off	SELECT 'tricky' AS U&"\" UESCAPE '!'
+strings.sql	61	written for standard_conforming_strings = off	SELECT U&'wrong: \061'
+strings.sql	62	written for standard_conforming_strings = off	SELECT U&'wrong: \+0061'
+strings.sql	65	server setting (RESET)	RESET standard_conforming_strings
+strings.sql	68	server setting (SET)	SET bytea_output TO hex
+strings.sql	84	server setting (SET)	SET bytea_output TO escape
+strings.sql	93	system catalog or pg_* function	SELECT pg_input_is_valid(E'\\xDeAdBeE', 'bytea')
+strings.sql	94	system catalog or pg_* function	SELECT * FROM pg_input_error_info(E'\\xDeAdBeE', 'bytea')
+strings.sql	95	system catalog or pg_* function	SELECT * FROM pg_input_error_info(E'\\xDeAdBeEx', 'bytea')
+strings.sql	96	system catalog or pg_* function	SELECT * FROM pg_input_error_info(E'foo\\99bar', 'bytea')
+strings.sql	203	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM TEXT_TBL WHERE f1 SIMILAR TO '_[_[:alpha:]_]_'
+strings.sql	205	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM TEXT_TBL WHERE f1 SIMILAR TO '%[%[:alnum:]%]%'
+strings.sql	207	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM TEXT_TBL WHERE f1 SIMILAR TO '.[.[:alnum:].].'
+strings.sql	209	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM TEXT_TBL WHERE f1 SIMILAR TO '$[$[:alnum:]$]$'
+strings.sql	211	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM TEXT_TBL WHERE f1 SIMILAR TO '()[([:alnum:](]()'
+strings.sql	213	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM TEXT_TBL WHERE f1 SIMILAR TO '^[^[:alnum:]^[^^][[^^]][\^][[\^]]\^]
+strings.sql	215	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM TEXT_TBL WHERE f1 SIMILAR TO '[]%][^]%][^%]%'
+strings.sql	218	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM TEXT_TBL WHERE f1 SIMILAR TO '[^^]^'
+strings.sql	221	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM TEXT_TBL WHERE f1 SIMILAR TO '[|a]%' ESCAPE '|'
+strings.sql	324	psql command \pset	\pset null '\\N'
+strings.sql	386	psql command \pset	\pset null ''
+strings.sql	568	DDL: ALTER TABLE	alter table toasttest alter column f1 set storage external
+strings.sql	587	write other than INSERT (TRUNCATE)	TRUNCATE TABLE toasttest
+strings.sql	593	system catalog or pg_* function	SELECT pg_relation_size(reltoastrelid) = 0 AS is_empty FROM pg_class where relname = 'toasttest'
+strings.sql	596	write other than INSERT (TRUNCATE)	TRUNCATE TABLE toasttest
+strings.sql	597	DDL: ALTER TABLE	ALTER TABLE toasttest set (toast_tuple_target = 4080)
+strings.sql	603	system catalog or pg_* function	SELECT pg_relation_size(reltoastrelid) = 0 AS is_empty FROM pg_class where relname = 'toasttest'
+strings.sql	620	DDL: ALTER TABLE	alter table toasttest alter column f1 set storage external
+strings.sql	741	server setting (SET)	SET bytea_output TO hex
+strings.sql	774	a value with a tab or a line break (the golden format has neither)	SELECT encode(('\x' || repeat('1234567890abcdef0001', 7))::bytea, 'base64')
+strings.sql	824	server setting (SET)	set escape_string_warning = off
+strings.sql	825	server setting (SET)	set standard_conforming_strings = off
+strings.sql	827	server setting (SHOW)	show escape_string_warning
+strings.sql	828	server setting (SHOW)	show standard_conforming_strings
+strings.sql	830	server setting (SET)	set escape_string_warning = on
+strings.sql	831	server setting (SET)	set standard_conforming_strings = on
+strings.sql	833	server setting (SHOW)	show escape_string_warning
+strings.sql	834	server setting (SHOW)	show standard_conforming_strings
+strings.sql	838	server setting (SET)	set standard_conforming_strings = off
+strings.sql	840	written for standard_conforming_strings = off	select 'a\\bcd' as f1, 'a\\b\'cd' as f2, 'a\\b\'''cd' as f3, 'abcd\\' as f4, 'ab\\\'cd' as f5, '\\\\
+strings.sql	842	server setting (SET)	set escape_string_warning = off
+strings.sql	843	server setting (SET)	set standard_conforming_strings = on
+strings.sql	847	server setting (SET)	set standard_conforming_strings = off
+strings.sql	849	written for standard_conforming_strings = off	select 'a\\bcd' as f1, 'a\\b\'cd' as f2, 'a\\b\'''cd' as f3, 'abcd\\' as f4, 'ab\\\'cd' as f5, '\\\\
+strings.sql	851	server setting (RESET)	reset standard_conforming_strings
+strings.sql	857	server setting (SET)	SET bytea_output TO escape
+case.sql	62	not the same answer twice (random)	SELECT '7' AS "None", CASE WHEN random() < 0 THEN 1 END AS "NULL on no matches"
+case.sql	142	EXPLAIN	explain (costs off) SELECT * FROM CASE_TBL WHERE NULLIF(1, 2) = 2
+case.sql	145	EXPLAIN	explain (costs off) SELECT * FROM CASE_TBL WHERE NULLIF(1, 1) IS NOT NULL
+case.sql	148	EXPLAIN	explain (costs off) SELECT * FROM CASE_TBL WHERE NULLIF(1, null) = 2
+case.sql	155	write other than INSERT (UPDATE)	UPDATE CASE_TBL SET i = CASE WHEN i >= 3 THEN (- i) ELSE (2 * i) END
+case.sql	161	write other than INSERT (UPDATE)	UPDATE CASE_TBL SET i = CASE WHEN i >= 2 THEN (2 * i) ELSE (3 * i) END
+case.sql	167	write other than INSERT (UPDATE)	UPDATE CASE_TBL SET i = CASE WHEN b.i >= 2 THEN (2 * j) ELSE (3 * j) END FROM CASE2_TBL b WHERE j = 
+case.sql	188	transaction control	BEGIN
+case.sql	190	DDL: CREATE FUNCTION	CREATE FUNCTION vol(text) returns text as 'begin return $1; end' language plpgsql volatile
+case.sql	193	needs vol, made by a statement that is dropped or failed	SELECT CASE (CASE vol('bar') WHEN 'foo' THEN 'it was foo!' WHEN vol(null) THEN 'null input' WHEN 'ba
+case.sql	204	DDL: CREATE DOMAIN	CREATE DOMAIN foodomain AS text
+case.sql	206	DDL: CREATE FUNCTION	CREATE FUNCTION volfoo(text) returns foodomain as 'begin return $1::foodomain; end' language plpgsql
+case.sql	209	DDL: CREATE FUNCTION	CREATE FUNCTION inline_eq(foodomain, foodomain) returns boolean as 'SELECT CASE $2::text WHEN $1::te
+case.sql	212	DDL: CREATE OPERATOR	CREATE OPERATOR = (procedure = inline_eq, leftarg = foodomain, rightarg = foodomain)
+case.sql	215	needs volfoo, made by a statement that is dropped or failed	SELECT CASE volfoo('bar') WHEN 'foo'::foodomain THEN 'is foo' ELSE 'is not foo' END
+case.sql	217	transaction control	ROLLBACK
+case.sql	222	transaction control	BEGIN
+case.sql	224	DDL: CREATE DOMAIN	CREATE DOMAIN arrdomain AS int[]
+case.sql	226	DDL: CREATE FUNCTION	CREATE FUNCTION make_ad(int,int) returns arrdomain as 'declare x arrdomain; begin x := array[$1,$2];
+case.sql	233	DDL: CREATE FUNCTION	CREATE FUNCTION ad_eq(arrdomain, arrdomain) returns boolean as 'begin return array_eq($1, $2); end' 
+case.sql	236	DDL: CREATE OPERATOR	CREATE OPERATOR = (procedure = ad_eq, leftarg = arrdomain, rightarg = arrdomain)
+case.sql	239	needs make_ad, made by a statement that is dropped or failed	SELECT CASE make_ad(1,2) WHEN array[2,4]::arrdomain THEN 'wrong' WHEN array[2,5]::arrdomain THEN 'st
+case.sql	248	needs make_ad, made by a statement that is dropped or failed	SELECT NULLIF(make_ad(1,2), array[2,3]::arrdomain)
+case.sql	250	transaction control	ROLLBACK
+case.sql	253	transaction control	BEGIN
+case.sql	255	DDL: CREATE TYPE	CREATE TYPE casetestenum AS ENUM ('e', 'f', 'g')
+case.sql	257	needs casetestenum, made by a statement that is dropped or failed	SELECT CASE 'foo'::text WHEN 'foo' THEN ARRAY['a', 'b', 'c', 'd'] || enum_range(NULL::casetestenum):
+case.sql	263	transaction control	ROLLBACK
+union.sql	113	row locking (FOR UPDATE/SHARE)	SELECT q1 FROM int8_tbl EXCEPT ALL SELECT q1 FROM int8_tbl FOR NO KEY UPDATE
+union.sql	123	server setting (SET)	set enable_hashagg to on
+union.sql	125	EXPLAIN	explain (costs off) select count(*) from ( select unique1 from tenk1 union select fivethous from ten
+union.sql	131	EXPLAIN	explain (costs off) select count(*) from ( select unique1 from tenk1 intersect select fivethous from
+union.sql	138	server setting (SET)	set enable_indexscan to off
+union.sql	140	EXPLAIN	explain (costs off) select unique1 from tenk1 except select unique2 from tenk1 where unique2 != 10
+union.sql	144	server setting (RESET)	reset enable_indexscan
+union.sql	147	EXPLAIN	explain (costs off) select * from int8_tbl intersect select q2, q1 from int8_tbl order by 1, 2
+union.sql	152	server setting (SET)	set enable_hashagg to off
+union.sql	154	EXPLAIN	explain (costs off) select count(*) from ( select unique1 from tenk1 union select fivethous from ten
+union.sql	160	EXPLAIN	explain (costs off) select count(*) from ( select unique1 from tenk1 intersect select fivethous from
+union.sql	166	EXPLAIN	explain (costs off) select unique1 from tenk1 except select unique2 from tenk1 where unique2 != 10
+union.sql	170	EXPLAIN	explain (costs off) select f1 from int4_tbl union all (select unique1 from tenk1 union select unique
+union.sql	174	server setting (RESET)	reset enable_hashagg
+union.sql	177	server setting (SET)	set enable_hashagg to on
+union.sql	179	EXPLAIN	explain (costs off) select x from (values ('11'::varbit), ('10'::varbit)) _(x) union select x from (
+union.sql	182	server setting (SET)	set enable_hashagg to off
+union.sql	184	EXPLAIN	explain (costs off) select x from (values ('11'::varbit), ('10'::varbit)) _(x) union select x from (
+union.sql	187	server setting (RESET)	reset enable_hashagg
+union.sql	190	server setting (SET)	set enable_hashagg to on
+union.sql	192	EXPLAIN	explain (costs off) select x from (values (array[1, 2]), (array[1, 3])) _(x) union select x from (va
+union.sql	195	EXPLAIN	explain (costs off) select x from (values (array[1, 2]), (array[1, 3])) _(x) intersect select x from
+union.sql	198	EXPLAIN	explain (costs off) select x from (values (array[1, 2]), (array[1, 3])) _(x) except select x from (v
+union.sql	203	EXPLAIN	explain (costs off) select x from (values (array['10'::varbit]), (array['11'::varbit])) _(x) union s
+union.sql	207	server setting (SET)	set enable_hashagg to off
+union.sql	209	EXPLAIN	explain (costs off) select x from (values (array[1, 2]), (array[1, 3])) _(x) union select x from (va
+union.sql	212	EXPLAIN	explain (costs off) select x from (values (array[1, 2]), (array[1, 3])) _(x) intersect select x from
+union.sql	215	EXPLAIN	explain (costs off) select x from (values (array[1, 2]), (array[1, 3])) _(x) except select x from (v
+union.sql	219	server setting (RESET)	reset enable_hashagg
+union.sql	222	server setting (SET)	set enable_hashagg to on
+union.sql	224	EXPLAIN	explain (costs off) select x from (values (row(1, 2)), (row(1, 3))) _(x) union select x from (values
+union.sql	227	EXPLAIN	explain (costs off) select x from (values (row(1, 2)), (row(1, 3))) _(x) intersect select x from (va
+union.sql	230	EXPLAIN	explain (costs off) select x from (values (row(1, 2)), (row(1, 3))) _(x) except select x from (value
+union.sql	238	EXPLAIN	explain (costs off) select x from (values (row('10'::varbit)), (row('11'::varbit))) _(x) union selec
+union.sql	244	DDL: CREATE TYPE	create type ct1 as (f1 varbit)
+union.sql	245	EXPLAIN	explain (costs off) select x from (values (row('10'::varbit)::ct1), (row('11'::varbit)::ct1)) _(x) u
+union.sql	247	needs ct1, made by a statement that is dropped or failed	select x from (values (row('10'::varbit)::ct1), (row('11'::varbit)::ct1)) _(x) union select x from (
+union.sql	248	DDL: DROP TYPE	drop type ct1
+union.sql	250	server setting (SET)	set enable_hashagg to off
+union.sql	252	EXPLAIN	explain (costs off) select x from (values (row(1, 2)), (row(1, 3))) _(x) union select x from (values
+union.sql	255	EXPLAIN	explain (costs off) select x from (values (row(1, 2)), (row(1, 3))) _(x) intersect select x from (va
+union.sql	258	EXPLAIN	explain (costs off) select x from (values (row(1, 2)), (row(1, 3))) _(x) except select x from (value
+union.sql	266	EXPLAIN	explain (costs off) select '123'::xid union select '123'::xid
+union.sql	268	server setting (RESET)	reset enable_hashagg
+union.sql	318	result without columns	select union select
+union.sql	319	result without columns	select intersect select
+union.sql	320	result without columns	select except select
+union.sql	323	server setting (SET)	set enable_hashagg = true
+union.sql	324	server setting (SET)	set enable_sort = false
+union.sql	329	EXPLAIN	explain (costs off) select from generate_series(1,5) intersect select from generate_series(1,3)
+union.sql	332	result without columns	select from generate_series(1,5) union all select from generate_series(1,3)
+union.sql	333	result without columns	select from generate_series(1,5) intersect select from generate_series(1,3)
+union.sql	334	result without columns	select from generate_series(1,5) intersect all select from generate_series(1,3)
+union.sql	335	result without columns	select from generate_series(1,5) except select from generate_series(1,3)
+union.sql	336	result without columns	select from generate_series(1,5) except all select from generate_series(1,3)
+union.sql	339	server setting (SET)	set enable_hashagg = false
+union.sql	340	server setting (SET)	set enable_sort = true
+union.sql	342	EXPLAIN	explain (costs off) select from generate_series(1,5) union select from generate_series(1,3)
+union.sql	344	EXPLAIN	explain (costs off) select from generate_series(1,5) intersect select from generate_series(1,3)
+union.sql	347	result without columns	select from generate_series(1,5) union select from generate_series(1,3)
+union.sql	348	result without columns	select from generate_series(1,5) union all select from generate_series(1,3)
+union.sql	349	result without columns	select from generate_series(1,5) intersect select from generate_series(1,3)
+union.sql	350	result without columns	select from generate_series(1,5) intersect all select from generate_series(1,3)
+union.sql	351	result without columns	select from generate_series(1,5) except select from generate_series(1,3)
+union.sql	352	result without columns	select from generate_series(1,5) except all select from generate_series(1,3)
+union.sql	358	result without columns	with cte as materialized (select s from generate_series(1,5) s) select from cte union select from ct
+union.sql	362	result without columns	with cte as not materialized (select s from generate_series(1,5) s) select from cte union select fro
+union.sql	365	server setting (RESET)	reset enable_hashagg
+union.sql	366	server setting (RESET)	reset enable_sort
+union.sql	388	DDL: CREATE INDEX	CREATE INDEX t1_ab_idx on t1 ((a || b))
+union.sql	393	server setting (SET)	set enable_seqscan = off
+union.sql	394	server setting (SET)	set enable_indexscan = on
+union.sql	395	server setting (SET)	set enable_bitmapscan = off
+union.sql	396	server setting (SET)	set enable_sort = off
+union.sql	398	EXPLAIN	explain (costs off) SELECT * FROM (SELECT a || b AS ab FROM t1 UNION ALL SELECT * FROM t2) t WHERE a
+union.sql	405	EXPLAIN	explain (costs off) SELECT * FROM (SELECT a || b AS ab FROM t1 UNION SELECT * FROM t2) t WHERE ab = 
+union.sql	418	DDL: ALTER TABLE	ALTER TABLE t1c INHERIT t1
+union.sql	419	table inheritance, partitioning or storage options	CREATE TEMP TABLE t2c (primary key (ab)) INHERITS (t2)
+union.sql	421	needs t2c, made by a statement that is dropped or failed	INSERT INTO t2c VALUES ('vw'), ('cd'), ('mn'), ('ef')
+union.sql	422	DDL: CREATE INDEX	CREATE INDEX t1c_ab_idx on t1c ((a || b))
+union.sql	424	server setting (SET)	set enable_seqscan = on
+union.sql	425	server setting (SET)	set enable_indexonlyscan = off
+union.sql	427	EXPLAIN	explain (costs off) SELECT * FROM (SELECT a || b AS ab FROM t1 UNION ALL SELECT ab FROM t2) t ORDER 
+union.sql	440	server setting (RESET)	reset enable_seqscan
+union.sql	441	server setting (RESET)	reset enable_indexscan
+union.sql	442	server setting (RESET)	reset enable_bitmapscan
+union.sql	443	server setting (RESET)	reset enable_sort
+union.sql	449	table inheritance, partitioning or storage options	create table events_child () inherits (events)
+union.sql	451	EXPLAIN	explain (costs off) select event_id from (select event_id from events union all select event_id from
+union.sql	458	needs events_child, made by a statement that is dropped or failed	drop table events_child, events, other_events
+union.sql	460	server setting (RESET)	reset enable_indexonlyscan
+union.sql	463	EXPLAIN	explain (costs off) SELECT * FROM (SELECT 1 AS t, * FROM tenk1 a UNION ALL SELECT 2 AS t, * FROM ten
+union.sql	471	EXPLAIN	explain (costs off) SELECT * FROM (SELECT 1 AS t, 2 AS x UNION SELECT 2 AS t, 4 AS x) ss WHERE x < 4
+union.sql	486	EXPLAIN	explain (costs off) SELECT * FROM (SELECT 1 AS t, generate_series(1,10) AS x UNION SELECT 2 AS t, 4 
+union.sql	501	EXPLAIN	explain (costs off) SELECT * FROM (SELECT 1 AS t, (random()*3)::int AS x UNION SELECT 2 AS t, 4 AS x
+union.sql	509	not the same answer twice (random)	SELECT * FROM (SELECT 1 AS t, (random()*3)::int AS x UNION SELECT 2 AS t, 4 AS x) ss WHERE x > 3 ORD
+union.sql	518	EXPLAIN	explain (costs off) select distinct q1 from (select distinct * from int8_tbl i81 union all select di
+union.sql	531	EXPLAIN	explain (costs off) select distinct q1 from (select distinct * from int8_tbl i81 union all select di
+union.sql	546	DDL: CREATE FUNCTION	create function expensivefunc(int) returns int language plpgsql immutable strict cost 10000 as $$beg
+union.sql	551	DDL: CREATE INDEX	create index t3i on t3 (expensivefunc(x))
+union.sql	552	maintenance (ANALYZE)	analyze t3
+union.sql	554	EXPLAIN	explain (costs off) select * from (select * from t3 a union all select * from t3 b) ss join int4_tbl
+union.sql	558	needs expensivefunc, made by a statement that is dropped or failed	select * from (select * from t3 a union all select * from t3 b) ss join int4_tbl on f1 = expensivefu
+union.sql	563	DDL: DROP FUNCTION	drop function expensivefunc(int)
+union.sql	566	EXPLAIN	explain (costs off) select * from (select *, 0 as x from int8_tbl a union all select *, 1 as x from 
+union.sql	583	EXPLAIN	explain (costs off) select t1.unique1 from tenk1 t1 inner join tenk2 t2 on t1.tenthous = t2.tenthous
+union.sql	590	EXPLAIN	explain (costs off) select * from tenk1 t1 left join lateral (select t1.tenthous from tenk2 t2 union
+union.sql	597	EXPLAIN	explain (verbose, costs off) select null::int[] union all select null::int[] union all select null::
+subselect.sql	87	EXPLAIN	EXPLAIN (VERBOSE, COSTS OFF) SELECT ROW(1, 2) = (SELECT f1, f2) AS eq FROM SUBSELECT_TBL
+subselect.sql	92	EXPLAIN	EXPLAIN (VERBOSE, COSTS OFF) SELECT ROW(1, 2) = (SELECT 3, 4) AS eq FROM SUBSELECT_TBL
+subselect.sql	101	needs road, made by a statement that is dropped or failed	SELECT count FROM (SELECT COUNT(DISTINCT name) FROM road)
+subselect.sql	102	needs road, made by a statement that is dropped or failed	SELECT COUNT(*) FROM (SELECT DISTINCT name FROM road)
+subselect.sql	106	DDL: CREATE VIEW	CREATE VIEW view_unnamed_ss AS SELECT * FROM (SELECT * FROM (SELECT abs(f1) AS a1 FROM int4_tbl)), (
+subselect.sql	111	needs view_unnamed_ss, made by a statement that is dropped or failed	SELECT * FROM view_unnamed_ss
+subselect.sql	113	psql command \sv	\sv view_unnamed_ss
+subselect.sql	115	DDL: DROP VIEW	DROP VIEW view_unnamed_ss
+subselect.sql	119	DDL: CREATE VIEW	CREATE VIEW view_unnamed_ss_locking AS SELECT * FROM (SELECT * FROM int4_tbl), int8_tbl AS unnamed_s
+subselect.sql	124	psql command \sv	\sv view_unnamed_ss_locking
+subselect.sql	126	DDL: DROP VIEW	DROP VIEW view_unnamed_ss_locking
+subselect.sql	142	system catalog or pg_* function	SELECT *, pg_typeof(f1) FROM (SELECT 'foo' AS f1 FROM generate_series(1,3)) ss ORDER BY 1
+subselect.sql	147	EXPLAIN	explain (verbose, costs off) select '42' union all select '43'
+subselect.sql	148	EXPLAIN	explain (verbose, costs off) select '42' union all select 43
+subselect.sql	151	EXPLAIN	explain (verbose, costs off) select 1 = all (select (select 1))
+subselect.sql	158	EXPLAIN	explain (costs off) select * from int4_tbl o where exists (select 1 from int4_tbl i where i.f1=o.f1 
+subselect.sql	161	EXPLAIN	explain (costs off) select * from int4_tbl o where not exists (select 1 from int4_tbl i where i.f1=o
+subselect.sql	164	EXPLAIN	explain (costs off) select * from int4_tbl o where exists (select 1 from int4_tbl i where i.f1=o.f1 
+subselect.sql	242	DDL: CREATE VIEW	CREATE VIEW orders_view AS SELECT *, (SELECT CASE WHEN ord.approver_ref=1 THEN '---' ELSE 'Approved'
+subselect.sql	279	needs orders_view, made by a statement that is dropped or failed	SELECT * FROM orders_view
+subselect.sql	300	DDL: CREATE VIEW	create temp view shipped_view as select * from shipped where ttype = 'wt'
+subselect.sql	303	DDL: CREATE RULE	create rule shipped_view_insert as on insert to shipped_view do instead insert into shipped values('
+subselect.sql	308	needs shipped_view, made by a statement that is dropped or failed	insert into shipped_view (ordnum, partnum, value) values (0, 1, (select cost from parts where partnu
+subselect.sql	311	needs shipped_view, made by a statement that is dropped or failed	select * from shipped_view
+subselect.sql	313	DDL: CREATE RULE	create rule shipped_view_update as on update to shipped_view do instead update shipped set partnum =
+subselect.sql	317	write other than INSERT (UPDATE)	update shipped_view set value = 11 from int4_tbl a join int4_tbl b on (a.f1 = (select f1 from int4_t
+subselect.sql	322	needs shipped_view, made by a statement that is dropped or failed	select * from shipped_view
+subselect.sql	419	DDL: CREATE VIEW	create temp view view_a as select * from table_a
+subselect.sql	421	needs view_a, made by a statement that is dropped or failed	select view_a from view_a
+subselect.sql	422	needs view_a, made by a statement that is dropped or failed	select (select view_a) from view_a
+subselect.sql	423	needs view_a, made by a statement that is dropped or failed	select (select (select view_a)) from view_a
+subselect.sql	424	needs view_a, made by a statement that is dropped or failed	select (select (a.*)::text) from view_a a
+subselect.sql	430	EXPLAIN	explain (costs off) select (1 = any(array_agg(f1))) = any (select false) from int4_tbl
+subselect.sql	449	transaction control	begin
+subselect.sql	451	write other than INSERT (DELETE)	delete from road where exists ( select 1 from int4_tbl cross join ( select f1, array(select q1 from 
+subselect.sql	460	transaction control	rollback
+subselect.sql	483	data-modifying WITH	with aa as (select 'int4_tbl' u from int4_tbl limit 1) insert into upsert values (1, 'x'), (999, 'y'
+subselect.sql	526	EXPLAIN	explain (verbose, costs off) select 'foo'::text in (select 'bar'::name union all select 'bar'::name)
+subselect.sql	536	EXPLAIN	explain (verbose, costs off) select row(row(row(1))) = any (select row(row(1)))
+subselect.sql	553	needs an operator made by a dropped CREATE OPERATOR	select * from int8_tbl where q1 in (select c1 from inner_text)
+subselect.sql	555	transaction control	begin
+subselect.sql	558	DDL: CREATE FUNCTION	create function bogus_int8_text_eq(int8, text) returns boolean language sql as 'select $1::text = $2
+subselect.sql	561	DDL: CREATE OPERATOR	create operator = (procedure=bogus_int8_text_eq, leftarg=int8, rightarg=text)
+subselect.sql	563	EXPLAIN	explain (costs off) select * from int8_tbl where q1 in (select c1 from inner_text)
+subselect.sql	565	needs an operator made by a dropped CREATE OPERATOR	select * from int8_tbl where q1 in (select c1 from inner_text)
+subselect.sql	569	DDL: CREATE FUNCTION	create or replace function bogus_int8_text_eq(int8, text) returns boolean language sql as 'select $1
+subselect.sql	572	EXPLAIN	explain (costs off) select * from int8_tbl where q1 in (select c1 from inner_text)
+subselect.sql	574	needs an operator made by a dropped CREATE OPERATOR	select * from int8_tbl where q1 in (select c1 from inner_text)
+subselect.sql	578	DDL: CREATE FUNCTION	create or replace function bogus_int8_text_eq(int8, text) returns boolean language sql as 'select $2
+subselect.sql	581	EXPLAIN	explain (costs off) select * from int8_tbl where q1 in (select c1 from inner_text)
+subselect.sql	583	needs an operator made by a dropped CREATE OPERATOR	select * from int8_tbl where q1 in (select c1 from inner_text)
+subselect.sql	585	transaction control	rollback
+subselect.sql	590	EXPLAIN	explain (costs off) select count(*) from tenk1 t where (exists(select 1 from tenk1 k where k.unique1
+subselect.sql	596	EXPLAIN	explain (costs off) select count(*) from tenk1 t where (exists(select 1 from tenk1 k where k.unique1
+subselect.sql	605	table inheritance, partitioning or storage options	create temp table exists_tbl (c1 int, c2 int, c3 int) partition by list (c1)
+subselect.sql	606	table inheritance, partitioning or storage options	create temp table exists_tbl_null partition of exists_tbl for values in (null)
+subselect.sql	607	table inheritance, partitioning or storage options	create temp table exists_tbl_def partition of exists_tbl default
+subselect.sql	608	needs exists_tbl, made by a statement that is dropped or failed	insert into exists_tbl select x, x/2, x+1 from generate_series(0,10) x
+subselect.sql	609	maintenance (ANALYZE)	analyze exists_tbl
+subselect.sql	610	EXPLAIN	explain (costs off) select * from exists_tbl t1 where (exists(select 1 from exists_tbl t2 where t1.c
+subselect.sql	613	needs exists_tbl, made by a statement that is dropped or failed	select * from exists_tbl t1 where (exists(select 1 from exists_tbl t2 where t1.c1 = t2.c2) or c3 < 0
+subselect.sql	628	EXPLAIN	explain (verbose, costs off) select x, x from (select (select now()) as x from (values(1),(2)) v(y))
+subselect.sql	631	EXPLAIN	explain (verbose, costs off) select x, x from (select (select random()) as x from (values(1),(2)) v(
+subselect.sql	634	EXPLAIN	explain (verbose, costs off) select x, x from (select (select now() where y=y) as x from (values(1),
+subselect.sql	637	EXPLAIN	explain (verbose, costs off) select x, x from (select (select random() where y=y) as x from (values(
+subselect.sql	645	EXPLAIN	explain (verbose, costs off) select sum(ss.tst::int) from onek o cross join lateral ( select i.ten i
+subselect.sql	653	not the same answer twice (random)	select sum(ss.tst::int) from onek o cross join lateral ( select i.ten in (select f1 from int4_tbl wh
+subselect.sql	663	transaction control	begin
+subselect.sql	664	server setting (SET)	set local enable_sort = off
+subselect.sql	666	EXPLAIN	explain (costs off) select count(*) from onek o cross join lateral ( select * from onek i1 where i1.
+subselect.sql	683	transaction control	rollback
+subselect.sql	688	transaction control	begin
+subselect.sql	689	server setting (SET)	set local enable_hashagg = off
+subselect.sql	691	EXPLAIN	explain (costs off) select count(*) from onek o cross join lateral ( select * from onek i1 where i1.
+subselect.sql	708	transaction control	rollback
+subselect.sql	713	EXPLAIN	explain (costs off) select sum(o.four), sum(ss.a) from onek o cross join lateral ( with recursive x(
+subselect.sql	762	EXPLAIN	explain (verbose, costs off) select * from (values (3 not in (select * from (values (1), (2)) ss1)),
+subselect.sql	778	EXPLAIN	explain (verbose, costs off) select * from int4_tbl where (case when f1 in (select unique1 from tenk
+subselect.sql	789	EXPLAIN	explain (verbose, costs off) select * from int4_tbl o where (f1, f1) in (select f1, generate_series(
+subselect.sql	810	EXPLAIN	explain (verbose, costs off) select * from int4_tbl i4, lateral ( select i4.f1 > 1 as b, 1 as id fro
+subselect.sql	821	not the same answer twice (random)	select * from int4_tbl i4, lateral ( select i4.f1 > 1 as b, 1 as id from (select random() order by 1
+subselect.sql	835	DDL: CREATE SEQUENCE	create temp sequence ts1
+subselect.sql	837	not the same answer twice (nextval)	select * from (select distinct ten from tenk1) ss where ten < 10 + nextval('ts1') order by 1
+subselect.sql	842	not the same answer twice (nextval)	select nextval('ts1')
+subselect.sql	848	DDL: CREATE FUNCTION	create function tattle(x int, y int) returns bool volatile language plpgsql as $$ begin raise notice
+subselect.sql	855	EXPLAIN	explain (verbose, costs off) select * from (select 9 as x, unnest(array[1,2,3,11,12,13]) as u) ss wh
+subselect.sql	860	needs tattle, made by a statement that is dropped or failed	select * from (select 9 as x, unnest(array[1,2,3,11,12,13]) as u) ss where tattle(x, 8)
+subselect.sql	865	DDL: ALTER FUNCTION	alter function tattle(x int, y int) stable
+subselect.sql	867	EXPLAIN	explain (verbose, costs off) select * from (select 9 as x, unnest(array[1,2,3,11,12,13]) as u) ss wh
+subselect.sql	872	needs tattle, made by a statement that is dropped or failed	select * from (select 9 as x, unnest(array[1,2,3,11,12,13]) as u) ss where tattle(x, 8)
+subselect.sql	877	EXPLAIN	explain (verbose, costs off) select * from (select 9 as x, unnest(array[1,2,3,11,12,13]) as u) ss wh
+subselect.sql	882	needs tattle, made by a statement that is dropped or failed	select * from (select 9 as x, unnest(array[1,2,3,11,12,13]) as u) ss where tattle(x, u)
+subselect.sql	890	EXPLAIN	explain (verbose, costs off) select * from (select generate_series(1, ten) as g, count(*) from tenk1
+subselect.sql	903	DDL: ALTER FUNCTION	alter function tattle(x int, y int) volatile
+subselect.sql	905	EXPLAIN	explain (verbose, costs off) select * from (select tattle(3, ten) as v, count(*) from tenk1 where un
+subselect.sql	910	needs tattle, made by a statement that is dropped or failed	select * from (select tattle(3, ten) as v, count(*) from tenk1 where unique1 < 3 group by 1) ss wher
+subselect.sql	915	DDL: ALTER FUNCTION	alter function tattle(x int, y int) stable
+subselect.sql	917	EXPLAIN	explain (verbose, costs off) select * from (select tattle(3, ten) as v, count(*) from tenk1 where un
+subselect.sql	922	needs tattle, made by a statement that is dropped or failed	select * from (select tattle(3, ten) as v, count(*) from tenk1 where unique1 < 3 group by 1) ss wher
+subselect.sql	926	DDL: DROP FUNCTION	drop function tattle(x int, y int)
+subselect.sql	932	transaction control	BEGIN
+subselect.sql	934	DDL: CREATE TYPE	CREATE TYPE t_rec AS (x numeric)
+subselect.sql	935	needs t_rec, made by a statement that is dropped or failed	CREATE TEMP TABLE pdt (id int, a t_rec)
+subselect.sql	936	needs pdt, made by a statement that is dropped or failed	INSERT INTO pdt VALUES (1, ROW(1.00)::t_rec), (2, ROW(1.0)::t_rec), (3, ROW(2)::t_rec)
+subselect.sql	942	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT DISTINCT ON (a) id, a FROM pdt ORDER BY a, id) s WHERE a *
+subselect.sql	946	needs pdt, made by a statement that is dropped or failed	SELECT * FROM (SELECT DISTINCT ON (a) id, a FROM pdt ORDER BY a, id) s WHERE a *= ROW(1.0)::t_rec
+subselect.sql	950	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM ( SELECT id, a, count(*) OVER (PARTITION BY a) AS cnt FROM pdt ) s
+subselect.sql	956	needs pdt, made by a statement that is dropped or failed	SELECT * FROM ( SELECT id, a, count(*) OVER (PARTITION BY a) AS cnt FROM pdt ) s WHERE a *= ROW(1.0)
+subselect.sql	962	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT DISTINCT a FROM pdt) s WHERE a *= ROW(1.0)::t_rec
+subselect.sql	965	needs pdt, made by a statement that is dropped or failed	SELECT * FROM (SELECT DISTINCT a FROM pdt) s WHERE a *= ROW(1.0)::t_rec
+subselect.sql	968	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT DISTINCT ON (a) id, a FROM pdt ORDER BY a, id) s WHERE a =
+subselect.sql	972	needs pdt, made by a statement that is dropped or failed	SELECT * FROM (SELECT DISTINCT ON (a) id, a FROM pdt ORDER BY a, id) s WHERE a = ROW(1.0)::t_rec
+subselect.sql	977	needs t_rec, made by a statement that is dropped or failed	CREATE TEMP TABLE u1 (a t_rec)
+subselect.sql	978	needs t_rec, made by a statement that is dropped or failed	CREATE TEMP TABLE u2 (a t_rec)
+subselect.sql	979	needs u1, made by a statement that is dropped or failed	INSERT INTO u1 VALUES (ROW(1.00)::t_rec), (ROW(1.0)::t_rec)
+subselect.sql	980	needs u2, made by a statement that is dropped or failed	INSERT INTO u2 VALUES (ROW(1.0)::t_rec)
+subselect.sql	983	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT a FROM u1 UNION SELECT a FROM u2) s WHERE a *= ROW(1.0)::t
+subselect.sql	987	needs u1, made by a statement that is dropped or failed	SELECT * FROM (SELECT a FROM u1 UNION SELECT a FROM u2) s WHERE a *= ROW(1.0)::t_rec
+subselect.sql	991	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT a FROM u1 INTERSECT SELECT a FROM u2) s WHERE a *= ROW(1.0
+subselect.sql	995	needs u1, made by a statement that is dropped or failed	SELECT * FROM (SELECT a FROM u1 INTERSECT SELECT a FROM u2) s WHERE a *= ROW(1.0)::t_rec
+subselect.sql	999	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT a FROM u1 INTERSECT ALL SELECT a FROM u2) s WHERE a *= ROW
+subselect.sql	1003	needs u1, made by a statement that is dropped or failed	SELECT * FROM (SELECT a FROM u1 INTERSECT ALL SELECT a FROM u2) s WHERE a *= ROW(1.0)::t_rec
+subselect.sql	1008	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM ( (SELECT a FROM u1 UNION SELECT a FROM u2) UNION ALL SELECT a FRO
+subselect.sql	1016	needs u1, made by a statement that is dropped or failed	SELECT * FROM ( (SELECT a FROM u1 UNION SELECT a FROM u2) UNION ALL SELECT a FROM u2 ) s WHERE a *= 
+subselect.sql	1024	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM (SELECT a FROM u1 UNION ALL SELECT a FROM u2) s WHERE a *= ROW(1.0
+subselect.sql	1028	needs u1, made by a statement that is dropped or failed	SELECT * FROM (SELECT a FROM u1 UNION ALL SELECT a FROM u2) s WHERE a *= ROW(1.0)::t_rec
+subselect.sql	1031	transaction control	ROLLBACK
+subselect.sql	1050	DDL: CREATE FUNCTION	create function explain_sq_limit() returns setof text language plpgsql as $$ declare ln text; begin 
+subselect.sql	1064	needs explain_sq_limit, made by a statement that is dropped or failed	select * from explain_sq_limit()
+subselect.sql	1068	DDL: DROP FUNCTION	drop function explain_sq_limit()
+subselect.sql	1077	transaction control	begin
+subselect.sql	1079	cursor	declare c1 scroll cursor for select * from generate_series(1,4) i where i <> all (values (2),(3))
+subselect.sql	1083	cursor	move forward all in c1
+subselect.sql	1084	cursor	fetch backward all in c1
+subselect.sql	1086	transaction control	commit
+subselect.sql	1093	transaction control	begin
+subselect.sql	1098	EXPLAIN	explain (verbose, costs off) select * from json_tab t1 left join (select json_array(1, a) from json_
+subselect.sql	1103	transaction control	rollback
+subselect.sql	1110	EXPLAIN	explain (costs off) select tname, attname from ( select relname::information_schema.sql_identifier a
+subselect.sql	1117	system catalog or pg_* function	select tname, attname from ( select relname::information_schema.sql_identifier as tname, * from (sel
+subselect.sql	1124	EXPLAIN	explain (verbose, costs off) select t1.ten, sum(x) from tenk1 t1 left join lateral ( select t1.ten +
+subselect.sql	1139	EXPLAIN	explain (verbose, costs off) select t1.q1, x from int8_tbl t1 left join (int8_tbl t2 left join later
+subselect.sql	1156	EXPLAIN	explain (verbose, costs off) select t1.q1, x from int8_tbl t1 left join (int8_tbl t2 inner join late
+subselect.sql	1172	EXPLAIN	explain (verbose, costs off) select t1.q1, x from int8_tbl t1 left join (int8_tbl t2 left join later
+subselect.sql	1189	EXPLAIN	explain (verbose, costs off) select t1.q1, x from int8_tbl t1 left join (int8_tbl t2 inner join late
+subselect.sql	1205	EXPLAIN	explain (verbose, costs off) select t1.q1, x from int8_tbl t1 left join (int8_tbl t2 left join later
+subselect.sql	1222	EXPLAIN	explain (verbose, costs off) select ss2.* from int8_tbl t1 left join (int8_tbl t2 left join (select 
+subselect.sql	1240	EXPLAIN	explain (verbose, costs off) select ss2.* from int8_tbl t1 left join (int8_tbl t2 left join (select 
+subselect.sql	1262	EXPLAIN	explain (verbose, costs off) with x as (select * from (select f1 from subselect_tbl) ss) select * fr
+subselect.sql	1267	EXPLAIN	explain (verbose, costs off) with x as materialized (select * from (select f1 from subselect_tbl) ss
+subselect.sql	1272	EXPLAIN	explain (verbose, costs off) with x as (select * from (select f1, now() from subselect_tbl) ss) sele
+subselect.sql	1277	EXPLAIN	explain (verbose, costs off) with x as (select * from (select f1, random() from subselect_tbl) ss) s
+subselect.sql	1282	EXPLAIN	explain (verbose, costs off) with x as (select * from (select f1 from subselect_tbl for update) ss) 
+subselect.sql	1287	EXPLAIN	explain (verbose, costs off) with x as (select * from (select f1, now() as n from subselect_tbl) ss)
+subselect.sql	1291	EXPLAIN	explain (verbose, costs off) with x as not materialized (select * from (select f1, now() as n from s
+subselect.sql	1296	EXPLAIN	explain (verbose, costs off) with recursive x(a) as ((values ('a'), ('b')) union all (with z as not 
+subselect.sql	1313	EXPLAIN	explain (verbose, costs off) with recursive x(a) as ((values ('a'), ('b')) union all (with z as not 
+subselect.sql	1331	EXPLAIN	explain (verbose, costs off) with x as (select * from int4_tbl) select * from (with y as (select * f
+subselect.sql	1335	EXPLAIN	explain (verbose, costs off) with x as materialized (select * from int4_tbl) select * from (with y a
+subselect.sql	1341	EXPLAIN	explain (verbose, costs off) with x as (select 1 as y) select * from (with x as (select 2 as y) sele
+subselect.sql	1346	EXPLAIN	explain (verbose, costs off) with x as (select * from subselect_tbl) select * from x for update
+subselect.sql	1351	EXPLAIN	explain (costs off) select * from tenk1 A where hundred in (select hundred from tenk2 B where B.odd 
+subselect.sql	1354	EXPLAIN	explain (costs off) select * from tenk1 A where exists (select 1 from tenk2 B where A.hundred in (se
+subselect.sql	1362	EXPLAIN	explain (costs off) SELECT * FROM tenk1 A LEFT JOIN tenk2 B ON A.hundred in (SELECT c.hundred FROM t
+subselect.sql	1368	EXPLAIN	explain (costs off) SELECT * FROM tenk1 A LEFT JOIN tenk2 B ON B.hundred in (SELECT c.hundred FROM t
+subselect.sql	1373	EXPLAIN	explain (costs off) SELECT * FROM tenk1 A LEFT JOIN tenk2 B ON B.hundred in (SELECT c.hundred FROM t
+subselect.sql	1378	EXPLAIN	explain (costs off) SELECT * FROM tenk1 A INNER JOIN tenk2 B ON A.hundred in (SELECT c.hundred FROM 
+subselect.sql	1384	EXPLAIN	explain (costs off) SELECT * FROM tenk1 A LEFT JOIN tenk2 B ON B.hundred in (SELECT min(c.hundred) F
+subselect.sql	1393	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM onek, (VALUES('RFAAAA'), ('VJAAAA')) AS v (i) WHERE onek.stringu1 
+subselect.sql	1398	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM onek WHERE (unique1,ten) IN (VALUES (1,1), (20,0), (99,9), (17,99)
+subselect.sql	1403	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM onek WHERE unique1 IN (VALUES(10000), (2), (389), (1000), (2000), 
+subselect.sql	1408	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM onek WHERE unique1 IN (VALUES(1200), (1))
+subselect.sql	1413	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM onek WHERE unique1 IN (SELECT x * x FROM (VALUES(1200), (1)) AS x(
+subselect.sql	1417	EXPLAIN	EXPLAIN (COSTS OFF) SELECT unique1, stringu1 FROM onek WHERE stringu1::name IN (VALUES('RFAAAA'), ('
+subselect.sql	1420	EXPLAIN	EXPLAIN (COSTS OFF) SELECT unique1, stringu1 FROM onek WHERE stringu1::text IN (VALUES('RFAAAA'), ('
+subselect.sql	1423	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * from onek WHERE unique1 in (VALUES(1200::bigint), (1))
+subselect.sql	1427	EXPLAIN	EXPLAIN (COSTS OFF) SELECT c.unique1,c.ten FROM tenk1 c JOIN onek a USING (ten) WHERE a.ten IN (VALU
+subselect.sql	1430	EXPLAIN	EXPLAIN (COSTS OFF) SELECT c.unique1,c.ten FROM tenk1 c JOIN onek a USING (ten) WHERE c.ten IN (VALU
+subselect.sql	1435	EXPLAIN	EXPLAIN (COSTS OFF) SELECT ten FROM onek WHERE sin(two ) +four IN (VALUES (sin(0.5)), (2))
+subselect.sql	1437	EXPLAIN	EXPLAIN (COSTS OFF) -- VtA allows NULLs in the list SELECT ten FROM onek WHERE sin(two)+four IN (VAL
+subselect.sql	1445	prepared statement	PREPARE test (int, numeric, text) AS SELECT ten FROM onek WHERE sin(two) * four / ($3::real) IN (VAL
+subselect.sql	1447	EXPLAIN	EXPLAIN (COSTS OFF) EXECUTE test(42, 3.14, '-1.5')
+subselect.sql	1448	EXPLAIN	EXPLAIN (COSTS OFF) EXECUTE test(NULL, 3.14, NULL)
+subselect.sql	1449	EXPLAIN	EXPLAIN (COSTS OFF) EXECUTE test(NULL, 3.14, '-1.5')
+subselect.sql	1450	server setting (SET)	SET plan_cache_mode = 'force_generic_plan'
+subselect.sql	1451	EXPLAIN	EXPLAIN (COSTS OFF) EXECUTE test(NULL, 3.14, '-1.5')
+subselect.sql	1452	server setting (RESET)	RESET plan_cache_mode
+subselect.sql	1455	EXPLAIN	EXPLAIN (COSTS OFF) SELECT ten FROM onek WHERE unique1 IN (VALUES (1), (2) OFFSET 1)
+subselect.sql	1457	EXPLAIN	EXPLAIN (COSTS OFF) SELECT ten FROM onek WHERE unique1 IN (VALUES (1), (2) ORDER BY 1)
+subselect.sql	1459	EXPLAIN	EXPLAIN (COSTS OFF) SELECT ten FROM onek WHERE unique1 IN (VALUES (1), (2) LIMIT 1)
+subselect.sql	1462	EXPLAIN	EXPLAIN (COSTS OFF) SELECT ten FROM onek t WHERE unique1 IN (VALUES (0), ((2 IN (SELECT unique2 FROM
+subselect.sql	1467	EXPLAIN	EXPLAIN (COSTS OFF) SELECT ten FROM onek t WHERE unique1 IN (VALUES (0), ((2 IN (SELECT unique2 FROM
+subselect.sql	1473	EXPLAIN	EXPLAIN (COSTS OFF) SELECT ten FROM onek t WHERE unique1 IN (VALUES (0), ((2 IN (SELECT (3)))::integ
+subselect.sql	1479	EXPLAIN	EXPLAIN (COSTS OFF) SELECT ten FROM onek t WHERE unique1 IN (VALUES (0), (unique2))
+subselect.sql	1481	EXPLAIN	EXPLAIN (COSTS OFF) SELECT * FROM onek t1, lateral (SELECT * FROM onek t2 WHERE t2.ten IN (values (t
+subselect.sql	1485	EXPLAIN	EXPLAIN (COSTS OFF) SELECT ten FROM onek t WHERE 1.0::integer IN ((VALUES (1), (3)))
+select_distinct.sql	35	needs person, made by a statement that is dropped or failed	SELECT DISTINCT p.age FROM person* p ORDER BY age using >
+select_distinct.sql	41	EXPLAIN	EXPLAIN (VERBOSE, COSTS OFF) SELECT count(*) FROM (SELECT DISTINCT two, four, two FROM tenk1) ss
+select_distinct.sql	53	server setting (SET)	SET work_mem='64kB'
+select_distinct.sql	57	server setting (SET)	SET enable_hashagg=FALSE
+select_distinct.sql	59	server setting (SET)	SET jit_above_cost=0
+select_distinct.sql	61	EXPLAIN	EXPLAIN (costs off) SELECT DISTINCT g%1000 FROM generate_series(0,9999) g
+select_distinct.sql	67	server setting (SET)	SET jit_above_cost TO DEFAULT
+select_distinct.sql	72	server setting (SET)	SET enable_seqscan = 0
+select_distinct.sql	75	EXPLAIN	EXPLAIN (costs off) SELECT DISTINCT hundred, two FROM tenk1
+select_distinct.sql	78	server setting (RESET)	RESET enable_seqscan
+select_distinct.sql	80	server setting (SET)	SET enable_hashagg=TRUE
+select_distinct.sql	84	server setting (SET)	SET enable_sort=FALSE
+select_distinct.sql	86	server setting (SET)	SET jit_above_cost=0
+select_distinct.sql	88	EXPLAIN	EXPLAIN (costs off) SELECT DISTINCT g%1000 FROM generate_series(0,9999) g
+select_distinct.sql	94	server setting (SET)	SET jit_above_cost TO DEFAULT
+select_distinct.sql	99	server setting (SET)	SET enable_sort=TRUE
+select_distinct.sql	101	server setting (SET)	SET work_mem TO DEFAULT
+select_distinct.sql	119	server setting (SET)	SET parallel_tuple_cost=0
+select_distinct.sql	120	server setting (SET)	SET parallel_setup_cost=0
+select_distinct.sql	121	server setting (SET)	SET min_parallel_table_scan_size=0
+select_distinct.sql	122	server setting (SET)	SET max_parallel_workers_per_gather=2
+select_distinct.sql	125	EXPLAIN	EXPLAIN (costs off) SELECT DISTINCT four FROM tenk1
+select_distinct.sql	131	DDL: CREATE FUNCTION	CREATE OR REPLACE FUNCTION distinct_func(a INT) RETURNS INT AS $$ BEGIN RETURN a; END; $$ LANGUAGE p
+select_distinct.sql	138	EXPLAIN	EXPLAIN (COSTS OFF) SELECT DISTINCT distinct_func(1) FROM tenk1
+select_distinct.sql	142	DDL: CREATE FUNCTION	CREATE OR REPLACE FUNCTION distinct_func(a INT) RETURNS INT AS $$ BEGIN RETURN a; END; $$ LANGUAGE p
+select_distinct.sql	149	EXPLAIN	EXPLAIN (COSTS OFF) SELECT DISTINCT distinct_func(1) FROM tenk1
+select_distinct.sql	152	server setting (RESET)	RESET max_parallel_workers_per_gather
+select_distinct.sql	153	server setting (RESET)	RESET min_parallel_table_scan_size
+select_distinct.sql	154	server setting (RESET)	RESET parallel_setup_cost
+select_distinct.sql	155	server setting (RESET)	RESET parallel_tuple_cost
+select_distinct.sql	163	EXPLAIN	EXPLAIN (COSTS OFF) SELECT DISTINCT four FROM tenk1 WHERE four = 0
+select_distinct.sql	170	EXPLAIN	EXPLAIN (COSTS OFF) SELECT DISTINCT four FROM tenk1 WHERE four = 0 AND two <> 0
+select_distinct.sql	177	EXPLAIN	EXPLAIN (COSTS OFF) SELECT DISTINCT four,1,2,3 FROM tenk1 WHERE four = 0
+select_distinct.sql	183	server setting (SET)	SET parallel_setup_cost=0
+select_distinct.sql	184	server setting (SET)	SET min_parallel_table_scan_size=0
+select_distinct.sql	185	server setting (SET)	SET max_parallel_workers_per_gather=2
+select_distinct.sql	189	EXPLAIN	EXPLAIN (COSTS OFF) SELECT DISTINCT four FROM tenk1 WHERE four = 10
+select_distinct.sql	192	server setting (RESET)	RESET max_parallel_workers_per_gather
+select_distinct.sql	193	server setting (RESET)	RESET min_parallel_table_scan_size
+select_distinct.sql	194	server setting (RESET)	RESET parallel_setup_cost
+select_distinct.sql	232	DDL: CREATE INDEX	CREATE INDEX distinct_tbl_x_y_idx ON distinct_tbl (x, y)
+select_distinct.sql	233	maintenance (ANALYZE)	ANALYZE distinct_tbl
+select_distinct.sql	236	server setting (SET)	SET enable_hashagg TO OFF
+select_distinct.sql	240	EXPLAIN	EXPLAIN (COSTS OFF) SELECT DISTINCT y, x FROM distinct_tbl
+select_distinct.sql	246	EXPLAIN	EXPLAIN (COSTS OFF) SELECT DISTINCT y, x FROM (SELECT * FROM distinct_tbl ORDER BY x) s
+select_distinct.sql	252	server setting (SET)	SET parallel_tuple_cost=0
+select_distinct.sql	253	server setting (SET)	SET parallel_setup_cost=0
+select_distinct.sql	254	server setting (SET)	SET min_parallel_table_scan_size=0
+select_distinct.sql	255	server setting (SET)	SET min_parallel_index_scan_size=0
+select_distinct.sql	256	server setting (SET)	SET max_parallel_workers_per_gather=2
+select_distinct.sql	258	EXPLAIN	EXPLAIN (COSTS OFF) SELECT DISTINCT y, x FROM distinct_tbl limit 10
+select_distinct.sql	262	server setting (RESET)	RESET max_parallel_workers_per_gather
+select_distinct.sql	263	server setting (RESET)	RESET min_parallel_index_scan_size
+select_distinct.sql	264	server setting (RESET)	RESET min_parallel_table_scan_size
+select_distinct.sql	265	server setting (RESET)	RESET parallel_setup_cost
+select_distinct.sql	266	server setting (RESET)	RESET parallel_tuple_cost
+select_distinct.sql	270	EXPLAIN	EXPLAIN (COSTS OFF) SELECT DISTINCT y, x FROM distinct_tbl ORDER BY y
+select_distinct.sql	274	server setting (RESET)	RESET enable_hashagg
+limit.sql	36	not the same answer twice (random)	select * from int8_tbl limit (case when random() < 0.5 then null::bigint end)
+limit.sql	37	not the same answer twice (random)	select * from int8_tbl offset (case when random() < 0.5 then null::bigint end)
+limit.sql	40	transaction control	begin
+limit.sql	42	cursor	declare c1 cursor for select * from int8_tbl limit 10
+limit.sql	43	cursor	fetch all in c1
+limit.sql	44	cursor	fetch 1 in c1
+limit.sql	45	cursor	fetch backward 1 in c1
+limit.sql	46	cursor	fetch backward all in c1
+limit.sql	47	cursor	fetch backward 1 in c1
+limit.sql	48	cursor	fetch all in c1
+limit.sql	50	cursor	declare c2 cursor for select * from int8_tbl limit 3
+limit.sql	51	cursor	fetch all in c2
+limit.sql	52	cursor	fetch 1 in c2
+limit.sql	53	cursor	fetch backward 1 in c2
+limit.sql	54	cursor	fetch backward all in c2
+limit.sql	55	cursor	fetch backward 1 in c2
+limit.sql	56	cursor	fetch all in c2
+limit.sql	58	cursor	declare c3 cursor for select * from int8_tbl offset 3
+limit.sql	59	cursor	fetch all in c3
+limit.sql	60	cursor	fetch 1 in c3
+limit.sql	61	cursor	fetch backward 1 in c3
+limit.sql	62	cursor	fetch backward all in c3
+limit.sql	63	cursor	fetch backward 1 in c3
+limit.sql	64	cursor	fetch all in c3
+limit.sql	66	cursor	declare c4 cursor for select * from int8_tbl offset 10
+limit.sql	67	cursor	fetch all in c4
+limit.sql	68	cursor	fetch 1 in c4
+limit.sql	69	cursor	fetch backward 1 in c4
+limit.sql	70	cursor	fetch backward all in c4
+limit.sql	71	cursor	fetch backward 1 in c4
+limit.sql	72	cursor	fetch all in c4
+limit.sql	74	cursor	declare c5 cursor for select * from int8_tbl order by q1 fetch first 2 rows with ties
+limit.sql	75	cursor	fetch all in c5
+limit.sql	76	cursor	fetch 1 in c5
+limit.sql	77	cursor	fetch backward 1 in c5
+limit.sql	78	cursor	fetch backward 1 in c5
+limit.sql	79	cursor	fetch all in c5
+limit.sql	80	cursor	fetch backward all in c5
+limit.sql	81	cursor	fetch all in c5
+limit.sql	82	cursor	fetch backward all in c5
+limit.sql	84	transaction control	rollback
+limit.sql	100	DDL: CREATE SEQUENCE	create temp sequence testseq
+limit.sql	102	EXPLAIN	explain (verbose, costs off) select unique1, unique2, nextval('testseq') from tenk1 order by unique2
+limit.sql	106	not the same answer twice (nextval)	select unique1, unique2, nextval('testseq') from tenk1 order by unique2 limit 10
+limit.sql	109	not the same answer twice (currval)	select currval('testseq')
+limit.sql	111	EXPLAIN	explain (verbose, costs off) select unique1, unique2, nextval('testseq') from tenk1 order by tenthou
+limit.sql	115	not the same answer twice (nextval)	select unique1, unique2, nextval('testseq') from tenk1 order by tenthous limit 10
+limit.sql	118	not the same answer twice (currval)	select currval('testseq')
+limit.sql	120	EXPLAIN	explain (verbose, costs off) select unique1, unique2, generate_series(1,10) from tenk1 order by uniq
+limit.sql	127	EXPLAIN	explain (verbose, costs off) select unique1, unique2, generate_series(1,10) from tenk1 order by tent
+limit.sql	135	EXPLAIN	explain (verbose, costs off) select generate_series(0,2) as s1, generate_series((random()*.1)::int,2
+limit.sql	138	not the same answer twice (random)	select generate_series(0,2) as s1, generate_series((random()*.1)::int,2) as s2
+limit.sql	140	EXPLAIN	explain (verbose, costs off) select generate_series(0,2) as s1, generate_series((random()*.1)::int,2
+limit.sql	144	not the same answer twice (random)	select generate_series(0,2) as s1, generate_series((random()*.1)::int,2) as s2 order by s2 desc
+limit.sql	148	EXPLAIN	explain (verbose, costs off) select sum(tenthous) as s1, sum(tenthous) + random()*0 as s2 from tenk1
+limit.sql	152	not the same answer twice (random)	select sum(tenthous) as s1, sum(tenthous) + random()*0 as s2 from tenk1 group by thousand order by t
+limit.sql	177	row locking (FOR UPDATE/SHARE)	SELECT thousand FROM onek WHERE thousand < 5 ORDER BY thousand FETCH FIRST 1 ROW WITH TIES FOR UPDAT
+limit.sql	187	DDL: CREATE VIEW	CREATE VIEW limit_thousand_v_1 AS SELECT thousand FROM onek WHERE thousand < 995 ORDER BY thousand F
+limit.sql	189	psql command \d+	\d+ limit_thousand_v_1
+limit.sql	190	DDL: CREATE VIEW	CREATE VIEW limit_thousand_v_2 AS SELECT thousand FROM onek WHERE thousand < 995 ORDER BY thousand O
+limit.sql	192	psql command \d+	\d+ limit_thousand_v_2
+limit.sql	193	DDL: CREATE VIEW	CREATE VIEW limit_thousand_v_3 AS SELECT thousand FROM onek WHERE thousand < 995 ORDER BY thousand F
+limit.sql	195	DDL: CREATE VIEW	CREATE VIEW limit_thousand_v_3 AS SELECT thousand FROM onek WHERE thousand < 995 ORDER BY thousand F
+limit.sql	197	psql command \d+	\d+ limit_thousand_v_3
+limit.sql	198	DDL: CREATE VIEW	CREATE VIEW limit_thousand_v_4 AS SELECT thousand FROM onek WHERE thousand < 995 ORDER BY thousand F
+limit.sql	200	psql command \d+	\d+ limit_thousand_v_4
+limit.sql	201	DDL: CREATE VIEW	CREATE VIEW limit_thousand_v_5 AS SELECT thousand FROM onek WHERE thousand < 995 ORDER BY thousand F
+limit.sql	203	psql command \d+	\d+ limit_thousand_v_5
+with.sql	10	not the same answer twice (random)	SELECT count(*) FROM ( WITH q1(x) AS (SELECT random() FROM generate_series(1, 5)) SELECT * FROM q1 U
+with.sql	43	DDL: CREATE VIEW	CREATE RECURSIVE VIEW nums (n) AS VALUES (1) UNION ALL SELECT n+1 FROM nums WHERE n < 5
+with.sql	48	needs nums, made by a statement that is dropped or failed	SELECT * FROM nums
+with.sql	50	DDL: CREATE VIEW	CREATE OR REPLACE RECURSIVE VIEW nums (n) AS VALUES (1) UNION ALL SELECT n+1 FROM nums WHERE n < 6
+with.sql	55	needs nums, made by a statement that is dropped or failed	SELECT * FROM nums
+with.sql	79	system catalog or pg_* function	WITH q AS (SELECT 'foo' AS x) SELECT x, pg_typeof(x) FROM q
+with.sql	82	system catalog or pg_* function	WITH RECURSIVE t(n) AS ( SELECT 'foo' UNION ALL SELECT n || ' bar' FROM t WHERE length(n) < 20 ) SEL
+with.sql	91	system catalog or pg_* function	WITH RECURSIVE t(n) AS ( SELECT '7' UNION ALL SELECT n+1 FROM t WHERE n < 10 ) SELECT n, pg_typeof(n
+with.sql	253	DDL: CREATE VIEW	CREATE TEMPORARY VIEW vsubdepartment AS WITH RECURSIVE subdepartment AS ( -- non recursive term SELE
+with.sql	265	needs vsubdepartment, made by a statement that is dropped or failed	SELECT * FROM vsubdepartment ORDER BY name
+with.sql	268	system catalog or pg_* function	SELECT pg_get_viewdef('vsubdepartment'::regclass)
+with.sql	269	system catalog or pg_* function	SELECT pg_get_viewdef('vsubdepartment'::regclass, true)
+with.sql	272	DDL: CREATE VIEW	CREATE VIEW sums_1_100 AS WITH RECURSIVE t(n) AS ( VALUES (1) UNION ALL SELECT n+1 FROM t WHERE n < 
+with.sql	280	psql command \d+	\d+ sums_1_100
+with.sql	378	EXPLAIN	explain (costs off) with x as materialized (select unique1 from tenk1 b) select count(*) from tenk1 
+with.sql	383	EXPLAIN	explain (costs off) with x as materialized (insert into tenk1 default values returning unique1) sele
+with.sql	390	EXPLAIN	explain (costs off) with x as materialized (select unique1 from tenk1 b order by unique1) select cou
+with.sql	406	EXPLAIN	explain (verbose, costs off) with recursive search_graph(f, t, label) as ( select * from graph0 g un
+with.sql	434	EXPLAIN	explain (verbose, costs off) with recursive search_graph(f, t, label) as ( select * from graph0 g un
+with.sql	463	EXPLAIN	explain (verbose, costs off) with recursive test as ( select 1 as x union all select x + 1 from test
+with.sql	480	EXPLAIN	explain (verbose, costs off) with recursive test as ( select 1 as x union all select x + 1 from test
+with.sql	558	DDL: CREATE VIEW	create temp view v_search as with recursive search_graph(f, t, label) as ( select * from graph0 g un
+with.sql	568	system catalog or pg_* function	select pg_get_viewdef('v_search')
+with.sql	570	needs v_search, made by a statement that is dropped or failed	select * from v_search
+with.sql	616	EXPLAIN	explain (verbose, costs off) with recursive search_graph(f, t, label) as ( select * from graph g uni
+with.sql	644	EXPLAIN	explain (verbose, costs off) with recursive test as ( select 0 as x union all select (x + 1) % 10 fr
+with.sql	803	DDL: CREATE VIEW	create temp view v_cycle1 as with recursive search_graph(f, t, label) as ( select * from graph g uni
+with.sql	813	DDL: CREATE VIEW	create temp view v_cycle2 as with recursive search_graph(f, t, label) as ( select * from graph g uni
+with.sql	823	system catalog or pg_* function	select pg_get_viewdef('v_cycle1')
+with.sql	824	system catalog or pg_* function	select pg_get_viewdef('v_cycle2')
+with.sql	826	needs v_cycle1, made by a statement that is dropped or failed	select * from v_cycle1
+with.sql	827	needs v_cycle2, made by a statement that is dropped or failed	select * from v_cycle2
+with.sql	882	data-modifying WITH	WITH t AS ( SELECT a FROM y ) INSERT INTO y SELECT a+20 FROM t RETURNING *
+with.sql	890	data-modifying WITH	WITH t AS ( SELECT a FROM y ) UPDATE y SET a = y.a-10 FROM t WHERE y.a > 20 AND t.a = y.a RETURNING 
+with.sql	897	data-modifying WITH	WITH RECURSIVE t(a) AS ( SELECT 11 UNION ALL SELECT a+1 FROM t WHERE a < 50 ) DELETE FROM y USING t 
+with.sql	967	data-modifying WITH	WITH RECURSIVE x(n) AS ( WITH sub_cte AS (SELECT * FROM x) DELETE FROM graph RETURNING f) SELECT * F
+with.sql	1016	row locking (FOR UPDATE/SHARE)	WITH RECURSIVE x(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM x FOR UPDATE) SELECT * FROM x
+with.sql	1081	DDL: CREATE RULE	CREATE RULE r2 AS ON UPDATE TO x DO INSTEAD WITH t AS (SELECT OLD.*) UPDATE y SET a = t.n FROM t
+with.sql	1115	EXPLAIN	explain (verbose, costs off) with a as ( select id from (values (1), (2)) as v(id) ), b as ( select 
+with.sql	1151	needs outermost, made by another regression file	WITH outermost(x) AS ( SELECT 1 UNION (WITH innermost as (SELECT 2) SELECT * FROM outermost -- fail 
+with.sql	1249	data-modifying WITH	WITH t AS ( INSERT INTO y VALUES (11), (12), (13), (14), (15), (16), (17), (18), (19), (20) RETURNIN
+with.sql	1269	data-modifying WITH	WITH t AS ( UPDATE y SET a=a+1 RETURNING * ) SELECT * FROM t
+with.sql	1279	data-modifying WITH	WITH t AS ( DELETE FROM y WHERE a <= 10 RETURNING * ) SELECT * FROM t
+with.sql	1289	data-modifying WITH	WITH RECURSIVE t AS ( INSERT INTO y SELECT a+5 FROM t2 WHERE a > 5 RETURNING * ), t2 AS ( UPDATE y S
+with.sql	1303	DDL: CREATE RULE	CREATE RULE y_rule AS ON DELETE TO y DO INSTEAD INSERT INTO y VALUES(42) RETURNING *
+with.sql	1306	data-modifying WITH	WITH t AS ( DELETE FROM y RETURNING * ) SELECT * FROM t
+with.sql	1313	DDL: DROP RULE	DROP RULE y_rule ON y
+with.sql	1321	data-modifying WITH	WITH t1 AS ( DELETE FROM bug6051 RETURNING * ) INSERT INTO bug6051 SELECT * FROM t1
+with.sql	1328	DDL: CREATE RULE	CREATE RULE bug6051_ins AS ON INSERT TO bug6051 DO INSTEAD INSERT INTO bug6051_2 VALUES(NEW.i)
+with.sql	1332	data-modifying WITH	WITH t1 AS ( DELETE FROM bug6051 RETURNING * ) INSERT INTO bug6051 SELECT * FROM t1
+with.sql	1340	DDL: CREATE RULE	CREATE OR REPLACE RULE bug6051_ins AS ON INSERT TO bug6051 DO INSTEAD INSERT INTO bug6051_2 SELECT N
+with.sql	1344	data-modifying WITH	WITH t1 AS ( DELETE FROM bug6051 RETURNING * ) INSERT INTO bug6051 SELECT * FROM t1
+with.sql	1351	DDL: CREATE RULE	CREATE RULE bug6051_3_ins AS ON INSERT TO bug6051_3 DO INSTEAD SELECT i FROM bug6051_2
+with.sql	1354	transaction control	BEGIN
+with.sql	1354	server setting (SET)	SET LOCAL debug_parallel_query = on
+with.sql	1356	data-modifying WITH	WITH t1 AS ( DELETE FROM bug6051_3 RETURNING * ) INSERT INTO bug6051_3 SELECT * FROM t1
+with.sql	1359	transaction control	COMMIT
+with.sql	1368	DDL: CREATE VIEW	CREATE TEMP VIEW id_alw2_view AS SELECT * FROM id_alw2
+with.sql	1371	DDL: CREATE RULE	CREATE RULE id_alw3_ins AS ON INSERT TO id_alw3 DO INSTEAD WITH t1 AS (INSERT INTO id_alw1 DEFAULT V
+with.sql	1374	DDL: CREATE VIEW	CREATE TEMP VIEW id_alw3_view AS SELECT * FROM id_alw3
+with.sql	1378	data-modifying WITH	WITH t4 AS (INSERT INTO id_alw4 DEFAULT VALUES RETURNING i) INSERT INTO id_alw3_view DEFAULT VALUES 
+with.sql	1387	EXPLAIN	EXPLAIN (VERBOSE, COSTS OFF) SELECT q1 FROM ( WITH t_cte AS (SELECT * FROM int8_tbl t) SELECT q1, (S
+with.sql	1402	EXPLAIN	EXPLAIN (VERBOSE, COSTS OFF) SELECT q1 FROM ( WITH t_cte AS MATERIALIZED (SELECT * FROM int8_tbl t) 
+with.sql	1418	data-modifying WITH	WITH RECURSIVE t(a) AS ( SELECT 0 UNION ALL SELECT a+1 FROM t WHERE a+1 < 5 ), t2 as ( INSERT INTO y
+with.sql	1431	data-modifying WITH	WITH t AS ( DELETE FROM y WHERE a <= 10 RETURNING * ) INSERT INTO y SELECT -a FROM t RETURNING *
+with.sql	1441	data-modifying WITH	WITH t AS ( UPDATE y SET a = a * 100 RETURNING * ) SELECT * FROM t LIMIT 10
+with.sql	1450	DDL: ALTER TABLE	ALTER TABLE withz ADD UNIQUE (k)
+with.sql	1452	data-modifying WITH	WITH t AS ( INSERT INTO withz SELECT i, 'insert' FROM generate_series(0, 16) i ON CONFLICT (k) DO UP
+with.sql	1461	data-modifying WITH	WITH aa AS ( INSERT INTO withz VALUES(1, 5) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v WHERE withz
+with.sql	1475	data-modifying WITH	WITH aa AS (SELECT 1 a, 2 b) INSERT INTO withz VALUES(1, 'insert') ON CONFLICT (k) DO UPDATE SET v =
+with.sql	1478	data-modifying WITH	WITH aa AS (SELECT 1 a, 2 b) INSERT INTO withz VALUES(1, 'insert') ON CONFLICT (k) DO UPDATE SET v =
+with.sql	1481	data-modifying WITH	WITH aa AS (SELECT 1 a, 2 b) INSERT INTO withz VALUES(1, 'insert') ON CONFLICT (k) DO UPDATE SET v =
+with.sql	1484	data-modifying WITH	WITH aa AS (SELECT 'a' a, 'b' b UNION ALL SELECT 'a' a, 'b' b) INSERT INTO withz VALUES(1, 'insert')
+with.sql	1487	data-modifying WITH	WITH aa AS (SELECT 1 a, 2 b) INSERT INTO withz VALUES(1, (SELECT b || ' insert' FROM aa WHERE a = 1 
+with.sql	1494	data-modifying WITH	WITH simpletup AS ( SELECT 2 k, 'Green' v), upsert_cte AS ( INSERT INTO withz VALUES(2, 'Blue') ON C
+with.sql	1508	DDL: ALTER TABLE	ALTER TABLE m ADD UNIQUE (k)
+with.sql	1510	data-modifying WITH	WITH RECURSIVE cte_basic AS (SELECT 1 a, 'cte_basic val' b) MERGE INTO m USING (select 0 k, 'merge s
+with.sql	1516	data-modifying WITH	WITH cte_basic AS MATERIALIZED (SELECT 1 a, 'cte_basic val' b) MERGE INTO m USING (select 0 k, 'merg
+with.sql	1524	EXPLAIN	EXPLAIN (VERBOSE, COSTS OFF) WITH cte_basic AS MATERIALIZED (SELECT 1 a, 'cte_basic val' b) MERGE IN
+with.sql	1531	data-modifying WITH	WITH cte_init AS MATERIALIZED (SELECT 1 a, 'cte_init val' b) MERGE INTO m USING (select 1 k, 'merge 
+with.sql	1539	EXPLAIN	EXPLAIN (VERBOSE, COSTS OFF) WITH cte_init AS MATERIALIZED (SELECT 1 a, 'cte_init val' b) MERGE INTO
+with.sql	1546	data-modifying WITH	WITH merge_source_cte AS MATERIALIZED (SELECT 15 a, 'merge_source_cte val' b) MERGE INTO m USING (se
+with.sql	1554	EXPLAIN	EXPLAIN (VERBOSE, COSTS OFF) WITH merge_source_cte AS MATERIALIZED (SELECT 15 a, 'merge_source_cte v
+with.sql	1564	write other than INSERT (TRUNCATE)	TRUNCATE TABLE y
+with.sql	1568	data-modifying WITH	WITH RECURSIVE t1 AS ( INSERT INTO y SELECT * FROM y RETURNING * ), t2 AS ( INSERT INTO yy SELECT * 
+with.sql	1578	data-modifying WITH	WITH RECURSIVE t1 AS ( INSERT INTO yy SELECT * FROM t2 RETURNING * ), t2 AS ( INSERT INTO y SELECT *
+with.sql	1590	write other than INSERT (TRUNCATE)	TRUNCATE TABLE y
+with.sql	1593	DDL: CREATE FUNCTION	CREATE FUNCTION y_trigger() RETURNS trigger AS $$ begin raise notice 'y_trigger: a = %', new.a; retu
+with.sql	1600	DDL: CREATE TRIGGER	CREATE TRIGGER y_trig BEFORE INSERT ON y FOR EACH ROW EXECUTE PROCEDURE y_trigger()
+with.sql	1603	data-modifying WITH	WITH t AS ( INSERT INTO y VALUES (21), (22), (23) RETURNING * ) SELECT * FROM t
+with.sql	1615	DDL: DROP TRIGGER	DROP TRIGGER y_trig ON y
+with.sql	1617	DDL: CREATE TRIGGER	CREATE TRIGGER y_trig AFTER INSERT ON y FOR EACH ROW EXECUTE PROCEDURE y_trigger()
+with.sql	1620	data-modifying WITH	WITH t AS ( INSERT INTO y VALUES (31), (32), (33) RETURNING * ) SELECT * FROM t LIMIT 1
+with.sql	1632	DDL: DROP TRIGGER	DROP TRIGGER y_trig ON y
+with.sql	1634	DDL: CREATE FUNCTION	CREATE OR REPLACE FUNCTION y_trigger() RETURNS trigger AS $$ begin raise notice 'y_trigger'; return 
+with.sql	1641	DDL: CREATE TRIGGER	CREATE TRIGGER y_trig AFTER INSERT ON y FOR EACH STATEMENT EXECUTE PROCEDURE y_trigger()
+with.sql	1644	data-modifying WITH	WITH t AS ( INSERT INTO y VALUES (41), (42), (43) RETURNING * ) SELECT * FROM t
+with.sql	1656	DDL: DROP TRIGGER	DROP TRIGGER y_trig ON y
+with.sql	1657	DDL: DROP FUNCTION	DROP FUNCTION y_trigger()
+with.sql	1662	table inheritance, partitioning or storage options	CREATE TEMP TABLE child1 ( ) INHERITS ( parent )
+with.sql	1663	table inheritance, partitioning or storage options	CREATE TEMP TABLE child2 ( ) INHERITS ( parent )
+with.sql	1666	needs child1, made by a statement that is dropped or failed	INSERT INTO child1 VALUES ( 11, 'c11' ),( 12, 'c12' )
+with.sql	1667	needs child2, made by a statement that is dropped or failed	INSERT INTO child2 VALUES ( 23, 'c21' ),( 24, 'c22' )
+with.sql	1669	data-modifying WITH	WITH rcte AS ( SELECT sum(id) AS totalid FROM parent ) UPDATE parent SET id = id + totalid FROM rcte
+with.sql	1674	data-modifying WITH	WITH wcte AS ( INSERT INTO child1 VALUES ( 42, 'new' ) RETURNING id AS newid ) UPDATE parent SET id 
+with.sql	1679	data-modifying WITH	WITH rcte AS ( SELECT max(id) AS maxid FROM parent ) DELETE FROM parent USING rcte WHERE id = maxid
+with.sql	1684	data-modifying WITH	WITH wcte AS ( INSERT INTO child2 VALUES ( 42, 'new2' ) RETURNING id AS newid ) DELETE FROM parent U
+with.sql	1691	EXPLAIN	EXPLAIN (VERBOSE, COSTS OFF) WITH wcte AS ( INSERT INTO int8_tbl VALUES ( 42, 47 ) RETURNING q2 ) DE
+with.sql	1698	data-modifying WITH	WITH RECURSIVE t AS ( INSERT INTO y SELECT * FROM t ) VALUES(FALSE)
+with.sql	1705	data-modifying WITH	WITH t AS ( INSERT INTO y VALUES(0) ) SELECT * FROM t
+with.sql	1711	data-modifying WITH	WITH RECURSIVE t(action, a) AS ( MERGE INTO y USING (VALUES (11)) v(a) ON y.a = v.a WHEN NOT MATCHED
+with.sql	1725	DDL: CREATE RULE	CREATE RULE y_rule AS ON INSERT TO y WHERE a=0 DO INSTEAD DELETE FROM y
+with.sql	1726	data-modifying WITH	WITH t AS ( INSERT INTO y VALUES(0) ) VALUES(FALSE)
+with.sql	1730	DDL: CREATE RULE	CREATE OR REPLACE RULE y_rule AS ON INSERT TO y DO INSTEAD NOTHING
+with.sql	1731	data-modifying WITH	WITH t AS ( INSERT INTO y VALUES(0) ) VALUES(FALSE)
+with.sql	1735	DDL: CREATE RULE	CREATE OR REPLACE RULE y_rule AS ON INSERT TO y DO INSTEAD NOTIFY foo
+with.sql	1736	data-modifying WITH	WITH t AS ( INSERT INTO y VALUES(0) ) VALUES(FALSE)
+with.sql	1740	DDL: CREATE RULE	CREATE OR REPLACE RULE y_rule AS ON INSERT TO y DO ALSO NOTIFY foo
+with.sql	1741	data-modifying WITH	WITH t AS ( INSERT INTO y VALUES(0) ) VALUES(FALSE)
+with.sql	1745	DDL: CREATE RULE	CREATE OR REPLACE RULE y_rule AS ON INSERT TO y DO INSTEAD (NOTIFY foo; NOTIFY bar)
+with.sql	1747	data-modifying WITH	WITH t AS ( INSERT INTO y VALUES(0) ) VALUES(FALSE)
+with.sql	1751	DDL: DROP RULE	DROP RULE y_rule ON y
+with.sql	1759	data-modifying WITH	WITH with_test AS (SELECT 42) INSERT INTO with_test VALUES (1)
+with.sql	1765	data-modifying WITH	with with_test as (select 42) insert into with_test select * from with_test

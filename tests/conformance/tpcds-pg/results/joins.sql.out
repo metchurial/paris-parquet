@@ -1,0 +1,654 @@
+-- Recorded by tools/oracles/record-oracle.mjs from PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) (container metchurial-pg18, database paris_tpcds, UTF8 with the builtin C.UTF-8 locale: text ordered by code point, as COLLATE "C"; session TimeZone UTC, DateStyle ISO, extra_float_digits 1; one psql session per file, \gdesc + COPY TO STDOUT) on 2026-11-02
+-- command: node tools/oracles/record-oracle.mjs --postgres tests/conformance/tpcds-pg/joins.sql --database paris_tpcds --timeout 600 --set enable_nestloop=off
+
+-- !query
+SELECT d.d_year, s.s_state, COUNT(*) AS n, SUM(ss.ss_net_paid) AS paid, SUM(ss.ss_quantity) AS qty, COUNT(DISTINCT ss.ss_customer_sk) AS buyers, MIN(i.i_current_price) AS lo, MAX(i.i_current_price) AS hi FROM store_sales ss JOIN date_dim d ON ss.ss_sold_date_sk = d.d_date_sk JOIN item i ON ss.ss_item_sk = i.i_item_sk JOIN store s ON ss.ss_store_sk = s.s_store_sk JOIN customer c ON ss.ss_customer_sk = c.c_customer_sk WHERE d.d_year BETWEEN 1999 AND 2001 AND i.i_category IN ('Books', 'Music', 'Home') GROUP BY d.d_year, s.s_state ORDER BY d.d_year, s.s_state
+-- !query schema
+struct<d_year:bigint,s_state:character varying,n:bigint,paid:numeric,qty:numeric,buyers:bigint,lo:numeric,hi:numeric>
+-- !query output
+1999	TN	157654	269392968.02	7891803	36975	0.09	99.89
+2000	TN	160801	275386946.54	8092075	37539	0.09	98.45
+2001	TN	159626	273871135.75	8016304	37115	0.09	99.99
+
+
+-- !query
+SELECT ca.ca_state, cd.cd_gender, cd.cd_marital_status, COUNT(*) AS n, SUM(ss.ss_ext_sales_price) AS sales, SUM(ss.ss_net_profit) AS profit FROM store_sales ss, customer c, customer_address ca, customer_demographics cd, date_dim d, item i WHERE ss.ss_customer_sk = c.c_customer_sk AND c.c_current_addr_sk = ca.ca_address_sk AND ss.ss_cdemo_sk = cd.cd_demo_sk AND ss.ss_sold_date_sk = d.d_date_sk AND ss.ss_item_sk = i.i_item_sk AND d.d_year = 2000 AND d.d_moy = 12 AND i.i_class = 'fiction' GROUP BY ca.ca_state, cd.cd_gender, cd.cd_marital_status ORDER BY ca.ca_state, cd.cd_gender, cd.cd_marital_status
+-- !query schema
+struct<ca_state:character varying,cd_gender:character varying,cd_marital_status:character varying,n:bigint,sales:numeric,profit:numeric>
+-- !query output
+AK	F	S	1	558.80	-355.20
+AK	F	U	2	5011.26	-5304.49
+AK	M	D	1	12217.15	-4660.55
+AL	F	D	3	8412.78	-1441.91
+AL	F	S	2	7983.56	2895.75
+AL	F	U	2	2444.64	-2408.08
+AL	M	D	4	1136.11	-2775.65
+AL	M	U	2	2494.88	-3506.69
+AL	M	W	2	1016.46	-710.32
+AR	F	M	4	10532.54	-4632.54
+AR	F	S	2	4191.74	1443.12
+AR	F	U	1	986.68	-5539.96
+AR	F	W	1	702.68	-2236.52
+AR	M	D	2	3242.54	-5813.75
+AR	M	M	1	245.05	70.76
+AR	M	S	2	5482.30	380.35
+AR	M	U	3	2286.87	-2644.01
+AR	M	W	4	7511.35	-1862.93
+AZ	F	W	2	9751.66	4494.30
+AZ	M	D	1	50.95	-255.10
+AZ	M	S	2	1900.83	-1266.00
+CA	F	D	3	9666.26	-78.21
+CA	F	M	2	1398.35	-130.30
+CA	F	S	2	2530.68	-4477.87
+CA	F	U	3	3526.55	-4096.86
+CA	F	W	2	828.72	-6200.36
+CA	M	D	2	416.86	-753.14
+CA	M	M	1	3425.50	-1957.34
+CA	M	U	3	9532.39	-575.58
+CA	M	W	1	NULL	-3540.25
+CO	F	D	1	1848.33	-778.14
+CO	F	M	3	2995.38	-1669.99
+CO	F	U	3	8375.71	2200.02
+CO	M	U	2	658.62	-1738.62
+CT	F	D	1	4390.65	-2504.70
+DC	M	W	1	4529.16	-11.04
+DE	M	S	1	2712.75	-3982.58
+FL	F	D	2	2692.68	-1084.52
+FL	F	M	1	168.96	-2346.88
+FL	F	U	2	1879.95	-872.39
+FL	F	W	1	1482.48	215.28
+FL	M	M	2	2788.26	616.33
+FL	M	S	2	355.83	48.78
+FL	M	W	1	2104.05	-456.50
+GA	F	D	6	6190.59	-2496.46
+GA	F	M	4	4723.40	-10293.74
+GA	F	S	3	4139.42	-4813.16
+GA	F	W	2	339.87	-265.88
+GA	M	D	5	16932.97	736.92
+GA	M	M	3	3529.09	-7350.88
+GA	M	S	2	13056.56	-6527.68
+GA	M	U	6	6481.02	-4090.23
+GA	M	W	3	8651.46	-3880.13
+HI	M	U	1	145.80	-52.32
+IA	F	D	2	8745.30	-1436.28
+IA	F	M	2	2297.90	523.27
+IA	F	S	2	4811.94	-2832.13
+IA	F	U	5	14342.39	-5957.14
+IA	F	W	1	4972.44	249.48
+IA	M	D	3	14304.15	-2906.42
+IA	M	M	1	176.08	-223.82
+IA	M	S	3	2556.30	-1939.54
+IA	M	U	2	7351.07	-4941.56
+IA	M	W	7	5169.76	-4135.25
+ID	F	D	1	2187.36	-889.08
+ID	F	S	1	151.20	-128.76
+ID	F	U	1	4076.52	1284.32
+ID	F	W	2	5954.95	-2193.53
+ID	M	M	2	1072.10	-2133.78
+ID	M	S	1	1152.72	349.20
+IL	F	D	3	5123.85	-1777.77
+IL	F	M	2	2872.44	-1911.79
+IL	F	S	4	7697.85	-5059.70
+IL	F	U	2	9224.48	2760.50
+IL	F	W	3	9173.90	-3151.24
+IL	M	D	2	3411.53	-10.54
+IL	M	M	3	4276.32	-4221.66
+IL	M	S	4	6471.67	-39.35
+IL	M	W	2	2161.38	-3129.71
+IN	F	D	1	4414.65	804.84
+IN	F	M	1	817.56	178.56
+IN	F	S	1	2527.24	-2621.17
+IN	F	W	1	484.44	-349.80
+IN	M	M	2	10381.88	-4156.74
+IN	M	S	1	32.76	-178.50
+IN	M	W	3	8585.70	343.07
+KS	F	D	1	33.66	-135.03
+KS	F	M	4	3298.29	-2311.30
+KS	F	S	2	6740.30	-6090.56
+KS	M	M	4	7534.71	-4303.04
+KS	M	S	1	2356.80	539.76
+KS	M	U	1	4807.95	1857.25
+KS	M	W	7	18402.15	2117.15
+KY	F	M	4	1127.51	-8886.93
+KY	F	S	3	3985.08	-2134.91
+KY	F	U	2	3568.24	-1244.13
+KY	F	W	1	5679.36	2448.00
+KY	M	D	3	12935.16	-1075.74
+KY	M	S	3	7190.54	-2401.02
+KY	M	U	5	10502.79	-8235.32
+KY	M	W	4	9178.78	-3417.79
+LA	F	M	3	12668.54	99.65
+LA	F	S	2	18.32	-3373.19
+LA	M	M	2	1399.39	-1070.87
+LA	M	U	2	2353.85	-5056.93
+LA	M	W	1	9958.89	2594.34
+MD	F	D	1	8871.69	3072.57
+MD	F	M	1	3729.00	-1003.50
+MD	F	W	1	497.60	-911.00
+MD	M	W	2	802.32	-1269.03
+ME	F	U	1	406.70	-518.56
+ME	F	W	1	2704.70	-2646.05
+ME	M	M	1	1672.80	142.80
+MI	F	S	3	2590.56	-2199.21
+MI	F	U	2	960.16	-1047.09
+MI	M	M	2	10010.92	1040.96
+MI	M	S	2	1695.69	-3007.18
+MI	M	U	4	2576.05	-2614.10
+MI	M	W	3	2269.15	841.67
+MN	F	D	2	10078.20	2331.45
+MN	F	M	1	772.20	-538.74
+MN	F	S	3	8004.34	-195.98
+MN	F	U	2	608.70	-818.31
+MN	F	W	1	1236.21	-2006.95
+MN	M	D	3	2707.95	-828.30
+MN	M	S	1	419.58	-737.94
+MN	M	U	2	4905.53	1193.93
+MN	M	W	2	8188.50	-1840.32
+MO	F	D	2	551.58	-3428.40
+MO	F	M	1	3095.04	-494.72
+MO	F	S	1	155.40	-23.85
+MO	F	U	3	4355.33	-10937.90
+MO	F	W	4	16002.44	-943.81
+MO	M	D	1	1133.14	-1115.65
+MO	M	W	2	3243.56	-2786.83
+MS	F	D	2	7945.20	-6711.51
+MS	F	M	1	1098.37	127.16
+MS	F	S	7	15197.95	-12039.30
+MS	F	U	3	5077.08	-2738.70
+MS	F	W	1	5852.34	-743.34
+MS	M	D	3	8385.96	-644.64
+MS	M	S	2	1526.38	-60.54
+MS	M	U	1	6253.17	903.98
+MS	M	W	2	1741.92	-565.53
+MT	F	U	4	2626.98	-1404.06
+MT	M	D	3	4123.82	-3433.04
+MT	M	S	1	12834.24	4866.78
+MT	M	U	1	138.89	-840.56
+MT	M	W	1	4453.80	-780.65
+NC	F	D	1	13.92	-314.88
+NC	F	M	4	5450.28	-5898.24
+NC	F	S	2	2736.72	-2896.17
+NC	F	W	4	4566.79	-708.72
+NC	M	D	4	4823.57	-3627.88
+NC	M	M	2	2465.70	-3032.25
+NC	M	S	3	6130.03	-11375.62
+NC	M	U	4	7597.89	-1784.08
+NC	M	W	2	3343.18	-485.10
+ND	F	M	1	5292.30	-4066.72
+ND	F	S	1	1209.84	-5704.85
+ND	F	U	1	196.47	-494.69
+ND	M	M	1	57.42	-21.78
+ND	M	W	2	535.52	-1796.24
+NE	F	D	3	19366.58	3701.20
+NE	F	M	1	729.36	-332.82
+NE	F	S	1	135.52	-13.44
+NE	F	U	5	6477.40	-3601.37
+NE	M	D	2	2351.63	-1771.91
+NE	M	M	1	1065.96	-3724.38
+NE	M	S	3	2984.12	-5602.21
+NE	M	U	1	18.33	-18.39
+NE	M	W	4	2147.37	-5500.71
+NH	F	W	1	1443.05	-575.70
+NH	M	W	1	69.90	10.26
+NJ	F	M	1	4880.70	737.46
+NJ	F	S	1	20.56	-56.46
+NJ	F	U	1	2393.16	-357.56
+NJ	M	M	1	142.08	-126.48
+NJ	M	U	1	710.60	-1690.10
+NM	F	D	1	2476.41	-3685.29
+NM	F	M	2	3473.60	-1051.93
+NM	F	S	1	181.22	-920.38
+NM	F	U	1	1235.15	370.30
+NM	F	W	1	73.08	-183.78
+NM	M	D	4	15753.22	368.63
+NM	M	M	1	2713.20	-2318.12
+NM	M	W	1	3309.21	-2473.40
+NV	F	D	1	867.30	-2771.82
+NV	F	W	1	140.55	26.85
+NV	M	M	1	2427.25	-1194.67
+NV	M	W	1	3107.04	907.68
+NY	F	D	2	8539.04	-4736.58
+NY	F	M	1	2596.88	-148.72
+NY	F	S	1	37.20	-339.00
+NY	F	U	1	2178.68	-1590.92
+NY	F	W	1	5783.12	-350.40
+NY	M	D	1	28.20	-332.70
+NY	M	M	1	1177.77	-525.39
+NY	M	S	1	1695.36	-2400.00
+NY	M	U	2	2123.29	-2206.33
+NY	M	W	3	6332.28	-721.48
+OH	F	D	2	5835.30	2128.89
+OH	F	M	2	1425.09	-1548.22
+OH	F	S	3	3307.74	-2091.45
+OH	F	U	5	16801.42	-4630.98
+OH	F	W	1	2582.58	-1930.50
+OH	M	D	3	5193.44	-2967.04
+OH	M	M	2	3154.84	-3812.08
+OH	M	S	1	5306.70	-668.36
+OH	M	U	2	2077.36	-150.50
+OH	M	W	5	4916.89	-8171.93
+OK	F	D	3	2826.80	67.95
+OK	F	M	2	3490.02	437.41
+OK	F	S	2	1149.79	-5433.89
+OK	F	U	2	7440.25	887.54
+OK	M	M	2	3618.63	-1184.31
+OK	M	S	1	577.49	-1189.91
+OK	M	U	1	61.80	-586.50
+OK	M	W	1	1904.44	-27.26
+OR	F	W	1	6277.27	-2439.30
+OR	M	U	1	366.03	-9.80
+OR	M	W	1	399.84	-584.21
+PA	F	D	3	2199.52	-1619.36
+PA	F	M	1	14010.36	6279.91
+PA	F	S	1	255.43	33.32
+PA	F	W	5	1978.22	-5171.96
+PA	M	D	1	352.59	-1874.27
+PA	M	M	1	588.00	34.50
+PA	M	S	1	68.20	-497.20
+PA	M	U	3	9454.32	-6184.02
+PA	M	W	1	504.84	-45.50
+RI	F	U	1	891.82	-935.74
+SC	F	D	2	4242.68	-4160.18
+SC	F	M	3	5538.66	-83.78
+SC	F	S	1	1435.00	-4948.70
+SC	F	U	4	1782.06	-1567.00
+SC	M	M	3	10460.80	-3025.55
+SC	M	U	2	626.74	63.26
+SC	M	W	1	588.23	-598.26
+SD	F	D	3	2219.07	-3909.27
+SD	F	M	1	6.24	-108.32
+SD	F	S	1	18.32	-300.73
+SD	F	U	2	856.47	-617.69
+SD	F	W	3	6589.22	-2988.94
+SD	M	D	3	5658.25	1107.43
+SD	M	S	2	10122.30	25.74
+SD	M	W	1	412.16	-4108.80
+TN	F	D	2	8971.95	-3032.47
+TN	F	M	2	96.85	-859.64
+TN	F	S	2	4764.07	1601.71
+TN	F	U	2	2627.79	-4277.79
+TN	F	W	3	15476.04	-107.35
+TN	M	D	3	835.80	-273.15
+TN	M	M	1	1625.82	-3615.58
+TN	M	S	3	1018.04	-7987.49
+TN	M	U	1	5616.10	-1397.28
+TN	M	W	2	3334.29	-805.80
+TX	F	D	6	7180.93	-6683.24
+TX	F	M	8	5231.13	-8960.01
+TX	F	S	4	4202.97	-5351.29
+TX	F	U	5	12547.74	2502.64
+TX	M	D	7	16129.25	-1269.20
+TX	M	M	3	928.80	-1171.60
+TX	M	S	8	12545.72	-3570.93
+TX	M	U	5	9800.66	-403.58
+TX	M	W	8	13345.91	-8060.99
+UT	F	S	1	538.01	-3589.29
+UT	F	U	1	8159.20	2718.24
+UT	M	D	1	718.55	-1264.55
+UT	M	S	1	1089.68	-1759.60
+UT	M	U	1	2629.88	-195.65
+VA	F	D	3	1792.36	-3876.55
+VA	F	M	1	1468.08	-75.60
+VA	F	U	2	1426.06	-4402.34
+VA	F	W	2	5542.32	-1461.60
+VA	M	D	3	643.21	-7286.48
+VA	M	M	5	15175.46	-393.29
+VA	M	S	2	662.10	-1508.45
+VA	M	U	2	21661.00	6456.60
+VA	M	W	2	2597.17	-2841.21
+VT	F	S	1	1585.65	-2207.70
+WA	F	M	1	3692.16	-3646.08
+WA	F	S	1	1784.20	-963.60
+WA	F	W	1	32.64	-43.43
+WA	M	S	1	2030.00	394.50
+WI	F	M	2	2749.41	-180.25
+WI	F	U	1	NULL	NULL
+WI	F	W	4	6031.03	564.55
+WI	M	D	1	1905.39	166.05
+WI	M	M	2	3267.53	-1802.08
+WI	M	U	1	10163.58	3369.24
+WV	F	D	2	366.48	-1897.48
+WV	F	M	2	627.51	-10138.23
+WV	F	U	3	11819.19	3238.41
+WV	M	D	1	8928.60	1984.44
+WV	M	M	4	7371.52	-6031.82
+WY	F	D	1	51.37	-13.53
+WY	F	M	1	4668.16	367.92
+WY	F	U	1	605.36	-71.44
+WY	F	W	1	928.28	-5685.24
+WY	M	D	2	1002.87	-492.69
+WY	M	W	2	9034.63	-7610.51
+NULL	F	M	5	3075.97	-4486.79
+NULL	F	S	1	2355.21	-4583.24
+NULL	F	U	2	6743.00	-3419.89
+NULL	F	W	5	26199.09	2439.25
+NULL	M	D	1	1202.74	444.50
+NULL	M	M	7	20959.61	-7616.15
+NULL	M	S	1	52.68	-112.84
+NULL	M	U	1	6999.30	-2355.30
+NULL	M	W	1	4649.04	-856.08
+
+
+-- !query
+SELECT COUNT(*) AS customers, COUNT(ss.ss_ticket_number) AS lines, COUNT(DISTINCT c.c_customer_sk) AS distinct_customers, SUM(CASE WHEN ss.ss_ticket_number IS NULL THEN 1 ELSE 0 END) AS without_sales FROM customer c LEFT JOIN store_sales ss ON ss.ss_customer_sk = c.c_customer_sk AND ss.ss_sold_date_sk BETWEEN 2451545 AND 2451575
+-- !query schema
+struct<customers:bigint,lines:bigint,distinct_customers:bigint,without_sales:bigint>
+-- !query output
+128503	31247	100000	97256
+
+
+-- !query
+SELECT COUNT(*) AS n, SUM(CASE WHEN sr.sr_item_sk IS NULL THEN 1 ELSE 0 END) AS only_catalog, SUM(CASE WHEN cr.cr_item_sk IS NULL THEN 1 ELSE 0 END) AS only_store, SUM(sr.sr_return_amt) AS store_amt, SUM(cr.cr_return_amount) AS catalog_amt FROM (SELECT sr_item_sk, sr_customer_sk, SUM(sr_return_amt) AS sr_return_amt FROM store_returns WHERE sr_returned_date_sk BETWEEN 2451545 AND 2451910 GROUP BY sr_item_sk, sr_customer_sk) sr FULL OUTER JOIN (SELECT cr_item_sk, cr_refunded_customer_sk, SUM(cr_return_amount) AS cr_return_amount FROM catalog_returns WHERE cr_returned_date_sk BETWEEN 2451545 AND 2451910 GROUP BY cr_item_sk, cr_refunded_customer_sk) cr ON sr.sr_item_sk = cr.cr_item_sk AND sr.sr_customer_sk = cr.cr_refunded_customer_sk
+-- !query schema
+struct<n:bigint,only_catalog:bigint,only_store:bigint,store_amt:numeric,catalog_amt:numeric>
+-- !query output
+84175	28777	55396	52996916.43	37463493.95
+
+
+-- !query
+SELECT a.i_category, COUNT(*) AS pairs, COUNT(DISTINCT a.i_item_sk) AS items FROM item a JOIN item b ON a.i_brand = b.i_brand AND a.i_item_sk < b.i_item_sk GROUP BY a.i_category ORDER BY a.i_category
+-- !query schema
+struct<i_category:character varying,pairs:bigint,items:bigint>
+-- !query output
+Books	12666	1600
+Children	198552	1777
+Electronics	8434	1585
+Home	17372	1701
+Jewelry	15140	1631
+Men	205056	1802
+Music	216462	1849
+Shoes	209674	1824
+Sports	16700	1678
+Women	199698	1781
+NULL	1209	20
+
+
+-- !query
+SELECT d1.d_year, COUNT(*) AS n, SUM(d2.d_dom) AS dom_sum, MIN(d2.d_date) AS first_d, MAX(d2.d_date) AS last_d FROM date_dim d1 JOIN date_dim d2 ON d2.d_date_sk = d1.d_date_sk + 7 WHERE d1.d_year BETWEEN 1998 AND 2003 GROUP BY d1.d_year ORDER BY d1.d_year
+-- !query schema
+struct<d_year:bigint,n:bigint,dom_sum:numeric,first_d:date,last_d:date>
+-- !query output
+1998	365	5738	1998-01-08	1999-01-07
+1999	365	5738	1999-01-08	2000-01-07
+2000	366	5767	2000-01-08	2001-01-07
+2001	365	5738	2001-01-08	2002-01-07
+2002	365	5738	2002-01-08	2003-01-07
+2003	365	5738	2003-01-08	2004-01-07
+
+
+-- !query
+SELECT COUNT(*) AS n, SUM(c.c_birth_year) AS years FROM customer c WHERE EXISTS (SELECT 1 FROM web_sales ws WHERE ws.ws_bill_customer_sk = c.c_customer_sk AND ws.ws_sold_date_sk BETWEEN 2451545 AND 2451910) AND NOT EXISTS (SELECT 1 FROM catalog_sales cs WHERE cs.cs_bill_customer_sk = c.c_customer_sk AND cs.cs_sold_date_sk BETWEEN 2451545 AND 2451910)
+-- !query schema
+struct<n:bigint,years:numeric>
+-- !query output
+8077	15259600
+
+
+-- !query
+SELECT COUNT(*) AS n, SUM(c.c_birth_year) AS years FROM customer c WHERE c.c_customer_sk IN (SELECT ss_customer_sk FROM store_sales WHERE ss_sold_date_sk BETWEEN 2451545 AND 2451575) AND c.c_customer_sk NOT IN (SELECT ws_bill_customer_sk FROM web_sales WHERE ws_bill_customer_sk IS NOT NULL)
+-- !query schema
+struct<n:bigint,years:numeric>
+-- !query output
+1509	2842019
+
+
+-- !query
+WITH y1 AS (SELECT ss_item_sk AS item, SUM(ss_net_paid) AS paid FROM store_sales, date_dim WHERE ss_sold_date_sk = d_date_sk AND d_year = 2000 GROUP BY ss_item_sk), y2 AS (SELECT ss_item_sk AS item, SUM(ss_net_paid) AS paid FROM store_sales, date_dim WHERE ss_sold_date_sk = d_date_sk AND d_year = 2001 GROUP BY ss_item_sk) SELECT i.i_category, COUNT(*) AS items, SUM(y1.paid) AS p2000, SUM(y2.paid) AS p2001, SUM(CASE WHEN y2.paid > y1.paid THEN 1 ELSE 0 END) AS grew FROM y1 JOIN y2 ON y1.item = y2.item JOIN item i ON i.i_item_sk = y1.item GROUP BY i.i_category ORDER BY i.i_category
+-- !query schema
+struct<i_category:character varying,items:bigint,p2000:numeric,p2001:numeric,grew:bigint>
+-- !query output
+Books	617	62386924.00	62763102.01	316
+Children	582	59564536.23	59127518.94	285
+Electronics	603	61645593.45	62404057.76	305
+Home	588	60235411.34	61118684.93	305
+Jewelry	601	61863782.90	60203339.97	277
+Men	567	58816070.32	56833045.50	265
+Music	624	64485772.85	63600760.49	310
+Shoes	617	63836540.57	62850813.73	311
+Sports	571	59629083.19	58533697.16	277
+Women	615	63871486.52	61694637.28	266
+NULL	15	1658486.72	1570738.07	5
+
+
+-- !query
+SELECT s.s_state, ca.ca_state, COUNT(*) AS n, SUM(ss.ss_net_paid) AS paid FROM store_sales ss JOIN store s ON ss.ss_store_sk = s.s_store_sk JOIN customer c ON ss.ss_customer_sk = c.c_customer_sk JOIN customer_address ca ON c.c_current_addr_sk = ca.ca_address_sk AND ca.ca_state = s.s_state WHERE ss.ss_sold_date_sk BETWEEN 2451545 AND 2451910 GROUP BY s.s_state, ca.ca_state ORDER BY s.s_state, ca.ca_state
+-- !query schema
+struct<s_state:character varying,ca_state:character varying,n:bigint,paid:numeric>
+-- !query output
+TN	TN	15069	25854143.37
+
+
+-- !query
+SELECT COUNT(*) AS n, COUNT(ca.ca_address_sk) AS with_addr, COUNT(cd.cd_demo_sk) AS with_demo, COUNT(hd.hd_demo_sk) AS with_hdemo, SUM(CASE WHEN hd.hd_buy_potential = '>10000' THEN 1 ELSE 0 END) AS rich FROM customer c LEFT JOIN customer_address ca ON c.c_current_addr_sk = ca.ca_address_sk AND ca.ca_gmt_offset = -5 LEFT JOIN customer_demographics cd ON c.c_current_cdemo_sk = cd.cd_demo_sk AND cd.cd_education_status = 'College' LEFT JOIN household_demographics hd ON c.c_current_hdemo_sk = hd.hd_demo_sk WHERE cd.cd_demo_sk IS NULL OR ca.ca_address_sk IS NOT NULL
+-- !query schema
+struct<n:bigint,with_addr:bigint,with_demo:bigint,with_hdemo:bigint,rich:bigint>
+-- !query output
+91312	36793	5087	88032	14754
+
+
+-- !query
+SELECT w.w_warehouse_name, sm.sm_type, COUNT(*) AS n, SUM(ws.ws_ext_ship_cost) AS ship, SUM(CASE WHEN ws.ws_ship_date_sk - ws.ws_sold_date_sk > 60 THEN 1 ELSE 0 END) AS late FROM web_sales ws JOIN warehouse w ON ws.ws_warehouse_sk = w.w_warehouse_sk JOIN ship_mode sm ON ws.ws_ship_mode_sk = sm.sm_ship_mode_sk JOIN web_site web ON ws.ws_web_site_sk = web.web_site_sk GROUP BY w.w_warehouse_name, sm.sm_type ORDER BY w.w_warehouse_name, sm.sm_type
+-- !query schema
+struct<w_warehouse_name:character varying,sm_type:character varying,n:bigint,ship:numeric,late:bigint>
+-- !query output
+Conventional childr	EXPRESS	28530	36844052.52	14232
+Conventional childr	LIBRARY	21590	27722677.16	10744
+Conventional childr	NEXT DAY	28684	36709964.49	14423
+Conventional childr	OVERNIGHT	21572	28000719.34	10876
+Conventional childr	REGULAR	21655	28256368.56	10757
+Conventional childr	TWO DAY	21587	27441227.60	10876
+Of course ot	EXPRESS	28791	36615006.70	14439
+Of course ot	LIBRARY	21544	27465771.66	10786
+Of course ot	NEXT DAY	28743	36725771.86	14497
+Of course ot	OVERNIGHT	21516	27455407.93	10774
+Of course ot	REGULAR	21895	28201542.93	11042
+Of course ot	TWO DAY	21527	27349997.56	10756
+Social, royal laws m	EXPRESS	28561	36154067.97	14275
+Social, royal laws m	LIBRARY	21562	27380390.81	10773
+Social, royal laws m	NEXT DAY	28691	36966163.55	14361
+Social, royal laws m	OVERNIGHT	21504	27158389.67	10709
+Social, royal laws m	REGULAR	21688	27940535.92	10857
+Social, royal laws m	TWO DAY	21504	27343573.36	10813
+Terms overcome instr	EXPRESS	28794	36989611.43	14379
+Terms overcome instr	LIBRARY	21596	27858105.51	10848
+Terms overcome instr	NEXT DAY	29135	36896333.50	14619
+Terms overcome instr	OVERNIGHT	21636	27462486.91	10826
+Terms overcome instr	REGULAR	21719	27783024.00	10834
+Terms overcome instr	TWO DAY	21509	27251753.52	10787
+NULL	EXPRESS	28958	37471963.85	14555
+NULL	LIBRARY	21642	27502561.83	10776
+NULL	NEXT DAY	28516	36155397.83	14164
+NULL	OVERNIGHT	21357	27212639.59	10701
+NULL	REGULAR	21574	27869592.86	10749
+NULL	TWO DAY	21499	27253632.61	10685
+
+
+-- !query
+SELECT i.i_category, inv.inv_warehouse_sk, COUNT(*) AS n, SUM(inv.inv_quantity_on_hand) AS on_hand, COUNT(DISTINCT inv.inv_item_sk) AS items FROM inventory inv JOIN item i ON inv.inv_item_sk = i.i_item_sk JOIN date_dim d ON inv.inv_date_sk = d.d_date_sk WHERE d.d_date BETWEEN DATE'2000-03-01' AND DATE'2000-03-31' AND i.i_current_price BETWEEN 20 AND 50 GROUP BY i.i_category, inv.inv_warehouse_sk ORDER BY i.i_category, inv.inv_warehouse_sk
+-- !query schema
+struct<i_category:character varying,inv_warehouse_sk:bigint,n:bigint,on_hand:bigint,items:bigint>
+-- !query output
+Books	1	190	92142	38
+Books	2	190	88409	38
+Books	3	190	90001	38
+Books	4	190	89511	38
+Books	5	190	91455	38
+Children	1	115	53703	23
+Children	2	115	51426	23
+Children	3	115	57485	23
+Children	4	115	54333	23
+Children	5	115	52149	23
+Electronics	1	145	66877	29
+Electronics	2	145	70876	29
+Electronics	3	145	61441	29
+Electronics	4	145	70617	29
+Electronics	5	145	66230	29
+Home	1	150	68034	30
+Home	2	150	74764	30
+Home	3	150	65084	30
+Home	4	150	71161	30
+Home	5	150	70869	30
+Jewelry	1	195	101415	39
+Jewelry	2	195	84873	39
+Jewelry	3	195	101380	39
+Jewelry	4	195	97127	39
+Jewelry	5	195	91939	39
+Men	1	120	58161	24
+Men	2	120	60340	24
+Men	3	120	61571	24
+Men	4	120	55998	24
+Men	5	120	58946	24
+Music	1	110	49898	22
+Music	2	110	50964	22
+Music	3	110	52664	22
+Music	4	110	47942	22
+Music	5	110	52068	22
+Shoes	1	150	72055	30
+Shoes	2	150	70467	30
+Shoes	3	150	79450	30
+Shoes	4	150	73123	30
+Shoes	5	150	69963	30
+Sports	1	130	60387	26
+Sports	2	130	60877	26
+Sports	3	130	60745	26
+Sports	4	130	62826	26
+Sports	5	130	58033	26
+Women	1	125	58310	25
+Women	2	125	53928	25
+Women	3	125	64722	25
+Women	4	125	53764	25
+Women	5	125	61316	25
+
+
+-- !query
+SELECT channel, COUNT(*) AS n, SUM(amt) AS amt, COUNT(DISTINCT cust) AS custs FROM (SELECT 'store' AS channel, ss.ss_net_paid AS amt, ss.ss_customer_sk AS cust FROM store_sales ss JOIN date_dim d ON ss.ss_sold_date_sk = d.d_date_sk WHERE d.d_year = 2001 AND d.d_qoy = 1 UNION ALL SELECT 'web', ws.ws_net_paid, ws.ws_bill_customer_sk FROM web_sales ws JOIN date_dim d ON ws.ws_sold_date_sk = d.d_date_sk WHERE d.d_year = 2001 AND d.d_qoy = 1 UNION ALL SELECT 'catalog', cs.cs_net_paid, cs.cs_bill_customer_sk FROM catalog_sales cs JOIN date_dim d ON cs.cs_sold_date_sk = d.d_date_sk WHERE d.d_year = 2001 AND d.d_qoy = 1) x GROUP BY channel ORDER BY channel
+-- !query schema
+struct<channel:text,n:bigint,amt:numeric,custs:bigint>
+-- !query output
+catalog	41034	94076015.45	4490
+store	80075	135825511.08	6765
+web	21723	49711035.15	1791
+
+
+-- !query
+SELECT st, rk, COUNT(*) AS n FROM (SELECT s.s_state AS st, RANK() OVER (PARTITION BY s.s_state ORDER BY SUM(ss.ss_net_paid) DESC) AS rk FROM store_sales ss JOIN store s ON ss.ss_store_sk = s.s_store_sk JOIN date_dim d ON ss.ss_sold_date_sk = d.d_date_sk WHERE d.d_year = 2000 GROUP BY s.s_state, ss.ss_item_sk) t WHERE rk <= 3 GROUP BY st, rk ORDER BY st, rk
+-- !query schema
+struct<st:character varying,rk:bigint,n:bigint>
+-- !query output
+TN	1	7
+
+
+-- !query
+SELECT COUNT(*) AS n, SUM(sr.sr_return_quantity) AS rq, SUM(ss.ss_quantity) AS sq, SUM(ss.ss_net_paid - sr.sr_return_amt) AS net FROM store_sales ss JOIN store_returns sr ON ss.ss_ticket_number = sr.sr_ticket_number AND ss.ss_item_sk = sr.sr_item_sk JOIN date_dim d1 ON ss.ss_sold_date_sk = d1.d_date_sk JOIN date_dim d2 ON sr.sr_returned_date_sk = d2.d_date_sk WHERE d1.d_year = 2000 AND d2.d_date - 30 <= d1.d_date
+-- !query schema
+struct<n:bigint,rq:numeric,sq:numeric,net:numeric>
+-- !query output
+8126	207877	403125	5963770.07
+
+
+-- !query
+SELECT p.p_channel_email, p.p_channel_tv, COUNT(*) AS n, SUM(cs.cs_net_profit) AS profit FROM catalog_sales cs LEFT JOIN promotion p ON cs.cs_promo_sk = p.p_promo_sk JOIN date_dim d ON cs.cs_sold_date_sk = d.d_date_sk WHERE d.d_year = 1999 GROUP BY p.p_channel_email, p.p_channel_tv ORDER BY p.p_channel_email, p.p_channel_tv
+-- !query schema
+struct<p_channel_email:character varying,p_channel_tv:character varying,n:bigint,profit:numeric>
+-- !query output
+N	N	277225	-68761323.95
+N	NULL	2897	-843628.46
+NULL	N	1893	-356924.80
+NULL	NULL	3611	-826076.29
+
+
+-- !query
+SELECT cc.cc_name, cp.cp_department, COUNT(*) AS n, SUM(cs.cs_ext_list_price) AS list FROM catalog_sales cs JOIN call_center cc ON cs.cs_call_center_sk = cc.cc_call_center_sk JOIN catalog_page cp ON cs.cs_catalog_page_sk = cp.cp_catalog_page_sk WHERE cs.cs_sold_date_sk BETWEEN 2451545 AND 2451635 GROUP BY cc.cc_name, cp.cp_department ORDER BY cc.cc_name, cp.cp_department
+-- !query schema
+struct<cc_name:character varying,cp_department:character varying,n:bigint,list:numeric>
+-- !query output
+Mid Atlantic	DEPARTMENT	13422	69164551.64
+Mid Atlantic	NULL	39	183116.62
+NY Metro	DEPARTMENT	14655	74416877.42
+NY Metro	NULL	30	168153.44
+North Midwest	DEPARTMENT	13768	69727442.93
+North Midwest	NULL	32	140016.95
+
+
+-- !query
+SELECT t.t_shift, t.t_meal_time, COUNT(*) AS n, SUM(ws.ws_quantity) AS q FROM web_sales ws JOIN time_dim t ON ws.ws_sold_time_sk = t.t_time_sk JOIN web_page wp ON ws.ws_web_page_sk = wp.wp_web_page_sk WHERE wp.wp_char_count BETWEEN 1000 AND 6000 GROUP BY t.t_shift, t.t_meal_time ORDER BY t.t_shift, t.t_meal_time
+-- !query schema
+struct<t_shift:character varying,t_meal_time:character varying,n:bigint,q:numeric>
+-- !query output
+first		63642	3202932
+first	breakfast	83968	4230181
+first	lunch	95659	4822737
+second		156583	7899505
+second	dinner	134784	6804577
+third		88429	4467120
+third	breakfast	18945	958884
+
+
+-- !query
+SELECT ib.ib_lower_bound, ib.ib_upper_bound, COUNT(*) AS n, COUNT(DISTINCT c.c_customer_sk) AS custs FROM customer c JOIN household_demographics hd ON c.c_current_hdemo_sk = hd.hd_demo_sk JOIN income_band ib ON hd.hd_income_band_sk = ib.ib_income_band_sk JOIN customer_address ca ON c.c_current_addr_sk = ca.ca_address_sk WHERE ca.ca_city LIKE 'F%' GROUP BY ib.ib_lower_bound, ib.ib_upper_bound ORDER BY ib.ib_lower_bound
+-- !query schema
+struct<ib_lower_bound:bigint,ib_upper_bound:integer,n:bigint,custs:bigint>
+-- !query output
+0	10000	428	428
+10001	20000	403	403
+20001	30000	402	402
+30001	40000	390	390
+40001	50000	403	403
+50001	60000	387	387
+60001	70000	397	397
+70001	80000	415	415
+80001	90000	430	430
+90001	100000	386	386
+100001	110000	404	404
+110001	120000	397	397
+120001	130000	424	424
+130001	140000	402	402
+140001	150000	394	394
+150001	160000	382	382
+160001	170000	433	433
+170001	180000	457	457
+180001	190000	392	392
+190001	200000	359	359
+
+
+-- !query
+SELECT r.r_reason_desc, COUNT(*) AS n, SUM(wr.wr_return_amt) AS amt, SUM(wr.wr_fee) AS fee FROM web_returns wr JOIN reason r ON wr.wr_reason_sk = r.r_reason_sk JOIN web_sales ws ON wr.wr_order_number = ws.ws_order_number AND wr.wr_item_sk = ws.ws_item_sk GROUP BY r.r_reason_desc ORDER BY r.r_reason_desc
+-- !query schema
+struct<r_reason_desc:character varying,n:bigint,amt:numeric,fee:numeric>
+-- !query output
+Did not fit	1974	2550761.74	99890.38
+Did not get it on time	1972	2526895.42	96284.68
+Did not like the color	1923	2451923.49	95750.97
+Did not like the make	1987	2427569.36	100046.71
+Did not like the model	1909	2294187.19	93073.78
+Did not like the warranty	1993	2480127.96	98913.88
+Does not work with a product that I have	1994	2655452.72	99260.12
+Found a better extended warranty in a store	2006	2491092.02	95146.01
+Found a better price in a store	1896	2254962.98	91637.69
+Gift exchange	1936	2476023.54	95521.35
+Lost my job	1972	2524110.80	95799.80
+No service location in my area	2009	2663514.80	98807.94
+Not the product that was ordred	1969	2564644.01	95804.71
+Not working any more	1939	2430637.98	94725.42
+Package was damaged	1956	2559873.08	95613.60
+Parts missing	1940	2325411.48	98469.77
+Stopped working	1923	2355135.95	96883.67
+Wrong size	1953	2544460.93	94040.58
+duplicate purchase	1863	2275158.77	91495.65
+it is a girl	1853	2320792.10	91234.88
+its is a boy	1948	2497397.92	97245.03
+reason 23	1945	2478027.59	96311.27
+reason 24	2055	2635938.12	101837.43
+reason 25	1878	2273019.91	91965.44
+reason 26	2000	2832112.00	97855.80
+reason 27	1974	2657318.34	97322.15
+reason 28	1962	2503683.35	98159.97
+reason 29	1935	2420019.77	92378.71
+reason 31	3932	5013522.48	196503.07
+reason 32	1995	2434128.41	96991.43
+reason 33	1942	2446984.06	95077.10
+reason 34	1977	2572622.90	96257.77
+reason 35	2035	2431847.33	100685.68
+unauthoized purchase	1984	2541330.32	101815.84
+
+

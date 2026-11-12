@@ -1,0 +1,464 @@
+-- Recorded by tools/oracles/record-oracle.mjs from PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) (container metchurial-pg18, database paris_conformance_num made afresh, UTF8 with the builtin C.UTF-8 locale: text ordered by code point, as COLLATE "C"; session TimeZone UTC, DateStyle ISO, extra_float_digits 1; one psql session per file, \gdesc + COPY TO STDOUT) on 2026-11-03
+-- command: node tools/oracles/record-oracle.mjs --postgres tests/conformance/core-pg/numeric-functions.sql --timeout 5
+
+-- !query
+SELECT exp(1.0::numeric) AS e, exp(0.001::numeric) AS e2, exp(-10::numeric) AS e3, exp(2.30258509::numeric) AS e4
+-- !query schema
+struct<e:numeric,e2:numeric,e3:numeric,e4:numeric>
+-- !query output
+2.7182818284590452	1.0010005001667083	0.00004539992976248485	9.9999999700595432
+
+
+-- !query
+SELECT exp(100::numeric) AS big, exp(-100::numeric) AS small
+-- !query schema
+struct<big:numeric,small:numeric>
+-- !query output
+26881171418161354484126255515800135873611119	0.00000000000000000000000000000000000000000003720075976020836
+
+
+-- !query
+SELECT exp(7000::numeric)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22003: value overflows numeric format
+
+
+-- !query
+SELECT ln(2.0::numeric) AS l, ln(0.5) AS l2, ln(1.0001) AS l3, ln(123456789012345678901234567890) AS l4, ln(0.00000123) AS l5
+-- !query schema
+struct<l:numeric,l2:numeric,l3:numeric,l4:numeric,l5:numeric>
+-- !query output
+0.6931471805599453	-0.6931471805599453	0.00009999500033330834	66.985688719142977	-13.608496388579948
+
+
+-- !query
+SELECT ln(0::numeric)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2201E: cannot take logarithm of zero
+
+
+-- !query
+SELECT ln(-1.5)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2201E: cannot take logarithm of a negative number
+
+
+-- !query
+SELECT log(100.0::numeric) AS l, log10(0.001) AS l2, log(2.0, 8.0) AS l3, log(3, 81) AS l4, log(1.5, 123.456) AS l5, log(10.00, 100) AS l6
+-- !query schema
+struct<l:numeric,l2:numeric,l3:numeric,l4:numeric,l5:numeric,l6:numeric>
+-- !query output
+2.0000000000000000	-3.0000000000000000	3.0000000000000000	4.0000000000000000	11.8774333992718028	2.0000000000000000
+
+
+-- !query
+SELECT log(0.5, 0.25) AS l, log(100, 10) AS l2, log('2', '1024') AS l3
+-- !query schema
+struct<l:numeric,l2:numeric,l3:numeric>
+-- !query output
+2.0000000000000000	0.5000000000000000	10.0000000000000000
+
+
+-- !query
+SELECT log(1, 8)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22012: division by zero
+
+
+-- !query
+SELECT log(-1, 0)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2201E: cannot take logarithm of a negative number
+
+
+-- !query
+SELECT log(2.0::float8, 8)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42883: function log(double precision, integer) does not exist
+
+
+-- !query
+SELECT power(2.0::numeric, 10) AS p, power(2, 0.5) AS p2, power(2.0, -2) AS p3, power(1.5, 0.333) AS p4, power(-2.0, 3) AS p5, power(-1.5, -3) AS p6
+-- !query schema
+struct<p:numeric,p2:numeric,p3:numeric,p4:numeric,p5:numeric,p6:numeric>
+-- !query output
+1024.0000000000000	1.4142135623730950	0.2500000000000000	1.1445595391133386	-8.0000000000000000	-0.2962962962962963
+
+
+-- !query
+SELECT power(0.0, 0) AS p, power(0, 0.0) AS p2, power(0.0, 2.5) AS p3, power(12.34, 37) AS p4, power(1.000001, 1000000) AS p5
+-- !query schema
+struct<p:numeric,p2:numeric,p3:numeric,p4:numeric,p5:numeric>
+-- !query output
+1.0000000000000000	1.0000000000000000	0.0000000000000000	23914478174603450587259631535777158656568.74	2.7182804693193769
+
+
+-- !query
+SELECT power(10.0, -20) AS p, power(0.1, 20) AS p2, power(7.77, 0.0001) AS p3
+-- !query schema
+struct<p:numeric,p2:numeric,p3:numeric>
+-- !query output
+0.000000000000000000010000000000000000	0.000000000000000000010000000000000000	1.0002050480359132
+
+
+-- !query
+SELECT power(0.0, -1)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2201F: zero raised to a negative power is undefined
+
+
+-- !query
+SELECT power(-2.0, 0.5)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2201F: a negative number raised to a non-integer power yields a complex result
+
+
+-- !query
+SELECT power(7.77, 2147483648)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22003: value overflows numeric format
+
+
+-- !query
+SELECT power(2, 10) AS i, power(2, 1.5) AS n, power(2.0, 2.0::float8) AS d, power(2::bigint, 3::numeric) AS m
+-- !query schema
+struct<i:double precision,n:numeric,d:double precision,m:numeric>
+-- !query output
+1024	2.8284271247461901	4	8.0000000000000000
+
+
+-- !query
+SELECT x, exp(x) AS e, ln(x + 1) AS l, power(x, 2) AS p FROM (VALUES (0.5::numeric), (1.25), (3)) AS t(x) ORDER BY x
+-- !query schema
+struct<x:numeric,e:numeric,l:numeric,p:numeric>
+-- !query output
+0.5	1.6487212707001281	0.4054651081081644	0.2500000000000000
+1.25	3.4903429574618414	0.8109302162163288	1.5625000000000000
+3	20.085536923187668	1.3862943611198906	9.0000000000000000
+
+
+-- !query
+SELECT to_char(1234.5, '9G999D99') AS a, to_char(-1234.567, '9,999.99') AS b, to_char(0.05, 'FM9990.00') AS c, to_char(12, '0000') AS d, to_char(99999.999, '9,999.99') AS e
+-- !query schema
+struct<a:text,b:text,c:text,d:text,e:text>
+-- !query output
+ 1,234.50	-1,234.57	0.05	 0012	 #,###.##
+
+
+-- !query
+SELECT to_char(-0.4, '9') AS a, to_char(5.5, 'FM0.0') AS b, to_char(0, '9.99') AS c, to_char(0, 'FM9.99') AS d, to_char(1, 'FM9.9') AS e
+-- !query schema
+struct<a:text,b:text,c:text,d:text,e:text>
+-- !query output
+ 0	5.5	  .00	0.	1.
+
+
+-- !query
+SELECT to_char(485, '999S') AS a, to_char(-485, '999S') AS b, to_char(-485, 'MI999') AS c, to_char(485, 'PL999') AS d, to_char(-485, 'SG999') AS e, to_char(-485, '999PR') AS f, to_char(485, 'FM999PR') AS g
+-- !query schema
+struct<a:text,b:text,c:text,d:text,e:text,f:text,g:text>
+-- !query output
+485+	485-	-485	+ 485	-485	<485>	485
+
+
+-- !query
+SELECT to_char(12, '99V999') AS a, to_char(12.345, '99V99') AS b, to_char(123, 'RN') AS c, to_char(1999, 'FMrn') AS d, to_char(4000, 'RN') AS e
+-- !query schema
+struct<a:text,b:text,c:text,d:text,e:text>
+-- !query output
+ 12000	 1235	         CXXIII	mcmxcix	###############
+
+
+-- !query
+SELECT to_char(485, '999th') AS a, to_char(11, 'FM99TH') AS b, to_char(22, 'FM99th') AS c, to_char(-485, '999TH') AS d
+-- !query schema
+struct<a:text,b:text,c:text,d:text>
+-- !query output
+ 485th	11TH	22nd	-485
+
+
+-- !query
+SELECT to_char(12.5::float8, '99.99EEEE') AS a, to_char(-0.000123, '9.99EEEE') AS b, to_char(123456789::bigint, '9.9EEEE') AS c, to_char(12, '9.999EEEE') AS d
+-- !query schema
+struct<a:text,b:text,c:text,d:text>
+-- !query output
+ 1.25e+01	-1.23e-04	 1.2e+08	 1.200e+01
+
+
+-- !query
+SELECT to_char(2.5::float8, '9') AS a, to_char(3.5::float8, '9') AS b, to_char(123456789.123456789::float8, '999999999.999999999') AS c, to_char(3.14159::real, '9.99999999') AS d
+-- !query schema
+struct<a:text,b:text,c:text,d:text>
+-- !query output
+ 2	 4	 123456789.123457	 3.14159
+
+
+-- !query
+SELECT to_char(9223372036854775807::bigint, '9999999999999999999') AS a, to_char(-12::smallint, '999') AS b, to_char(2147483647, '99V99') AS c
+-- !query schema
+struct<a:text,b:text,c:text>
+-- !query output
+ 9223372036854775807	 -12	 -100
+
+
+-- !query
+SELECT to_char(1234.5, '"Total: "9,999.9" units"') AS a, to_char(7, '9 9 9') AS b, to_char(1, '') AS c
+-- !query schema
+struct<a:text,b:text,c:text>
+-- !query output
+Total:  1,234.5 units	     7	
+
+
+-- !query
+SELECT x, to_char(x, 'FM999,999.00') AS t FROM (VALUES (1234.5::numeric), (-0.5), (1000000), (NULL)) AS t(x) ORDER BY x
+-- !query schema
+struct<x:numeric,t:text>
+-- !query output
+-0.5	-.50
+1234.5	1,234.50
+1000000	###,###.##
+NULL	NULL
+
+
+-- !query
+SELECT to_char(1, '9.9.9')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: multiple decimal points
+
+
+-- !query
+SELECT to_char(1, 'S9S')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: cannot use "S" twice
+
+
+-- !query
+SELECT to_char(1, '9EEEE9')
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42601: "EEEE" must be the last pattern used
+
+
+-- !query
+SELECT 'NaN'::numeric AS a, ' -inf '::numeric AS b, '+Infinity'::numeric AS c, 'NaN'::numeric(5, 2) AS d
+-- !query schema
+struct<a:numeric,b:numeric,c:numeric,d:numeric(5,2)>
+-- !query output
+NaN	-Infinity	Infinity	NaN
+
+
+-- !query
+SELECT '-NaN'::numeric
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22P02: invalid input syntax for type numeric: "-NaN"
+
+
+-- !query
+SELECT 'Infinity'::numeric(5, 2)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22003: numeric field overflow
+
+
+-- !query
+SELECT 'Infinity'::numeric + 1 AS a, 'Infinity'::numeric - 'Infinity'::numeric AS b, 'Infinity'::numeric * 0 AS c, '-Infinity'::numeric * -2 AS d, 'NaN'::numeric + 1 AS e
+-- !query schema
+struct<a:numeric,b:numeric,c:numeric,d:numeric,e:numeric>
+-- !query output
+Infinity	NaN	NaN	Infinity	NaN
+
+
+-- !query
+SELECT 1::numeric / 'Infinity' AS a, 'NaN'::numeric / 0 AS b, 'Infinity'::numeric % 2 AS c, 5::numeric % '-Infinity' AS d, -('NaN'::numeric) AS e, -('-Infinity'::numeric) AS f
+-- !query schema
+struct<a:numeric,b:numeric,c:numeric,d:numeric,e:numeric,f:numeric>
+-- !query output
+0	NaN	NaN	5	NaN	Infinity
+
+
+-- !query
+SELECT 'Infinity'::numeric / 0
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22012: division by zero
+
+
+-- !query
+SELECT 'NaN'::numeric = 'NaN'::numeric AS a, 'NaN'::numeric > 'Infinity'::numeric AS b, '-Infinity'::numeric < -1e100 AS c, 'Infinity'::numeric = 'inf' AS d, greatest(1, 'NaN'::numeric) AS e
+-- !query schema
+struct<a:boolean,b:boolean,c:boolean,d:boolean,e:numeric>
+-- !query output
+true	true	true	true	NaN
+
+
+-- !query
+SELECT x FROM (VALUES ('NaN'::numeric), (1), ('Infinity'), ('-Infinity'), (NULL), (0)) AS t(x) ORDER BY x
+-- !query schema
+struct<x:numeric>
+-- !query output
+-Infinity
+0
+1
+Infinity
+NaN
+NULL
+
+
+-- !query
+SELECT x FROM (VALUES ('NaN'::numeric), (1), ('Infinity'), ('-Infinity'), (NULL)) AS t(x) ORDER BY x DESC
+-- !query schema
+struct<x:numeric>
+-- !query output
+NULL
+NaN
+Infinity
+1
+-Infinity
+
+
+-- !query
+SELECT x, count(*) AS n FROM (VALUES ('NaN'::numeric), (1), ('NaN'), ('Infinity'), (1.0)) AS t(x) GROUP BY x ORDER BY x
+-- !query schema
+struct<x:numeric,n:bigint>
+-- !query output
+1	2
+Infinity	1
+NaN	2
+
+
+-- !query
+SELECT sum(x) AS s, avg(x) AS a, min(x) AS mn, max(x) AS mx, count(DISTINCT x) AS d FROM (VALUES ('NaN'::numeric), (1), ('NaN')) AS t(x)
+-- !query schema
+struct<s:numeric,a:numeric,mn:numeric,mx:numeric,d:bigint>
+-- !query output
+NaN	NaN	1	NaN	2
+
+
+-- !query
+SELECT sum(x) AS s, avg(x) AS a FROM (VALUES ('Infinity'::numeric), (1)) AS t(x)
+-- !query schema
+struct<s:numeric,a:numeric>
+-- !query output
+Infinity	Infinity
+
+
+-- !query
+SELECT sum(x) AS s, avg(x) AS a, max(x) AS mx FROM (VALUES ('Infinity'::numeric), ('-Infinity')) AS t(x)
+-- !query schema
+struct<s:numeric,a:numeric,mx:numeric>
+-- !query output
+NaN	NaN	Infinity
+
+
+-- !query
+SELECT 'NaN'::numeric::float8 AS a, '-Infinity'::numeric::real AS b, 'NaN'::float8::numeric AS c, '-Infinity'::float8::numeric AS d, 'Infinity'::numeric::text AS e
+-- !query schema
+struct<a:double precision,b:real,c:numeric,d:numeric,e:text>
+-- !query output
+NaN	-Infinity	NaN	-Infinity	Infinity
+
+
+-- !query
+SELECT 'NaN'::numeric::int
+-- !query schema
+struct<>
+-- !query output
+ERROR:  0A000: cannot convert NaN to integer
+
+
+-- !query
+SELECT 'Infinity'::numeric::bigint
+-- !query schema
+struct<>
+-- !query output
+ERROR:  0A000: cannot convert infinity to bigint
+
+
+-- !query
+SELECT '-Infinity'::numeric::smallint
+-- !query schema
+struct<>
+-- !query output
+ERROR:  0A000: cannot convert infinity to smallint
+
+
+-- !query
+SELECT round('Infinity'::numeric, 2) AS a, trunc('NaN'::numeric) AS b, floor('-Infinity'::numeric) AS c, ceil('NaN'::numeric) AS d, abs('-Infinity'::numeric) AS e, sign('NaN'::numeric) AS f, sign('-Infinity'::numeric) AS g
+-- !query schema
+struct<a:numeric,b:numeric,c:numeric,d:numeric,e:numeric,f:numeric,g:numeric>
+-- !query output
+Infinity	NaN	-Infinity	NaN	Infinity	NaN	-1
+
+
+-- !query
+SELECT sqrt('Infinity'::numeric) AS a, exp('-Infinity'::numeric) AS b, ln('Infinity'::numeric) AS c, power('Infinity'::numeric, 2) AS d, power(2::numeric, '-Infinity'::numeric) AS e, log('Infinity'::numeric, 2) AS f, power('NaN'::numeric, 0) AS g
+-- !query schema
+struct<a:numeric,b:numeric,c:numeric,d:numeric,e:numeric,f:numeric,g:numeric>
+-- !query output
+Infinity	0	Infinity	Infinity	0	0	1
+
+
+-- !query
+SELECT sqrt('-Infinity'::numeric)
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2201F: cannot take square root of a negative number
+
+
+-- !query
+SELECT to_char('NaN'::numeric, '999.9') AS a, to_char('Infinity'::numeric, '999') AS b, to_char('-Infinity'::numeric, '9.9EEEE') AS c
+-- !query schema
+struct<a:text,b:text,c:text>
+-- !query output
+ NaN	 ###	 #.#####
+
+
+-- !query
+SELECT DISTINCT x FROM (VALUES (1::numeric), (10), (1.0), (100), (10.00)) AS t(x) ORDER BY x
+-- !query schema
+struct<x:numeric>
+-- !query output
+1
+10
+100
+
+
+-- !query
+SELECT x, count(*) AS n FROM (VALUES (1::numeric), (10), (1.0), (100), (10.00), (0.10)) AS t(x) GROUP BY x ORDER BY x
+-- !query schema
+struct<x:numeric,n:bigint>
+-- !query output
+0.10	1
+1	2
+10	2
+100	1
+
+

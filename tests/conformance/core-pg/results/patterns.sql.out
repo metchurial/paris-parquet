@@ -1,0 +1,113 @@
+-- Recorded by tools/oracles/record-oracle.mjs from PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) (container metchurial-pg18, database paris_sqlwt_conf made afresh, UTF8 with the builtin C.UTF-8 locale: text ordered by code point, as COLLATE "C"; session TimeZone UTC, DateStyle ISO, extra_float_digits 1; one psql session per file, \gdesc + COPY TO STDOUT) on 2026-11-03
+-- command: node tools/oracles/record-oracle.mjs --postgres tests/conformance/core-pg/patterns.sql --timeout 5
+
+-- !query
+SELECT s, s ~ 'b.d' AS re, s ~* 'B.D' AS rei, s !~ '^a' AS nre, s !~* '^A' AS nrei FROM (VALUES ('abcd'), ('ABCD'), ('xbzd'), (NULL)) AS t(s) ORDER BY s
+-- !query schema
+struct<s:text,re:boolean,rei:boolean,nre:boolean,nrei:boolean>
+-- !query output
+ABCD	false	true	true	false
+abcd	true	true	false	false
+xbzd	true	true	true	true
+NULL	NULL	NULL	NULL	NULL
+
+
+-- !query
+SELECT 'é' ~ '^\w$' AS w, '٣' ~ '^\d$' AS d, 'Ⅻ' ~ '^[[:alnum:]]$' AS alnum, U&'\00A0' ~ '^\s$' AS s, 'ª' ~ '^[[:lower:]]$' AS lower, E'\t' ~ '^[[:blank:]]$' AS blank
+-- !query schema
+struct<w:boolean,d:boolean,alnum:boolean,s:boolean,lower:boolean,blank:boolean>
+-- !query output
+true	false	true	true	true	true
+
+
+-- !query
+SELECT 'É' ~* '^é$' AS fold, 'ß' ~* '^SS$' AS sharp, E'a\nb' ~ 'a.b' AS dot, E'a\nb' ~ '^b' AS caret, E'a\nb' ~ '[^x]b' AS negated
+-- !query schema
+struct<fold:boolean,sharp:boolean,dot:boolean,caret:boolean,negated:boolean>
+-- !query output
+true	false	true	false	true
+
+
+-- !query
+SELECT 'ab' ~ 'a\yb' AS y, 'a b' ~ 'a\y' AS y2, 'word here' ~ '\mhere\M' AS mm, 'x' ~ '[[:<:]]x' AS lt, 'ab' ~ 'a\Yb' AS yy
+-- !query schema
+struct<y:boolean,y2:boolean,mm:boolean,lt:boolean,yy:boolean>
+-- !query output
+false	true	true	true	true
+
+
+-- !query
+SELECT 'ab' ~ '(?i)AB' AS opt, 'a.b' ~ '***=.' AS lit, 'axb' ~ '***=.' AS lit2, 'a\b' ~ 'a\Bb' AS backslash, 'aa' ~ '^(a)\1$' AS backref
+-- !query schema
+struct<opt:boolean,lit:boolean,lit2:boolean,backslash:boolean,backref:boolean>
+-- !query output
+true	true	false	true	true
+
+
+-- !query
+SELECT 'foobar' ~ 'foo(?=bar)' AS ahead, 'foobaz' ~ 'foo(?!bar)' AS ahead_not, 'abc' ~ '^a{1,2}b' AS bound, 'ac' ~ '^ab?c$' AS opt_b, 'a-b' ~ '^[a\-]+-b$' AS bracket_escape
+-- !query schema
+struct<ahead:boolean,ahead_not:boolean,bound:boolean,opt_b:boolean,bracket_escape:boolean>
+-- !query output
+true	true	true	true	true
+
+
+-- !query
+SELECT 1 FROM (VALUES (1)) AS t(a) WHERE 'ab' ~ 'a\qb'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2201B: invalid regular expression: invalid escape \ sequence
+
+
+-- !query
+SELECT 1 FROM (VALUES (1)) AS t(a) WHERE 'ab' ~ '(a'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  2201B: invalid regular expression: parentheses () not balanced
+
+
+-- !query
+SELECT 1 FROM (VALUES (1)) AS t(a) WHERE a ~ '1'
+-- !query schema
+struct<>
+-- !query output
+ERROR:  42883: operator does not exist: integer ~ unknown
+
+
+-- !query
+SELECT s, s SIMILAR TO 'a%' AS starts, s SIMILAR TO '%(b|x)%' AS has, s NOT SIMILAR TO '_b_d' AS nsim, s SIMILAR TO 'a[b-c]+d?' AS bracket FROM (VALUES ('abcd'), ('abc'), ('xbyd'), (NULL)) AS t(s) ORDER BY s
+-- !query schema
+struct<s:text,starts:boolean,has:boolean,nsim:boolean,bracket:boolean>
+-- !query output
+abc	true	true	true	true
+abcd	true	true	false	true
+xbyd	false	true	false	false
+NULL	NULL	NULL	NULL	NULL
+
+
+-- !query
+SELECT 'a.c' SIMILAR TO 'a.c' AS dot, 'abc' SIMILAR TO 'a.c' AS dot2, 'a^c' SIMILAR TO 'a^c' AS caret, 'a_c' SIMILAR TO 'a#_c' ESCAPE '#' AS esc, 'a\c' SIMILAR TO 'a\c' ESCAPE '' AS noesc
+-- !query schema
+struct<dot:boolean,dot2:boolean,caret:boolean,esc:boolean,noesc:boolean>
+-- !query output
+true	false	true	true	true
+
+
+-- !query
+SELECT 'abc' SIMILAR TO 'abc' ESCAPE '##' AS bad
+-- !query schema
+struct<>
+-- !query output
+ERROR:  22025: invalid escape string
+
+
+-- !query
+SELECT 'a!' ~ '^a[[:punct:]]$' AS punct
+-- !query schema
+struct<punct:boolean>
+-- !query output
+true
+
+
