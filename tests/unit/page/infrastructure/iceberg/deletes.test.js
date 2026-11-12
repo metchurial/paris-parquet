@@ -5,11 +5,15 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { groupsAhead } from "../../../../../src/page/application/engine/budget/budget.js";
+import { runStatement } from "../../../../../src/page/application/engine/executor/exec.js";
+import { PROFILE_POSTGRES } from "../../../../../src/page/domain/sql/profile.js";
 import {
   iceAllSurvive, iceClearRows, iceCountSurvivors, iceDeleteIndex, iceDeletesFor, iceEqualityKey, iceParseType, iceSurvivorRanges,
 } from "../../../../../src/page/infrastructure/iceberg/index.js";
+import { KERNELS } from "../../../../../src/page/infrastructure/kernels/index.js";
 import { groupSelection, loadMore } from "../../../../../src/page/infrastructure/sources/columns.js";
 import { newTable, readDataset } from "../../../../../src/page/infrastructure/sources/dataset.js";
+import { loadMetchurial } from "../../../../conformance/lib.mjs";
 
 describe("survivor bitmaps", () => {
   it("start with every row live and nothing past the last row set", () => {
@@ -164,5 +168,30 @@ describe("the engine reads survivors only", () => {
     assert.deepEqual(groupSelection(dataset, planned, 0, 0), [[1, 3], [4, 6]]);
     await loadMore(dataset, planned, Infinity);
     assert.equal(planned.rowsLoaded, 4, `rows 1, 2, 4 and 5 of the first ${n}`);
+  });
+
+  /* the answers over data/orders.parquet's rows less every third one (order_id is 500000 plus the row's position) */
+  it("a WHERE the scan decides column by column keeps the live rows it matched, not the rows at their positions", async () => {
+    const { dataset } = await withDeletes();
+    const M = loadMetchurial();
+    const catalog = { resolve: () => ({ kind: "source", name: "orders", dataset, columns: dataset.columns.map((c) => ({ name: c.name })) }) };
+    const env = { now: { timestamp: 0, date: 0 }, parse: (sql) => M.buildModel(sql, { dialect: "postgres" }) };
+    const run = async (where) => {
+      const sql = "SELECT COUNT(*) AS n, SUM(quantity) AS q FROM orders WHERE " + where;
+      const { result } = await runStatement(M.buildModel(sql, { dialect: "postgres" }).model, catalog, PROFILE_POSTGRES, env);
+      return result.cols.map((c) => Number(c.rows[0]));
+    };
+    const off = KERNELS.off;
+    try {
+      for (const kernelsOff of [false, true]) {
+        KERNELS.off = kernelsOff;
+        const how = kernelsOff ? ", kernels off" : "";
+        assert.deepEqual(await run("order_id >= 500010 AND status <> 'paid'"), [179, 437], "two columns, no row group skipped" + how);
+        assert.deepEqual(await run("order_id BETWEEN 500105 AND 500160 AND status <> 'paid'"), [16, 39], "two columns, row groups skipped" + how);
+        assert.deepEqual(await run("status <> 'paid'"), [182, 444], "one dictionary column" + how);
+      }
+    } finally {
+      KERNELS.off = off;
+    }
   });
 });

@@ -15,7 +15,7 @@ import { AGG_DOMAIN, AGG_FOLD_SINGLE, AGG_FOLD_TOTAL, AGG_OP, AGG_STATE_OVERFLOW
 import { BLOOM_BITS_PER_KEY, JOIN_NONE, joinDomOfType, KernelBloom, KernelJoinKeys } from "../../../infrastructure/kernels/join.js";
 import { KERNELS } from "../../../infrastructure/kernels/loader.js";
 import { bitsToIndex, PRED_SELECT_SHARE, predicateBits, predicateIndex } from "../../../infrastructure/kernels/predicates.js";
-import { loadMore, readGroupMatch, readSelected } from "../../../infrastructure/sources/columns.js";
+import { groupSelection, loadMore, readGroupMatch, readSelected } from "../../../infrastructure/sources/columns.js";
 import { newTable } from "../../../infrastructure/sources/dataset.js";
 import { databaseOf, openOrderRanker } from "../../ports/index.js";
 import { chooseKeyAccess, wholeReadRefusal } from "../../use-cases/index.js";
@@ -729,7 +729,10 @@ function* rxScan(fn, filter, ctx, opts) {
     if (push) {
       const kb = newTable(dataset);
       kb.plan = table.plan; kb.need = new Set([...program.columns].map((k) => cis[k])); kb.nextPart = g.pi; kb.nextGroup = g.gi;
-      const rg = dataset.parts[g.pi].meta.rowGroups[g.gi], ranges = table.plan ? table.plan.get(g.pi + ":" + g.gi) : null;
+      /* the rows of the group this read takes: the plan's ranges less the deleted rows (an Iceberg file's survivors),
+         so the k-th row read maps back to the group row the other columns are read at */
+      const rg = dataset.parts[g.pi].meta.rowGroups[g.gi], ranges = groupSelection(dataset, table, g.pi, g.gi);
+      if (ranges === undefined) continue;
       /* one dictionary column's predicate over a whole row group: its pages are read straight into verdicts */
       let r = null, relK = null, kn = rg.numRows;
       if (matchK >= 0 && !ranges) r = yield readGroupMatch(dataset, g.pi, g.gi, kb.cols[cis[matchK]], program);
