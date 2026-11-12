@@ -38,7 +38,7 @@ export const Feature = Object.freeze({
   MONITOR: "monitor",
   /** Quality expectations, their scheduled runs, workers and alerts. */
   DATA_QUALITY: "data-quality",
-  /** Shared tables on Azure Blob Storage or S3, through signed requests. */
+  /** Shared tables on Azure Blob Storage, through signed requests. S3 and S3-compatible stores are Community. */
   OBJECT_STORAGE: "object-storage",
   /** The audit log, and an administrator's reads of the system tables. */
   AUDIT: "audit",
