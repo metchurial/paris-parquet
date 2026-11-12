@@ -267,7 +267,7 @@ export function readScript(text, opts) {
     let inDdl = false;
     try {
       if (st.kind === "query" || st.kind === "write") {
-        if (st.head === "merge") sessionOnly("MERGE", "MERGE is not run yet (#135)");
+        if (st.head === "merge") sessionOnly("MERGE", "MERGE is not run yet");
         /* the front-end models Spark's INSERT OVERWRITE while it reports it as an error: PostgreSQL has no such statement */
         else if (model && model.kind === "insert" && model.overwrite) st.unsupported.push({ construct: "INSERT OVERWRITE", range: [a, b], why: "INSERT OVERWRITE is not PostgreSQL: DELETE FROM the table (TRUNCATE a session table), then INSERT INTO it" });
         else if (model && model.returning) sessionOnly("RETURNING", "RETURNING is not run yet");
@@ -709,7 +709,7 @@ async function scRunWrite(st, session, profile, env, exec) {
     const nameText = nameParts.map((p) => p.name).join(".");
     if (!entry) throw new SqlRefusal("table " + nameText, range, "table " + nameText + " is not open; open a file named " + nameParts[nameParts.length - 1].name + " or bind it");
     if (entry.kind !== "temp") throw entry.kind === "view" ? new SqlRefusal("write to a view", range, entry.name + " is a view") : scWriteRefusal(entry, m.kind + " rows of");
-    if (m.kind === "update" && m.from) throw new SqlRefusal("UPDATE ... FROM", range, "UPDATE with a FROM clause is not run yet (#135)");
+    if (m.kind === "update" && m.from) throw new SqlRefusal("UPDATE ... FROM", range, "UPDATE with a FROM clause is not run yet");
     const rel = entry.relation;
     const alias = m.table && m.table.alias ? m.table.alias : null;
     /* the WHERE and the SET values run as a query over the table's rows, so subqueries (correlated ones too) work as in a
@@ -843,7 +843,7 @@ async function scRunLakeWrite(st, session, profile, env, exec) {
     return r.rows;
   }
   if (m.kind === "update") {
-    if (m.from) throw new SqlRefusal("UPDATE ... FROM", range, "UPDATE with a FROM clause is not run yet (#135)");
+    if (m.from) throw new SqlRefusal("UPDATE ... FROM", range, "UPDATE with a FROM clause is not run yet");
     refuseUnbound([m.where, m.set]);
     const parts = m.table.name;
     const name = parts[parts.length - 1].name;

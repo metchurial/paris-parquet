@@ -265,7 +265,7 @@ test("refusals: nested and interval columns are named; a NOT NULL column with nu
   ] };
   const plan = pwPlan(rel, {});
   assert.deepEqual(plan.refusals.map((r) => r.column), ["tags", "dur"]);
-  assert.match(plan.refusals[0].why, /#63/);
+  assert.equal(plan.refusals[0].why, "nested values are not written yet");
   await assert.rejects(pwEncode(rel, {}), (e) => e.refusals && e.refusals.length === 2 && /tags/.test(e.message));
   const dropped = await readBack(await pwEncode(rel, { dropRefused: true }));
   assert.equal(dropped.table.cols.length, 1);

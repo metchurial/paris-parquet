@@ -136,7 +136,7 @@ export function scopeColumn(scope, name, qualifier, quoted, range) {
     if (found && (found.lateralOf || scope.outer.lateral)) return found.lateralOf ? found : { ...found, lateralOf: scope.outer };
     /* a scope that reads its outer row itself (a correlated condition checked per row, application/engine/executor/exec.js rxCorrelated) */
     if (found && scope.correlate) return found.outerScope ? found : { ...found, outerScope: scope.outer };
-    if (found) throw new SqlRefusal("correlated subquery", range, "the column " + name + " belongs to the outer query; this correlated subquery is not run (#160)");
+    if (found) throw new SqlRefusal("correlated subquery", range, "the column " + name + " belongs to the outer query; this correlated subquery is not run");
   }
   /* a table's name used as a value is its whole row (a composite), which the engine has no values for */
   /* a table's name used as a value is its whole row: the binder reads it as the row of its columns (`wholeRow`) */
@@ -459,7 +459,7 @@ export function comparator(lt, rt, profile, range, op = "=") {
 
 /** A correlated subquery's answers are per row of the FROM it was run for: bound anywhere else (after GROUP BY), it is refused. */
 function ex_sameRows(res, scope, range) {
-  if (res.scope && res.scope !== scope) throw new SqlRefusal("correlated subquery", range, "a correlated subquery in a grouped select list, HAVING or a window is not run yet (#160)");
+  if (res.scope && res.scope !== scope) throw new SqlRefusal("correlated subquery", range, "a correlated subquery in a grouped select list, HAVING or a window is not run yet");
 }
 
 /* char(n)'s comparison ignores trailing blanks, and so does the key a join, IN or GROUP BY hashes under */
