@@ -293,7 +293,7 @@ for (const set of SETS) {
 const LISTED = {
   "regress-pg/with.sql#117": "a CTE whose VALUES reads a column of the query outside it (a correlated CTE): the engine evaluates a CTE on its own and reports the column as unknown",
   "regress-pg/with.sql#149": "PostgreSQL's planner drops the unused output t_sub, so its subquery (which would return more than one row) never runs; the engine runs it and raises",
-  "regress-pg/with.sql#150": "as #149, with the CTE MATERIALIZED",
+  "regress-pg/with.sql#150": "as statement 149, with the CTE MATERIALIZED",
 };
 const listedWhy = (setName, m) => LISTED[setName + "/" + m.file + "#" + m.index] || null;
 

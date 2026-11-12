@@ -352,7 +352,7 @@ export function pwColumnPlan(col, options, n) {
   const isDecimal = spec.decimal === true || t === "decimal";
   const leaf = col.leaf || null;
 
-  if (spec.kind === "nested" || t === "array" || t === "map" || t === "struct") return refuse("nested values are not written yet (#63)");
+  if (spec.kind === "nested" || t === "array" || t === "map" || t === "struct") return refuse("nested values are not written yet");
   if (t === "interval" || label === "interval") return refuse("an interval cannot be stored in a parquet column; cast it first");
   if (spec.kind === "binary" && label.startsWith("fixed[") && !isDecimal) {
     const len = +label.slice(6, -1);

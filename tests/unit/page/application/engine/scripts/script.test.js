@@ -117,7 +117,7 @@ test("readScript: comments, blank statements, MERGE and SET", () => {
   const s = readScript(text, { lib });
   assert.deepEqual(s.statements.map((x) => x.kind + ":" + x.head), ["query:select", "write:merge", "other:set", "other:commit"]);
   assert.equal(s.statements[1].unsupported[0].construct, "MERGE");
-  assert.ok(/#135/.test(s.statements[1].unsupported[0].why));
+  assert.equal(s.statements[1].unsupported[0].why, "MERGE is not run yet");
   assert.deepEqual(s.statements[1].unsupported[0].range, s.statements[1].range);
   assert.ok(/settings/.test(s.statements[2].notes[0]));
   assert.ok(/transaction/.test(s.statements[3].notes[0]));

@@ -1783,7 +1783,7 @@ function rxGroupingSets(groupBy, ordinal) {
     else if (g.kind === "cube") { const parts = g.items.map(flat); options = []; for (let m = (1 << parts.length) - 1; m >= 0; m--) options.push(parts.filter((_p, i) => m & (1 << (parts.length - 1 - i))).flat()); }
     else if (g.kind === "groupingSets") options = g.sets.map((set) => set.flatMap(flat));
     else options = [[g]];
-    for (const o of options) for (const e of o) if (e.kind === "rollup" || e.kind === "cube" || e.kind === "groupingSets") throw new SqlRefusal("grouping-sets", e.range || g.range, "a ROLLUP, CUBE or GROUPING SETS inside another is not run yet (#129)");
+    for (const o of options) for (const e of o) if (e.kind === "rollup" || e.kind === "cube" || e.kind === "groupingSets") throw new SqlRefusal("grouping-sets", e.range || g.range, "a ROLLUP, CUBE or GROUPING SETS inside another is not run yet");
     const next = [];
     for (const s of sets) for (const o of options) next.push(s.concat(o));
     sets = next;
@@ -2744,17 +2744,17 @@ function* rxCorrelated(sq, outerScope, ctx) {
   const profile = ctx.profile, q = sq.query, sel = q && q.body;
   const range = (q && q.range) || sq.holder.range || null;
   const refuse = (why) => { throw new SqlRefusal("correlated subquery", range, why); };
-  if (!sel || sel.kind !== "select") refuse("a correlated subquery over a set operation is not run yet (#160)");
-  if (q.limit) refuse("a correlated subquery with LIMIT or FETCH FIRST is not run yet (#160)");
+  if (!sel || sel.kind !== "select") refuse("a correlated subquery over a set operation is not run yet");
+  if (q.limit) refuse("a correlated subquery with LIMIT or FETCH FIRST is not run yet");
   const inner = rxProbeFrom(q, ctx);
   if (!inner) refuse("the correlated subquery's FROM could not be read");
   const side = (n) => rxRefSide(n, inner, outerScope);
-  for (const e of selectExprs(sel, q)) if (e !== sel.where && side(e).outer) refuse("a correlated reference outside the subquery's WHERE is not run yet (#160)");
+  for (const e of selectExprs(sel, q)) if (e !== sel.where && side(e).outer) refuse("a correlated reference outside the subquery's WHERE is not run yet");
   const plain = [], keys = [], residual = [];
   for (const c of rxConjuncts(sel.where)) {
     const sd = side(c);
     if (!sd.outer) { plain.push(c); continue; }
-    if (subqueriesOf(c).length) refuse("a correlated condition that holds a subquery is not run yet (#160)");
+    if (subqueriesOf(c).length) refuse("a correlated condition that holds a subquery is not run yet");
     if (c.kind === "binary" && c.op === "=") {
       const l = side(c.left), r = side(c.right);
       if (l.outer && !l.inner && r.inner && !r.outer) { keys.push({ inner: c.right, outer: c.left }); continue; }
@@ -2762,22 +2762,22 @@ function* rxCorrelated(sq, outerScope, ctx) {
     }
     residual.push(c);
   }
-  if (!keys.length) refuse("a correlated subquery is run when its WHERE equates one of its columns with the outer query's (t.k = o.k); this one has none (#160)");
+  if (!keys.length) refuse("a correlated subquery is run when its WHERE equates one of its columns with the outer query's (t.k = o.k); this one has none");
   /* what the select computes per key: aggregates and windows, found the way rxSelect finds them */
   const collect = { mode: "collect", aggs: [], windows: [], now: ctx.now, text: ctx.env.text, subResults: new Map() };
   try { for (const it of sel.items || []) if (it.expr.kind !== "star") bindExpr(it.expr, inner, collect); if (sel.having) bindExpr(sel.having, inner, collect); } catch (_e) { refuse("the correlated subquery's select list could not be read on its own"); }
-  if (collect.windows.length) refuse("a correlated subquery with window functions is not run yet (#160)");
+  if (collect.windows.length) refuse("a correlated subquery with window functions is not run yet");
   const grouped = (sel.groupBy && sel.groupBy.length > 0) || collect.aggs.length > 0;
   const exists = sq.kind === "exists";
   /* a condition other than an equality is checked per outer row against its key's rows: in EXISTS, and in IN or a scalar
      subquery that does not aggregate (an aggregate would have to run per outer row) */
-  if (residual.length && (grouped || sel.distinct || sq.kind === "quantified")) refuse("a correlated condition other than an equality, with an aggregate or DISTINCT, is not run yet (#152)");
+  if (residual.length && (grouped || sel.distinct || sq.kind === "quantified")) refuse("a correlated condition other than an equality, with an aggregate or DISTINCT, is not run yet");
   /* an aggregate with no GROUP BY gives one row for every outer row, rows or not (the "count bug": EXISTS (SELECT COUNT(*)
      ...) is always true, and c IN (SELECT COUNT(*) + 1 ...) compares with 1 where no row matches) */
   const oneRow = grouped && !(sel.groupBy && sel.groupBy.length);
   let items = sel.items || [];
   if (exists && !grouped) items = [{ expr: RX_ONE, alias: "__corr_one" }];
-  else if (items.some((it) => it.expr.kind === "star")) refuse("SELECT * in a correlated " + sq.kind + " subquery is not run yet (#160)");
+  else if (items.some((it) => it.expr.kind === "star")) refuse("SELECT * in a correlated " + sq.kind + " subquery is not run yet");
   /* the residual's own columns ride along as hidden items, its outer columns are read from the outer row */
   const resInner = [], resOuter = [];
   for (const c of residual) {
