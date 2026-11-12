@@ -458,7 +458,7 @@ export function lakeCatalogEntry(config, deps) {
     const signer = signerFor(namespace, table);
     /* what makes the store is the page's registry's (application/ports, blob-store): Azure Blob's is object storage's */
     const make = deps.blobStore(config.storeKind);
-    if (!make) throw new Error("the catalog " + config.name + " keeps its files on " + config.storeKind + ", a store this page cannot reach without object storage");
+    if (!make) throw new Error("the catalog " + config.name + " keeps its files on " + config.storeKind + ", a kind of store this page has no adapter for (Azure Blob Storage needs the Enterprise tier)");
     return iceStoreFileIO({ signer, store: make({ sign: signer }), http: deps.http });
   };
   return {
