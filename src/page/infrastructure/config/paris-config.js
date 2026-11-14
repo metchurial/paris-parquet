@@ -15,7 +15,8 @@
  *                      { "name": "blob", "kind": "azure-blob", "endpoint": "http://127.0.0.1:10000/devstoreaccount1",
  *                        "container": "paris" }],
  *     "catalogs": [{ "name": "lake", "objectStore": "lake", "warehouse": "warehouse/", "database": "paris",
- *                    "role": "paris_catalog" }],
+ *                    "role": "paris_catalog" },
+ *                  { "name": "team", "objectStore": "lake", "warehouse": "team/", "through": "backend" }],
  *     "collab": true,                               the backend runs a live editing hub (P13), which the SQL document joins
  *     "prefill": { "signIn": { "user": "paris", "password": "…" },
  *                  "connect": { "database": "paris", "user": "paris_catalog", "password": "…", "auto": true } }
@@ -23,7 +24,9 @@
  *
  * A catalog is an Iceberg JDBC catalog in the backend's PostgreSQL (P10, decision 2) whose tables live on one object store,
  * under `warehouse`. `database` and `role` say which connection opens it: connecting through the backend to that
- * database as that role (either left out matches any) opens the catalog too, as the same role. Unknown keys are
+ * database as that role (either left out matches any) opens the catalog too, as the same role. With `"through":
+ * "backend"` (P17, decision 1) the page opens it at sign-in through the backend's `/lake/<name>/` routes instead, as the
+ * signed-in person, with no database connection; such a catalog takes no `database` or `role`. Unknown keys are
  * refused, since a misspelt key would otherwise be silently ignored.
  *
  * `prefill` is for a setup made to be tried out (the Compose shape): what *Connect database* comes filled in with, so
@@ -36,7 +39,7 @@
 
 /**
  * @typedef {{ name: string, kind: "s3" | "azure-blob", endpoint: string, bucket?: string, container?: string, region?: string }} ParisObjectStore
- * @typedef {{ name: string, objectStore: string, warehouse: string, database: string | null, role: string | null }} ParisCatalog
+ * @typedef {{ name: string, objectStore: string, warehouse: string, database: string | null, role: string | null, through: ParisCatalogThrough }} ParisCatalog
  * @typedef {{
  *   version: 1,
  *   backend: string | null,
@@ -55,7 +58,16 @@ const PARIS_CONFIG_PREFILL_KEYS = { signIn: ["user", "password"], connect: ["dat
 /** the prefill's parts that are switches, not text */
 const PARIS_CONFIG_PREFILL_SWITCHES = { signIn: [], connect: ["auto"] };
 const PARIS_CONFIG_STORE_KEYS = { s3: ["name", "kind", "endpoint", "bucket", "region"], "azure-blob": ["name", "kind", "endpoint", "container"] };
-const PARIS_CONFIG_CATALOG_KEYS = ["name", "objectStore", "warehouse", "database", "role"];
+const PARIS_CONFIG_CATALOG_KEYS = ["name", "objectStore", "warehouse", "database", "role", "through"];
+
+/**
+ * How the page opens a catalog: through a database connection to its database as its role, or through the backend as
+ * the signed-in person.
+ *
+ * @enum {string}
+ */
+export const ParisCatalogThrough = Object.freeze({ database: "database", backend: "backend" });
+const PARIS_CATALOG_THROUGH = Object.values(ParisCatalogThrough);
 const PARIS_CONFIG_NAME = /^[a-z][a-z0-9_-]{0,62}$/;
 
 /** A URL with one of the given schemes and nothing after its origin, or a problem. */
@@ -209,9 +221,16 @@ export function parisConfigParse(value) {
     for (const key of ["database", "role"]) {
       if (catalog[key] !== undefined && (typeof catalog[key] !== "string" || !catalog[key])) problems.push(where + "." + key + " must be a non-empty string");
     }
+    const through = catalog.through ?? ParisCatalogThrough.database;
+    if (!PARIS_CATALOG_THROUGH.includes(through)) problems.push(where + '.through must be "' + PARIS_CATALOG_THROUGH.join('" or "') + '"');
+    else if (through === ParisCatalogThrough.backend) {
+      /* the backend opens it as its own role and answers each person: no connection of the page's opens it */
+      for (const key of ["database", "role"]) if (catalog[key] !== undefined) problems.push(where + "." + key + ' has no use with "through": "backend"');
+      if (signIn !== "password") problems.push(where + ' with "through": "backend" needs signIn "password": the backend answers signed-in pages only');
+    }
     /* the catalog's rows live in the backend's PostgreSQL, so a catalog without a backend could never be read */
     if (!backend) problems.push(where + " needs a backend: the catalog lives in its PostgreSQL");
-    catalogs.push({ name: catalog.name, objectStore: catalog.objectStore, warehouse: catalog.warehouse ?? "", database: catalog.database ?? null, role: catalog.role ?? null });
+    catalogs.push({ name: catalog.name, objectStore: catalog.objectStore, warehouse: catalog.warehouse ?? "", database: catalog.database ?? null, role: catalog.role ?? null, through });
   }
 
   const collab = raw.collab ?? false;
