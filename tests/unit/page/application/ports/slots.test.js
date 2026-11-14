@@ -44,7 +44,8 @@ describe("slots", () => {
     assert.equal(slotOf(Slot.ACCESS_PAGES).card(), null);
     assert.equal(await slotOf(Slot.ACCESS_PAGES).permissions(async () => ({ items: [] })), null);
     assert.equal(slotOf(Slot.MONITOR_PAGES).card(), null);
-    assert.equal(slotOf(Slot.DATA_QUALITY).mark("failed"), "");
+    assert.equal(slotOf(Slot.DATA_QUALITY).icon("failed"), "");
+    assert.equal(slotOf(Slot.DATA_QUALITY).available(), false);
     for (const name of SLOTS) assert.equal(slotFilled(name), false, name);
   });
 
@@ -96,13 +97,13 @@ describe("features", () => {
     const { registerFeature, startFeatures, slotOf, slotFilled } = featureSlots();
     let started = false;
     registerFeature({ feature: Feature.GROUPS, init: () => { started = true; return { [Slot.ADMIN_PAGES]: adminPages() }; } });
-    registerFeature({ feature: Feature.DATA_QUALITY, init: () => ({ [Slot.DATA_QUALITY]: { mark: (status) => "<mark>" + status + "</mark>" } }) });
+    registerFeature({ feature: Feature.DATA_QUALITY, init: () => ({ [Slot.DATA_QUALITY]: { available: () => true, icon: (status) => "<svg>" + status + "</svg>" } }) });
     assert.deepEqual(startFeatures({}, (feature) => feature !== Feature.GROUPS), [Feature.DATA_QUALITY]);
     assert.equal(started, false);
     assert.equal(slotOf(Slot.ADMIN_PAGES).signedIn(), false);
     assert.equal(slotFilled(Slot.ADMIN_PAGES), false);
     assert.equal(slotFilled(Slot.DATA_QUALITY), true);
-    assert.equal(slotOf(Slot.DATA_QUALITY).mark("failed"), "<mark>failed</mark>");
+    assert.equal(slotOf(Slot.DATA_QUALITY).icon("failed"), "<svg>failed</svg>");
   });
 
   it("start once, and take no registration after", () => {

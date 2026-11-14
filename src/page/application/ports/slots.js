@@ -47,7 +47,11 @@ export const Slot = Object.freeze({
   ACCESS_PAGES: "access-pages",
   /** The Monitor: Home's card for it, shown to an admin. */
   MONITOR_PAGES: "monitor-pages",
-  /** Data quality: the mark of an object's latest run, beside its name in Datasets. */
+  /**
+   * Data quality: whether an object's runs can be shown now (signed in to a backend that runs data quality), and the
+   * icon of a run's status (passed, failed, error); Datasets' Quality column, shown only while runs can be, draws an
+   * object's last runs with it.
+   */
   DATA_QUALITY: "data-quality",
   /**
    * The backend's system tables, which the role a page connects as sees no row of: a table of them to open, a
@@ -99,7 +103,7 @@ const SLOT_ABSENT = Object.freeze({
   }),
   [Slot.ACCESS_PAGES]: Object.freeze({ card: () => null, permissions: async () => null }),
   [Slot.MONITOR_PAGES]: Object.freeze({ card: () => null }),
-  [Slot.DATA_QUALITY]: Object.freeze({ mark: () => "" }),
+  [Slot.DATA_QUALITY]: Object.freeze({ available: () => false, icon: () => "" }),
   [Slot.SYSTEM_TABLES]: Object.freeze({ open: () => null, gate: () => null, locked: () => false }),
 });
 
