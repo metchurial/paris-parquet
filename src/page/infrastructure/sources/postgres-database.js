@@ -15,6 +15,11 @@
  * transaction. After a commit the database is `stale`: the next read takes a new snapshot and reads the catalog again
  * (one for a script of many writes, not one per write), so later statements, the Databases section and a table opened
  * again see what was written.
+ *
+ * Row counts. What a table's row count shows (postgres-row-count.js): `countSchema` counts a schema's tables exactly in
+ * the snapshot, on the session `readNow` reads in, in a transaction that imports the snapshot and ends after the
+ * statement (so no table stays locked), under a statement timeout; a table whose pages were planned is counted by them.
+ * A new snapshot starts with no counts.
  */
 
 import { traceFor } from "../../application/ports/index.js";
@@ -22,7 +27,8 @@ import { PgCopyBinaryWriter, pgBeginReadOnly, pgCommandRows, pgConnect, pgExport
 import { pgsLoadCatalog } from "./postgres-catalog.js";
 import { PGS_READER, pgsBatchValues, pgsPlanPages, pgsTableDataset } from "./postgres-dataset.js";
 import { PGS_PAGE_ROWS } from "./postgres-pages.js";
-import { pgsFold, pgsIdent, pgsKeyArray, pgsPageSelect, pgsPushablePredicates, pgsSelect } from "./postgres-sql.js";
+import { PGS_ROW_COUNT, pgsCountStatements, pgsCountsExactly, pgsRowEstimate, pgsRowsShown } from "./postgres-row-count.js";
+import { pgsFold, pgsIdent, pgsKeyArray, pgsLiteral, pgsPageSelect, pgsPushablePredicates, pgsSelect } from "./postgres-sql.js";
 import { pgSourceSpec } from "./postgres-types.js";
 
 /** Rows per protocol fetch of a read: each Execute asks for this many, and the next only when the engine wants more. */
@@ -172,6 +178,12 @@ export class PgDatabase {
     this.stale = false;
     /** what the page has written: statements sent to the write session, and commits */
     this.wrote = { statements: 0, commits: 0 };
+    /** exact row counts in the current snapshot, by "schema\u0000name" */
+    this.counts = new Map();
+    /** the count of each schema asked for in the current snapshot, by schema */
+    this.countRuns = new Map();
+    /** tables to count in the next snapshot whatever their size, by "schema\u0000name": ones the page wrote to */
+    this.countAgain = new Set();
   }
 
   /** @private A session as the page opens one: UTF8, UTC, read-only repeatable read, optionally in the shared snapshot. */
@@ -225,6 +237,8 @@ export class PgDatabase {
     this.byName = new Map(catalog.tables.map((t) => [t.schema + "\u0000" + t.name, t]));
     this.schemas = new Set(catalog.schemas || []);
     this.datasets = new Map();
+    this.counts = new Map();
+    this.countRuns = new Map();
     this.generation++;
   }
 
@@ -416,12 +430,127 @@ export class PgDatabase {
     return conn;
   }
 
-  /** The catalog's tables, for a list of what the database holds: names, kinds, estimated rows, columns and types. */
+  /**
+   * The catalog's tables, for a list of what the database holds: names, kinds, rows (rowCount: `rows` null when not
+   * known, `exact` whether they were counted), columns and types.
+   */
   tables() {
-    return [...this.byName.values()].map((t) => ({
-      schema: t.schema, name: t.name, kind: t.kind, rows: t.reltuples, key: t.key ? t.key.name : null, writable: !!t.writable,
-      columns: t.columns.map((c) => ({ name: c.name, type: c.typeName, nullable: !c.notNull })),
-    }));
+    return [...this.byName.values()].map((t) => {
+      const shown = this.rowCount(t.schema, t.name);
+      return {
+        schema: t.schema, name: t.name, kind: t.kind, rows: shown ? shown.rows : null, exact: !!shown && shown.exact,
+        key: t.key ? t.key.name : null, writable: !!t.writable, columns: t.columns.map((c) => ({ name: c.name, type: c.typeName, nullable: !c.notNull })),
+      };
+    });
+  }
+
+  /**
+   * The rows a table shows (postgres-row-count.js): its count in the snapshot when the page has one, else PostgreSQL's
+   * estimate; null for a table the snapshot's catalog does not have, or one neither knows.
+   * @param {string} schema
+   * @param {string} name
+   * @returns {{ rows: number, exact: boolean } | null}
+   */
+  rowCount(schema, name) {
+    const key = schema + "\u0000" + name;
+    const t = this.byName.get(key);
+    if (!t || t.kind === "v" || t.kind === "f") return null;
+    return pgsRowsShown(this.counts.get(key), t.rowFacts ? pgsRowEstimate(t.rowFacts) : t.reltuples >= 0 ? Math.round(t.reltuples) : null);
+  }
+
+  /** @private Whether a catalog table is to be counted exactly in this snapshot. */
+  countsExactly(t) {
+    return !!t.rowFacts && pgsCountsExactly(t.rowFacts, this.countAgain.has(t.schema + "\u0000" + t.name));
+  }
+
+  /**
+   * Whether the tables of a schema were asked to be counted in the current snapshot.
+   * @param {string} schema
+   * @returns {boolean}
+   */
+  countAsked(schema) {
+    return this.countRuns.has(schema);
+  }
+
+  /**
+   * Marks a table to be counted in the next snapshot whatever its size: the page wrote to it.
+   * @param {string} schema
+   * @param {string} name
+   */
+  recount(schema, name) {
+    this.countAgain.add(schema + "\u0000" + name);
+  }
+
+  /**
+   * Counts a schema's tables exactly in the current snapshot, once a snapshot: those `rowCount` counts (postgres-row-count.js)
+   * and not counted yet. A statement that fails or outlasts PGS_ROW_COUNT.TIMEOUT_MS leaves its tables' estimates.
+   * @param {string} schema
+   * @returns {Promise<number>} how many tables it counted
+   */
+  countSchema(schema) {
+    const had = this.countRuns.get(schema);
+    if (had) return had;
+    const generation = this.generation;
+    const run = (async () => {
+      /* the snapshot was let go or lost: the counts are taken in the next one, which the next read takes */
+      if (!this.primary || this.primary.broken || this.stale) return 0;
+      const snapshot = this.snapshot;
+      const tables = [...this.byName.values()].filter((t) => t.schema === schema && this.countsExactly(t) && !this.counts.has(t.schema + "\u0000" + t.name));
+      let counted = 0;
+      for (const st of pgsCountStatements(schema, tables.map((t) => ({ name: t.name, heap: t.rowFacts.heap })))) {
+        if (this.closed || generation !== this.generation) break;
+        let got;
+        try {
+          got = await this.countRead(st.sql, snapshot);
+        } catch (e) {
+          if (generation !== this.generation) break;
+          pgsTrace.on && pgsTrace.info(this.label + ": " + st.names.length + " table" + (st.names.length === 1 ? "" : "s") + " of " + pgsIdent(schema) + " not counted (" + (e && e.message ? e.message : String(e)) + "); they show PostgreSQL's estimate");
+          for (const name of st.names) this.countAgain.delete(schema + "\u0000" + name);
+          continue;
+        }
+        if (generation !== this.generation) break;
+        for (let i = 0; i < got.n; i++) {
+          const name = st.names[Number(got.columns[0][i])];
+          if (name === undefined) continue;
+          this.counts.set(schema + "\u0000" + name, Number(got.columns[1][i]));
+          this.countAgain.delete(schema + "\u0000" + name);
+          counted++;
+        }
+      }
+      return counted;
+    })();
+    this.countRuns.set(schema, run);
+    return run;
+  }
+
+  /**
+   * @private One count statement in the snapshot `snapshot`, on the session `readNow` reads in: a read-only transaction
+   * that imports the snapshot, PGS_ROW_COUNT.TIMEOUT_MS for the statement, and ends after it, so the tables it read are
+   * not left locked.
+   */
+  countRead(sql, snapshot) {
+    const run = async () => {
+      const conn = await this.nowSession();
+      const began = performance.now(), before = pgsBytesIn(conn);
+      let rows = 0, error = null;
+      try {
+        await conn.simpleQuery("BEGIN READ ONLY ISOLATION LEVEL REPEATABLE READ; SET TRANSACTION SNAPSHOT " + pgsLiteral(snapshot) + "; SET LOCAL statement_timeout = " + PGS_ROW_COUNT.TIMEOUT_MS);
+        const got = await pgsCollect(conn.query(sql, { maxRows: 0 }));
+        this.totals.statements++;
+        rows = got.n;
+        return got;
+      } catch (e) {
+        error = e;
+        throw e;
+      } finally {
+        this.totals.bytes += pgsBytesIn(conn) - before;
+        pgsTrace.on && pgsSayStatement(sql, { rows, bytes: pgsBytesIn(conn) - before, began, error });
+        await conn.simpleQuery("ROLLBACK").catch(() => { if (this.now === conn) this.now = null; conn.close(); });
+      }
+    };
+    const next = (this.nowChain || Promise.resolve()).then(run, run);
+    this.nowChain = next.catch(() => {});
+    return next;
   }
 
   /**
@@ -476,14 +605,17 @@ export class PgDatabase {
 
   /**
    * The table a write names (P12, decision 2): one the catalog has, or a new one in a schema of this database
-   * (`CREATE TABLE demo.t …`). Its schema and name as PostgreSQL folds them, whether it exists, and pg_class's row
-   * estimate when the catalog has one. Null for a name that is not this database's.
+   * (`CREATE TABLE demo.t …`). Its schema and name as PostgreSQL folds them, whether it exists, and its rows as
+   * `rowCount` has them. Null for a name that is not this database's.
    * @param {({ name: string, quoted?: boolean } | string)[]} nameParts
    * @returns {{ schema: string, name: string, exists: boolean, rows: number | null } | null}
    */
   writeTarget(nameParts) {
     const table = this.findTable(nameParts);
-    if (table) return { schema: table.schema, name: table.name, exists: true, rows: table.reltuples >= 0 ? table.reltuples : null };
+    if (table) {
+      const shown = this.rowCount(table.schema, table.name);
+      return { schema: table.schema, name: table.name, exists: true, rows: shown ? shown.rows : null };
+    }
     const parts = this.ownParts(nameParts);
     if (!parts || parts.length !== 2 || !this.schemas || !this.schemas.has(pgsFold(parts[0]))) return null;
     return { schema: pgsFold(parts[0]), name: pgsFold(parts[1]), exists: false, rows: null };
@@ -492,7 +624,13 @@ export class PgDatabase {
   /** Plans a table dataset's pages in the snapshot, once. */
   async plan(dataset) {
     if (dataset.generation !== this.generation) throw new Error(dataset.parts[0].path + " was opened in an earlier snapshot of the database, which has ended; open it again");
-    if (!dataset.planning) dataset.planning = pgsPlanPages(dataset, { query: (sql) => this.readStatement(sql) }, this.options.pageRows);
+    if (!dataset.planning) {
+      /* the pages counted every row of the table in the snapshot: that is its count */
+      dataset.planning = pgsPlanPages(dataset, { query: (sql) => this.readStatement(sql) }, this.options.pageRows).then((d) => {
+        if (d.generation === this.generation) this.counts.set(d.relation.schema + "\u0000" + d.relation.name, d.numRows);
+        return d;
+      });
+    }
     return dataset.planning;
   }
 

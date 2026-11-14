@@ -3,22 +3,21 @@
  * materialized view the session can see outside the system schemas, its columns with their types (a domain by its base
  * type), its single-column primary key (what its keyset pages go by) and the columns an index leads with (what makes
  * a large key set worth reading by `= ANY`). Row counts and widths are pg_class's and pg_stats' estimates: they plan
- * page sizes and choices, and never decide which rows are read.
+ * page sizes and choices, and never decide which rows are read. What a table's rows are shown by (PGS_ROW_FACTS) is read
+ * with them.
  */
 
 import { pgsColumnWidth } from "./postgres-dataset.js";
+import { PGS_ROW_FACTS, PGS_ROW_FACTS_JOIN, pgsRowFacts } from "./postgres-row-count.js";
 import { pgSourceSpec } from "./postgres-types.js";
 
-/* a partitioned table keeps no row estimate or size of its own (its partitions do): its rows and size are its leaves',
-   the rows -1 (not known) while no leaf has been analyzed, and 0 for one with no partitions at all */
-const PGS_TABLES = `SELECT c.oid, n.nspname, c.relname, c.relkind,
-  CASE WHEN c.relkind = 'p' THEN (SELECT CASE WHEN count(*) = 0 THEN 0 WHEN count(*) FILTER (WHERE l.reltuples >= 0) = 0 THEN -1
-      ELSE sum(l.reltuples) FILTER (WHERE l.reltuples >= 0) END FROM pg_partition_tree(c.oid) t JOIN pg_class l ON l.oid = t.relid WHERE t.isleaf)
-    ELSE c.reltuples END::float8, c.relpages::bigint,
-  CASE WHEN c.relkind IN ('r', 'm') THEN pg_total_relation_size(c.oid)
-    WHEN c.relkind = 'p' THEN COALESCE((SELECT sum(pg_total_relation_size(t.relid)) FROM pg_partition_tree(c.oid) t WHERE t.isleaf), 0) ELSE 0 END,
-  c.relkind IN ('r', 'p') AND has_table_privilege(c.oid, 'INSERT, UPDATE, DELETE')
-FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+/* a partitioned table keeps no row estimate or size of its own (its partitions do): its rows (PGS_ROW_FACTS) and size
+   are its leaves' */
+const PGS_TABLES = `SELECT c.oid, n.nspname, c.relname, c.relkind, c.relpages::bigint,
+  COALESCE(rf.bytes, 0),
+  c.relkind IN ('r', 'p') AND has_table_privilege(c.oid, 'INSERT, UPDATE, DELETE'),
+  ${PGS_ROW_FACTS}
+FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace ${PGS_ROW_FACTS_JOIN}
 WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f') AND NOT c.relispartition
   AND n.nspname <> 'information_schema' AND n.nspname NOT LIKE 'pg\\_%'
 ORDER BY n.nspname, c.relname`;
@@ -61,9 +60,10 @@ export async function pgsLoadCatalog(conn) {
   const out = [];
   for (const r of tables.rows) {
     const t = {
-      oid: r[0], schema: r[1], name: r[2], kind: r[3], reltuples: Number(r[4]), relpages: Number(r[5]), bytes: Number(r[6]), writable: r[7] === "t",
+      oid: r[0], schema: r[1], name: r[2], kind: r[3], relpages: Number(r[4]), bytes: Number(r[5]), writable: r[6] === "t", rowFacts: pgsRowFacts(r.slice(7, 12)),
       columns: [], key: null, indexed: new Set(), attnums: new Map(),
     };
+    t.reltuples = t.rowFacts.reltuples;
     byOid.set(t.oid, t);
     out.push(t);
   }

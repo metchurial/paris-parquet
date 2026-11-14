@@ -1131,7 +1131,7 @@ async function scRunDatabaseWrite(st, session, profile, env, exec) {
   if (env.tx && env.tx.db === db) env.tx.statements++;
   const returned = w.result ? w.result.n + w.result.dropped : undefined;
   st.database = { name: db.databaseName || db.label, table: t.label, command: w.command, rows: w.rows, committed: w.committed, inTransaction: w.inTransaction };
-  env.wrote.push({ db, statement: st.index, committed: w.committed });
+  env.wrote.push({ db, statement: st.index, committed: w.committed, table: { schema: t.schema, name: t.name } });
   st.rows = w.rows === null ? 0 : w.rows;
   st.note = dbWriteLine({ command: w.command, rows: w.rows, table: t.label, committed: w.committed, inTransaction: w.inTransaction, returned, dropped: w.result ? w.result.dropped : 0 });
   if (w.result) {
@@ -1282,7 +1282,7 @@ async function scRunDatabaseLoad(st, session, profile, env, exec, read) {
   const inTransaction = !own;
   st.rows = n === null ? copied : n;
   st.database = { name: db.databaseName || db.label, table: t.label, command: ctas ? "SELECT " + copied : w.command, rows: st.rows, committed, inTransaction, loaded: copied };
-  env.wrote.push({ db, statement: st.index, committed });
+  env.wrote.push({ db, statement: st.index, committed, table: { schema: t.schema, name: t.name } });
   st.note = dbWriteLine({ command: st.database.command, rows: st.rows, table: t.label, committed, inTransaction }) + "; " + copied.toLocaleString("en-US") + (copied === 1 ? " row" : " rows") + " from the page by COPY";
 }
 
@@ -1589,7 +1589,7 @@ export async function runScript(text, options) {
   for (const t of session.temps.values()) if (t.onCommit === "delete" && t.relation && t.relation.n) { t.relation = scEmptyRelation(t.columns); }
   return {
     dialect, profile: profile.label, statements: script.statements,
-    /* what the run wrote to connected databases, each write's database and whether it committed; a transaction it rolled back */
+    /* what the run wrote to connected databases, each write's database, its table and whether it committed; a transaction it rolled back */
     wrote: env.wrote, rolledBack,
     report: { registers: { date: now.date, timestamp: now.timestamp, time: now.time }, timeZone, profile: profile.label, collation: profile.collation, steps, notes: ["text compares by code point, as PostgreSQL's \"" + profile.collation + "\" collation"].concat(session.report.notes) },
     session,
