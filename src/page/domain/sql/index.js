@@ -8,5 +8,6 @@ export { SQL_EVENT_KINDS, SQL_FACTS_MAX, SQL_TEMPLATE_MAX, sqlEventOf, sqlLocalT
 export { sqlFactsOf } from "./facts.js";
 export { sqlLineageOf, sqlName, sqlNameFolded, sqlNameKey, sqlNamesOf, sqlNamesOfText, sqlPlanOf, sqlPlanTree, sqlTablesOf, sqlTablesOfText } from "./lineage.js";
 export { sqlLexTokens, sqlMask } from "./mask.js";
+export { SqlPlanFrom, sqlPlanPartLineage, sqlPlanParts, sqlPlanSource, sqlPlanSpans } from "./plan.js";
 export { foldName, PROFILE_POSTGRES } from "./profile.js";
 export { sqlFingerprint, sqlSha256Hex } from "./sha256.js";
