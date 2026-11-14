@@ -4,6 +4,7 @@
 
 import { adoptDataset } from "../../../bootstrap/main.js";
 import { BitRank, FactorizedJoin, KeyRows, packBuckets, transferPays } from "../../../domain/join/index.js";
+import { sqlLineageOf } from "../../../domain/sql/index.js";
 import { rowsReader } from "../../../domain/values/index.js";
 import { AGG_BUCKETS, AGG_DOMAIN, AggDecline, AggFull, AggInstance, aggDomOfSpec, KernelSketch } from "../../../infrastructure/kernels/aggregate.js";
 import { BLOOM_BITS_PER_KEY, JOIN_NONE, KernelBloom, KernelJoinKeys } from "../../../infrastructure/kernels/join.js";
@@ -104,15 +105,7 @@ export function partLineage(table) {
   const family = joined.filter((j) => j.id === root.id || j.id.startsWith(root.id + ">"));
   const reads = new Map(family.map((j) => [j.id, new Set(j.reads || [])]));
   for (const j of family) if (j.parent && reads.has(j.parent)) reads.get(j.parent).add(j.id);
-  const readers = new Map(family.map((j) => [j.id, new Set()]));
-  for (const [id, set] of reads) for (const r of set) if (readers.has(r)) readers.get(r).add(id);
-  const reach = (edges) => {
-    const seen = new Set(), todo = [center.id];
-    while (todo.length) for (const n of edges.get(todo.pop()) || []) if (!seen.has(n)) { seen.add(n); todo.push(n); }
-    seen.delete(center.id);
-    return seen;
-  };
-  return { center, family: new Set(family.map((j) => j.id)), up: reach(reads), down: reach(readers) };
+  return { center, family: new Set(family.map((j) => j.id)), ...sqlLineageOf(reads, center.id) };
 }
 /** Adds or replaces a derived relation in the list (a script result or a temp table); `id` is stable per source. */
 export function registerDerived(entry) {
