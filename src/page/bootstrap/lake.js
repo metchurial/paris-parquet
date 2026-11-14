@@ -18,14 +18,16 @@
 // - exportTable(catalog, namespace, table) and importTable(catalog, namespace, table, files): a table as a tar file of
 //   its Iceberg folder, and back (P11: browser storage can be evicted, so the browser's store offers both).
 //
-// Catalogs are of two kinds: a served page's, in PostgreSQL through the relay with files through the broker
-// (`lakeCatalogEntry`), and the browser's own, everything in one IndexedDB database (`lakeBrowserEntry`).
+// Catalogs are of two kinds: a served page's, in PostgreSQL through the relay or through the backend's routes, with
+// files through the broker (`lakeCatalogEntry`), and the browser's own, everything in one IndexedDB database
+// (`lakeBrowserEntry`).
 import { indexedDbBlobStore } from "../infrastructure/blob-store/index.js";
+import { ParisCatalogThrough } from "../infrastructure/config/index.js";
 import {
   iceBlobFileIO, iceLocationKeys, iceOpenDataset, iceStoreFileIO, LAKE_INLINE_LIMIT, lakeCreateNamespace, lakeCreateTableAs, lakeDelete, lakeDescribeTable, lakeFlush, lakeImportFolder, lakeInsert, lakeListTable, lakeListTables, lakeMaintain,
   lakeMetadataFiles, lakeTableFolder, lakeTar, lakeUpdate, openIcebergTable,
 } from "../infrastructure/iceberg/index.js";
-import { indexedDbTableStore, postgresLakeCatalog } from "../infrastructure/lake-catalog/index.js";
+import { backendLakeCatalog, indexedDbTableStore, postgresLakeCatalog } from "../infrastructure/lake-catalog/index.js";
 import { pgsTraceOptions } from "../infrastructure/sources/index.js";
 
 /**
@@ -402,6 +404,7 @@ export function lakeServedCatalogs(config, connection) {
   if (!config || !config.backend) return null;
   const catalogs = [];
   for (const c of config.catalogs) {
+    if (c.through === ParisCatalogThrough.backend) continue;
     if ((c.database && c.database !== connection.database) || (c.role && c.role !== connection.user)) continue;
     const store = config.objectStores.find((s) => s.name === c.objectStore);
     if (!store) continue;
@@ -409,6 +412,27 @@ export function lakeServedCatalogs(config, connection) {
       name: c.name, store: store.name, storeKind: store.kind === "s3" ? "s3" : "azure", warehouse: lakeWarehouseUri(store, c.warehouse),
       relay: { url: connection.url, token: connection.token }, user: connection.user, password: connection.password, database: connection.database,
     });
+  }
+  return catalogs.length ? { endpoint: config.backend + "/broker/sign", catalogs } : null;
+}
+
+/**
+ * The lake a sign-in opens on a served page (P17, decision 1): the catalogs of `/paris.json` opened `"through":
+ * "backend"`, read and written through the backend's routes as the signed-in person, their files through the broker.
+ * Null when there are none, or nobody is signed in.
+ *
+ * @param {import("../infrastructure/config/paris-config.js").ParisConfig} config
+ * @param {string} user who is signed in, or ""
+ * @returns {{ endpoint: string, catalogs: any[] } | null}
+ */
+export function lakeBackendCatalogs(config, user) {
+  if (!config || !config.backend || !user) return null;
+  const catalogs = [];
+  for (const c of config.catalogs) {
+    if (c.through !== ParisCatalogThrough.backend) continue;
+    const store = config.objectStores.find((s) => s.name === c.objectStore);
+    if (!store) continue;
+    catalogs.push({ name: c.name, store: store.name, storeKind: store.kind === "s3" ? "s3" : "azure", warehouse: lakeWarehouseUri(store, c.warehouse), through: ParisCatalogThrough.backend, user });
   }
   return catalogs.length ? { endpoint: config.backend + "/broker/sign", catalogs } : null;
 }
@@ -424,12 +448,15 @@ export function lakeServedCatalogs(config, connection) {
  *   warehouse?: string,
  *   store: string,
  *   storeKind: "s3" | "azure",
- *   relay: { url: string, token: string },
+ *   relay?: { url: string, token: string },
  *   user: string,
  *   password?: string,
- *   database: string,
- * }} config
+ *   database?: string,
+ *   through?: string,
+ * }} config `through: "backend"` reads and writes the catalog through the backend (`deps.request`), with no relay,
+ *   database or password
  * @param {{
+ *   request?: (method: string, path: string, body?: object) => Promise<any>,
  *   pgConnect: Function,
  *   transport: (url: string, token: string) => Promise<any>,
  *   brokerSigner: (o: any) => any,
@@ -443,14 +470,19 @@ export function lakeCatalogEntry(config, deps) {
   let conn = /** @type {any} */ (null);
   const connection = async () => {
     if (conn && !conn.broken) return conn;
-    conn = await deps.pgConnect(() => deps.transport(config.relay.url, config.relay.token), {
+    const relay = /** @type {{ url: string, token: string }} */ (config.relay);
+    conn = await deps.pgConnect(() => deps.transport(relay.url, relay.token), {
       user: config.user, password: config.password, database: config.database, applicationName: "paris-parquet lake", parameters: { TimeZone: "UTC" },
       /* the catalog's own connection says what the page's others say: its connect line, and a NOTICE as a warning */
       ...pgsTraceOptions(),
     });
     return conn;
   };
-  const catalog = postgresLakeCatalog({ connection, catalogName: config.catalogName ?? config.name, schema: config.schema });
+  const viaBackend = config.through === ParisCatalogThrough.backend;
+  if (viaBackend && !deps.request) throw new Error("the catalog " + config.name + " is opened through the backend, and this page has none");
+  const catalog = viaBackend
+    ? backendLakeCatalog({ request: /** @type {any} */ (deps.request), catalogName: config.catalogName ?? config.name, who: config.user })
+    : postgresLakeCatalog({ connection, catalogName: config.catalogName ?? config.name, schema: config.schema });
   const endpoint = deps.endpoint ?? "/broker/sign";
   /* the broker is the backend's, and the backend's sign-in cookie is what it signs for, on its origin or another */
   const signerFor = (/** @type {string} */ namespace, /** @type {string} */ table) => deps.brokerSigner({ endpoint, store: config.store, namespace, table, credentials: "include" });

@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 import { specToType } from "../../../../src/page/application/engine/expressions/core.js";
 import { newSession, runScript } from "../../../../src/page/application/engine/scripts/script.js";
-import { lakeEngine, lakePartitionSpec, lakeServedCatalogs, lakeTableOptions, lakeWarehouseUri } from "../../../../src/page/bootstrap/lake.js";
+import { lakeBackendCatalogs, lakeCatalogEntry, lakeEngine, lakePartitionSpec, lakeServedCatalogs, lakeTableOptions, lakeWarehouseUri } from "../../../../src/page/bootstrap/lake.js";
 import { parisConfigParse } from "../../../../src/page/infrastructure/config/index.js";
 import { openIcebergTable } from "../../../../src/page/infrastructure/iceberg/index.js";
 import { loadMore } from "../../../../src/page/infrastructure/sources/columns.js";
@@ -170,7 +170,7 @@ UPDATE lake.sales.t SET id = 0 WHERE false;`);
 });
 
 describe("the lake a served page's connection opens", () => {
-  const config = parisConfigParse({
+  const raw = {
     version: 1, backend: "http://localhost:8788", signIn: "password",
     objectStores: [
       { name: "lake", kind: "azure-blob", endpoint: "http://localhost:10000/devstoreaccount1", container: "lake" },
@@ -180,7 +180,8 @@ describe("the lake a served page's connection opens", () => {
       { name: "lake", objectStore: "lake", warehouse: "warehouse/", database: "paris", role: "paris_catalog" },
       { name: "archive", objectStore: "s3", warehouse: "/old/" },
     ],
-  });
+  };
+  const config = parisConfigParse(raw);
   const connection = { url: "ws://localhost:8788/relay", token: "t", user: "paris_catalog", password: "p", database: "paris" };
 
   it("opens the catalogs in the database it connected to, as the role it connected as, through the same relay and the backend's broker", () => {
@@ -199,6 +200,20 @@ describe("the lake a served page's connection opens", () => {
     assert.equal(lakeServedCatalogs(one, { ...connection, user: "paris_reader" }), null);
     assert.equal(lakeServedCatalogs({ ...one, backend: null }, connection), null);
     assert.equal(lakeServedCatalogs(null, connection), null);
+  });
+
+  it("opens a catalog through the backend at sign-in, as the person, and never through a connection", async () => {
+    const both = parisConfigParse({ ...raw, catalogs: [...raw.catalogs, { name: "team", objectStore: "s3", warehouse: "team/", through: "backend" }] });
+    assert.deepEqual(lakeServedCatalogs(both, connection).catalogs.map((c) => c.name), ["lake", "archive"]);
+    const got = lakeBackendCatalogs(both, "alice");
+    assert.deepEqual(got, { endpoint: "http://localhost:8788/broker/sign", catalogs: [{ name: "team", store: "s3", storeKind: "s3", warehouse: "s3://paris-lake/team", through: "backend", user: "alice" }] });
+    assert.equal(lakeBackendCatalogs(both, ""), null);
+    assert.equal(lakeBackendCatalogs(config, "alice"), null);
+    const asked = [];
+    const entry = lakeCatalogEntry(got.catalogs[0], { request: async (method, path) => { asked.push(method + " " + path); return { namespaces: ["demo"] }; }, pgConnect: () => assert.fail("no connection"), transport: () => assert.fail("no relay"), brokerSigner: () => null, blobStore: () => null });
+    assert.deepEqual(await entry.catalog.listNamespaces(), ["demo"]);
+    assert.deepEqual(asked, ["GET /lake/team/namespaces"]);
+    assert.equal(await entry.catalog.role(), "alice");
   });
 
   it("names the warehouse as other engines find it: the account from Azurite's path or Azure's host", () => {

@@ -36,9 +36,17 @@ describe("paris.json", () => {
     assert.equal(c.backend, "https://paris.example.com");
     assert.equal(c.objectStores[0].endpoint, "https://s3.eu-west-3.amazonaws.com");
     assert.equal(c.objectStores[1].endpoint, "http://127.0.0.1:10000/devstoreaccount1");
-    assert.deepEqual(c.catalogs, [{ name: "lake", objectStore: "lake", warehouse: "warehouse/", database: null, role: null }]);
+    assert.deepEqual(c.catalogs, [{ name: "lake", objectStore: "lake", warehouse: "warehouse/", database: null, role: null, through: "database" }]);
     const named = parisConfigParse({ ...FULL, catalogs: [{ ...FULL.catalogs[0], database: "paris", role: "paris_catalog" }] });
-    assert.deepEqual(named.catalogs, [{ name: "lake", objectStore: "lake", warehouse: "warehouse/", database: "paris", role: "paris_catalog" }]);
+    assert.deepEqual(named.catalogs, [{ name: "lake", objectStore: "lake", warehouse: "warehouse/", database: "paris", role: "paris_catalog", through: "database" }]);
+  });
+
+  it("opens a catalog through the backend, with no database or role, for signed-in pages", () => {
+    const c = parisConfigParse({ ...FULL, catalogs: [{ ...FULL.catalogs[0], through: "backend" }] });
+    assert.equal(c.catalogs[0].through, "backend");
+    assert.match(refusal({ ...FULL, catalogs: [{ ...FULL.catalogs[0], through: "backend", database: "paris" }] }), /catalogs\[0\]\.database has no use with "through": "backend"/);
+    assert.match(refusal({ ...FULL, catalogs: [{ ...FULL.catalogs[0], through: "relay" }] }), /through must be "database" or "backend"/);
+    assert.match(refusal({ ...FULL, signIn: "none", prefill: undefined, catalogs: [{ ...FULL.catalogs[0], through: "backend" }] }), /needs signIn "password"/);
   });
 
   it("turns live co-working on only with a backend that signs people in", () => {
