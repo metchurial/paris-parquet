@@ -10,7 +10,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { TPCDS_QUERIES } from "../../../../../src/page/application/examples/tpcds-queries.js";
-import { sqlName, sqlNameFolded, sqlNameKey, sqlNamesOf, sqlNamesOfText, sqlPlanOf, sqlPlanTree, sqlTablesOf, sqlTablesOfText } from "../../../../../src/page/domain/sql/index.js";
+import { sqlLineageOf, sqlName, sqlNameFolded, sqlNameKey, sqlNamesOf, sqlNamesOfText, sqlPlanOf, sqlPlanTree, sqlTablesOf, sqlTablesOfText } from "../../../../../src/page/domain/sql/index.js";
 import { loadMetchurial } from "../../../../conformance/lib.mjs";
 import { LINEAGE_CASES } from "../../../../support/lineage-cases.mjs";
 
@@ -168,5 +168,21 @@ describe("sqlPlanTree", () => {
     assert.deepEqual(sqlPlanTree(plan).map((r) => "  ".repeat(r.depth) + name.get(r.id) + (r.dup ? " (above)" : "")), [
       "result", "  y", "    wswscs", "      wscs", "        sq1", "          web_sales", "          catalog_sales", "      date_dim", "    date_dim (above)", "  z", "    wswscs (above)", "    date_dim (above)",
     ]);
+  });
+});
+
+describe("sqlLineageOf", () => {
+  it("takes a part's upstream as all it reads and its downstream as all that reads it, through every read", () => {
+    const text = TPCDS_QUERIES[1];
+    const plan = sqlPlanOf(built(text), text);
+    const id = new Map(plan.nodes.map((n) => [n.name, n.id])), name = new Map(plan.nodes.map((n) => [n.id, n.name]));
+    const reads = new Map(plan.nodes.map((n) => [n.id, n.reads.map((r) => r.id)]));
+    const names = (set) => [...set].map((x) => name.get(x)).sort();
+    const wswscs = sqlLineageOf(reads, id.get("wswscs"));
+    assert.deepEqual(names(wswscs.up), ["catalog_sales", "date_dim", "sq1", "web_sales", "wscs"]);
+    assert.deepEqual(names(wswscs.down), ["result", "y", "z"]);
+    const result = sqlLineageOf(reads, id.get("result"));
+    assert.equal(result.down.size, 0);
+    assert.ok(!result.up.has(id.get("result")) && result.up.has(id.get("date_dim")));
   });
 });

@@ -288,6 +288,26 @@ export function sqlPlanOf(statements, text = "") {
 }
 
 /**
+ * Returns a node's lineage in a graph of reads: `up`, every node it reads, directly or through another, and `down`,
+ * every node that reads it, directly or through another; the node itself is in neither. The workbench's Derive tree
+ * marks a part's so, and the repository page's Plan tree a plan node's.
+ * @param {Map<string, Iterable<string>>} reads each node's id, and the ids of the nodes it reads
+ * @param {string} center the node in focus
+ * @returns {{ up: Set<string>, down: Set<string> }}
+ */
+export function sqlLineageOf(reads, center) {
+  const readers = new Map([...reads.keys()].map((id) => [id, new Set()]));
+  for (const [id, set] of reads) for (const r of set) readers.get(r)?.add(id);
+  const reach = (edges) => {
+    const seen = new Set(), todo = [center];
+    while (todo.length) for (const n of edges.get(todo.pop()) || []) if (!seen.has(n)) { seen.add(n); todo.push(n); }
+    seen.delete(center);
+    return seen;
+  };
+  return { up: reach(reads), down: reach(readers) };
+}
+
+/**
  * A plan outline as a tree, the one the repository page's Plan and the workbench's Derive tree both draw: each result
  * nothing reads on top, under each node what it reads, in the order it reads them; a node read twice is whole under its
  * first reader and `dup` (a row that says it is above) under the others.
