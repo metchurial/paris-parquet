@@ -18,8 +18,7 @@
  *                    "role": "paris_catalog" },
  *                  { "name": "team", "objectStore": "lake", "warehouse": "team/", "through": "backend" }],
  *     "collab": true,                               the backend runs a live editing hub (P13), which the SQL document joins
- *     "prefill": { "signIn": { "user": "paris", "password": "…" },
- *                  "connect": { "database": "paris", "user": "paris_catalog", "password": "…", "auto": true } }
+ *     "prefill": { "signIn": { "user": "paris" }, "connect": { "database": "paris", "auto": true } }
  *   }
  *
  * A catalog is an Iceberg JDBC catalog in the backend's PostgreSQL (P10, decision 2) whose tables live on one object store,
@@ -29,11 +28,11 @@
  * signed-in person, with no database connection; such a catalog takes no `database` or `role`. Unknown keys are
  * refused, since a misspelt key would otherwise be silently ignored.
  *
- * `prefill` is for a setup made to be tried out (the Compose shape): what *Connect database* comes filled in with, so
- * one press of Connect signs in and connects. With `connect.auto` (false by default) there is nothing to press: once the
- * page is signed in to its backend (as `prefill.signIn`'s user, when it names one), it connects with `connect` by
- * itself, and again after every later sign-in. Anyone who can load the page can read `/paris.json`, passwords
- * included, so a deployment that people share leaves it out and its people type their own.
+ * `prefill` is for a setup made to be tried out (the Compose shape): the user name the sign-in comes filled in with,
+ * and the database (and user) *Connect database* comes filled in with. It holds no password (P17, decision 3): anyone
+ * who can load the page can read `/paris.json`, so a `password` there is refused, and people type their own. With
+ * `connect.auto` (false by default) the page connects to `connect.database` as yourself (the backend's role of your own,
+ * which its relay signs in) once signed in, and again after every later sign-in; it takes no `connect.user`.
  * This module touches nothing but its arguments: the page passes it `location` and `fetch`, the server its file.
  */
 
@@ -50,11 +49,11 @@
  *   collab: boolean,
  *   prefill: ParisPrefill | null
  * }} ParisConfig
- * @typedef {{ signIn: { user: string, password: string } | null, connect: { database: string, user: string, password: string, auto: boolean } | null }} ParisPrefill
+ * @typedef {{ signIn: { user: string } | null, connect: { database: string, user: string, auto: boolean } | null }} ParisPrefill
  */
 
 const PARIS_CONFIG_KEYS = ["version", "backend", "signIn", "relays", "objectStores", "catalogs", "collab", "prefill"];
-const PARIS_CONFIG_PREFILL_KEYS = { signIn: ["user", "password"], connect: ["database", "user", "password"] };
+const PARIS_CONFIG_PREFILL_KEYS = { signIn: ["user"], connect: ["database", "user"] };
 /** the prefill's parts that are switches, not text */
 const PARIS_CONFIG_PREFILL_SWITCHES = { signIn: [], connect: ["auto"] };
 const PARIS_CONFIG_STORE_KEYS = { s3: ["name", "kind", "endpoint", "bucket", "region"], "azure-blob": ["name", "kind", "endpoint", "container"] };
@@ -131,8 +130,8 @@ function parisConfigStore(store, where, problems) {
 }
 
 /**
- * `prefill`: each part optional, each field a string (an empty one is left for the person to type); `connect.auto` a
- * boolean, which needs what it connects with and a sign-in to wait for.
+ * `prefill`: each part optional, each field a string (an empty one is left for the person to type), never a password;
+ * `connect.auto` a boolean, which connects as yourself once signed in, so it needs a sign-in and names no user.
  */
 function parisConfigPrefill(raw, signIn, problems) {
   if (raw === undefined || raw === null) return null;
@@ -150,7 +149,9 @@ function parisConfigPrefill(raw, signIn, problems) {
       continue;
     }
     const switches = PARIS_CONFIG_PREFILL_SWITCHES[part];
-    parisConfigUnknown(value, [...keys, ...switches], "prefill." + part, problems);
+    /* /paris.json is served to anyone who can reach the page: a password there would be everyone's */
+    if (Object.hasOwn(value, "password")) problems.push("prefill." + part + ".password is refused: /paris.json is served to anyone, so it holds no password; people type their own");
+    parisConfigUnknown(value, [...keys, ...switches, "password"], "prefill." + part, problems);
     for (const key of keys) {
       if (value[key] !== undefined && typeof value[key] !== "string") problems.push("prefill." + part + "." + key + " must be a string");
     }
@@ -161,9 +162,9 @@ function parisConfigPrefill(raw, signIn, problems) {
   }
   if (out.signIn && signIn !== "password") problems.push('prefill.signIn needs signIn "password"');
   if (out.connect && out.connect.auto) {
-    /* it connects once the page is signed in to its backend, with nothing typed: both have to be there */
+    /* it connects as yourself once the page is signed in to its backend, with nothing typed */
     if (signIn !== "password") problems.push('prefill.connect.auto needs signIn "password": it connects once the page is signed in');
-    if (!out.connect.user) problems.push("prefill.connect.auto needs prefill.connect.user: it connects with nothing typed");
+    if (out.connect.user) problems.push("prefill.connect.auto connects as yourself, with nothing typed: it takes no prefill.connect.user");
   }
   return out;
 }
@@ -218,14 +219,15 @@ export function parisConfigParse(value) {
     else if (catalogs.some((c) => c.name === catalog.name)) problems.push('catalogs: the name "' + catalog.name + '" is used twice');
     if (!objectStores.some((s) => s.name === catalog.objectStore)) problems.push(where + ".objectStore must name one of objectStores");
     if (catalog.warehouse !== undefined && typeof catalog.warehouse !== "string") problems.push(where + ".warehouse must be a string");
+    /* null is the parsed document's "none", which the server serves as /paris.json and the page parses again */
     for (const key of ["database", "role"]) {
-      if (catalog[key] !== undefined && (typeof catalog[key] !== "string" || !catalog[key])) problems.push(where + "." + key + " must be a non-empty string");
+      if (catalog[key] != null && (typeof catalog[key] !== "string" || !catalog[key])) problems.push(where + "." + key + " must be a non-empty string");
     }
     const through = catalog.through ?? ParisCatalogThrough.database;
     if (!PARIS_CATALOG_THROUGH.includes(through)) problems.push(where + '.through must be "' + PARIS_CATALOG_THROUGH.join('" or "') + '"');
     else if (through === ParisCatalogThrough.backend) {
       /* the backend opens it as its own role and answers each person: no connection of the page's opens it */
-      for (const key of ["database", "role"]) if (catalog[key] !== undefined) problems.push(where + "." + key + ' has no use with "through": "backend"');
+      for (const key of ["database", "role"]) if (catalog[key] != null) problems.push(where + "." + key + ' has no use with "through": "backend"');
       if (signIn !== "password") problems.push(where + ' with "through": "backend" needs signIn "password": the backend answers signed-in pages only');
     }
     /* the catalog's rows live in the backend's PostgreSQL, so a catalog without a backend could never be read */

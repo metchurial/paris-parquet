@@ -44,6 +44,9 @@ describe("paris.json", () => {
   it("opens a catalog through the backend, with no database or role, for signed-in pages", () => {
     const c = parisConfigParse({ ...FULL, catalogs: [{ ...FULL.catalogs[0], through: "backend" }] });
     assert.equal(c.catalogs[0].through, "backend");
+    /* the server serves the parsed document as /paris.json, and the page parses it again */
+    assert.deepEqual(parisConfigParse(JSON.parse(JSON.stringify(c))), c);
+    assert.deepEqual(parisConfigParse(JSON.parse(JSON.stringify(parisConfigParse(FULL)))), parisConfigParse(FULL));
     assert.match(refusal({ ...FULL, catalogs: [{ ...FULL.catalogs[0], through: "backend", database: "paris" }] }), /catalogs\[0\]\.database has no use with "through": "backend"/);
     assert.match(refusal({ ...FULL, catalogs: [{ ...FULL.catalogs[0], through: "relay" }] }), /through must be "database" or "backend"/);
     assert.match(refusal({ ...FULL, signIn: "none", prefill: undefined, catalogs: [{ ...FULL.catalogs[0], through: "backend" }] }), /needs signIn "password"/);
@@ -57,25 +60,32 @@ describe("paris.json", () => {
 
   it("keeps a prefill for Connect database, each part optional, and refuses one that does not fit", () => {
     const backend = { version: 1, backend: "http://localhost:8788", signIn: "password" };
-    const c = parisConfigParse({ ...backend, prefill: { signIn: { user: "paris", password: "pw" }, connect: { database: "paris", user: "paris_catalog" } } });
-    assert.deepEqual(c.prefill, { signIn: { user: "paris", password: "pw" }, connect: { database: "paris", user: "paris_catalog", password: "", auto: false } });
-    assert.deepEqual(parisConfigParse({ version: 1, prefill: { connect: { user: "reader" } } }).prefill, { signIn: null, connect: { database: "", user: "reader", password: "", auto: false } });
+    const c = parisConfigParse({ ...backend, prefill: { signIn: { user: "paris" }, connect: { database: "paris", user: "paris_catalog" } } });
+    assert.deepEqual(c.prefill, { signIn: { user: "paris" }, connect: { database: "paris", user: "paris_catalog", auto: false } });
+    assert.deepEqual(parisConfigParse({ version: 1, prefill: { connect: { user: "reader" } } }).prefill, { signIn: null, connect: { database: "", user: "reader", auto: false } });
     assert.match(refusal({ version: 1, prefill: { signIn: { user: "paris" } } }), /prefill\.signIn needs signIn "password"/);
     assert.match(refusal({ ...backend, prefill: { connect: { host: "x" } } }), /prefill\.connect has an unknown key "host"/);
-    assert.match(refusal({ ...backend, prefill: { connect: { password: 7 } } }), /prefill\.connect\.password must be a string/);
     assert.match(refusal({ ...backend, prefill: "yes" }), /prefill must be an object/);
   });
 
-  it("connects by itself after a sign-in only when prefill.connect.auto says so, with a sign-in and a user to connect as", () => {
+  it("refuses a password anywhere in the prefill: /paris.json is served to anyone", () => {
     const backend = { version: 1, backend: "http://localhost:8788", signIn: "password" };
-    const connect = { database: "paris", user: "paris", password: "pw" };
-    assert.deepEqual(parisConfigParse({ ...backend, prefill: { connect: { ...connect, auto: true } } }).prefill.connect, { ...connect, auto: true });
+    assert.match(refusal({ ...backend, prefill: { signIn: { user: "paris", password: "pw" } } }), /prefill\.signIn\.password is refused/);
+    assert.match(refusal({ ...backend, prefill: { connect: { database: "paris", user: "paris", password: "pw" } } }), /prefill\.connect\.password is refused/);
+    assert.match(refusal({ ...backend, prefill: { connect: { password: "" } } }), /prefill\.connect\.password is refused/);
+    assert.doesNotMatch(refusal({ ...backend, prefill: { connect: { password: "" } } }), /unknown key/);
+  });
+
+  it("connects as yourself after a sign-in only when prefill.connect.auto says so, with a sign-in and no user", () => {
+    const backend = { version: 1, backend: "http://localhost:8788", signIn: "password" };
+    const connect = { database: "paris" };
+    assert.deepEqual(parisConfigParse({ ...backend, prefill: { connect: { ...connect, auto: true } } }).prefill.connect, { database: "paris", user: "", auto: true });
     assert.equal(parisConfigParse({ ...backend, prefill: { connect: { ...connect, auto: false } } }).prefill.connect.auto, false);
     assert.equal(parisConfigParse({ ...backend, prefill: { connect } }).prefill.connect.auto, false, "off unless it is said");
     assert.match(refusal({ ...backend, prefill: { connect: { ...connect, auto: "yes" } } }), /prefill\.connect\.auto must be true or false/);
     assert.match(refusal({ ...backend, prefill: { signIn: { user: "paris", auto: true } } }), /prefill\.signIn has an unknown key "auto"/);
     assert.match(refusal({ version: 1, prefill: { connect: { ...connect, auto: true } } }), /prefill\.connect\.auto needs signIn "password"/);
-    assert.match(refusal({ ...backend, prefill: { connect: { database: "paris", auto: true } } }), /prefill\.connect\.auto needs prefill\.connect\.user/);
+    assert.match(refusal({ ...backend, prefill: { connect: { database: "paris", user: "paris", auto: true } } }), /takes no prefill\.connect\.user/);
   });
 
   it("refuses what is not an object or not version 1", () => {
