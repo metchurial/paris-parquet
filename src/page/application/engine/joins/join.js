@@ -2,7 +2,7 @@
 // temp tables), listed on the left and put back on screen from there; and the key-first join below, which
 // tests/integration/check-joins.mjs and tests/browser/files/key-join.mjs reach as window.PARIS.joinKernel.
 
-import { adoptDataset } from "../../../bootstrap/main.js";
+import { adoptDataset, placeMsgs, updateButtons } from "../../../bootstrap/main.js";
 import { BitRank, FactorizedJoin, KeyRows, packBuckets, transferPays } from "../../../domain/join/index.js";
 import { sqlLineageOf } from "../../../domain/sql/index.js";
 import { rowsReader } from "../../../domain/values/index.js";
@@ -162,8 +162,11 @@ function adoptDerived(dataset, table, description) {
   renderQueryColumns();
   renderQuery();
   renderMeta();
+  /* the query builder opens with it, as with a file (unless the person shut it), and the messages sit in it */
+  updateButtons();
   $("fileline").innerHTML = "<b>" + esc(description) + "</b> &middot; " +
     num(table.rowsLoaded) + " rows x " + num(table.cols.length) + " cols";
+  placeMsgs(false);
   tableChanged();                    /* the SQL view takes it too */
 }
 
