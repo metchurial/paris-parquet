@@ -31,6 +31,7 @@ describe("slots", () => {
     assert.equal(slotOf(Slot.SYSTEM_TABLES).open({ id: 1 }, "paris_system", "principals"), null);
     assert.equal(slotOf(Slot.SYSTEM_TABLES).gate("SELECT 1"), null);
     assert.equal(slotOf(Slot.SYSTEM_TABLES).locked({ id: 1 }, "paris_system"), false);
+    assert.equal(slotOf(Slot.BROWSER_STORE).workspace(), null);
   });
 
   it("open no page of a feature and show no link, card or mark to one while none fills them", async () => {

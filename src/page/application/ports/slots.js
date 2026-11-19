@@ -58,6 +58,11 @@ export const Slot = Object.freeze({
    * statement over them to run, and whether a schema of a connected database is locked to the person signed in.
    */
   SYSTEM_TABLES: "system-tables",
+  /**
+   * Where a page with no backend keeps its workspace in this browser: a store with the workspace client's members
+   * (infrastructure/workspace), so its SQL, its tables and its files come back after a reload; null keeps nothing.
+   */
+  BROWSER_STORE: "browser-store",
 });
 
 /** Every slot's name, in declaration order. */
@@ -105,6 +110,7 @@ const SLOT_ABSENT = Object.freeze({
   [Slot.MONITOR_PAGES]: Object.freeze({ card: () => null }),
   [Slot.DATA_QUALITY]: Object.freeze({ available: () => false, icon: () => "" }),
   [Slot.SYSTEM_TABLES]: Object.freeze({ open: () => null, gate: () => null, locked: () => false }),
+  [Slot.BROWSER_STORE]: Object.freeze({ workspace: () => null }),
 });
 
 /**
