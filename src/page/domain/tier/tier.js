@@ -42,6 +42,8 @@ export const Feature = Object.freeze({
   OBJECT_STORAGE: "object-storage",
   /** The audit log, and an administrator's reads of the system tables. */
   AUDIT: "audit",
+  /** What a page with no backend keeps in this browser, so that a reload finds it: its SQL, its tables and its files. */
+  BROWSER_STORE: "browser-store",
 });
 
 /** Every feature's wire name, in declaration order. */
