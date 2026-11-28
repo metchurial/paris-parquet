@@ -5,21 +5,13 @@ footers, decoding pages, folding and ranking never hold the page's thread; the h
 the answer it asks for, and keep them in step with what it renders.
 
 ```jsx
-import { createEngine, s3, sts } from "paris-parquet";
-import { ParisProvider, useParquet, useQuery } from "paris-parquet/react";
+import { s3, sts } from "paris-parquet";
+import { useParquet } from "paris-parquet/react";
 
-const engine = createEngine();                         // one per app: a Worker, a 512 MB budget per query
-
-export function App() {
-  return <ParisProvider engine={engine}><Orders /></ParisProvider>;
-}
+const sales = s3({ bucket: "sales", region: "eu-west-1", auth: sts(getCredentials) });   // made once, not per render
 
 function Orders() {
-  const store = useMemo(() => s3({ bucket: "sales", region: "eu-west-1", auth: sts(getCredentials) }), []);
-  const orders = useParquet(store, "orders/", { as: "orders" });          // every parquet file under orders/
-  const q = useQuery("SELECT status, count(*) AS n FROM orders GROUP BY status ORDER BY n DESC", {
-    enabled: orders.status === "ready",
-  });
+  const q = useParquet(sales, "orders/", "SELECT status, count(*) AS n FROM orders GROUP BY status ORDER BY n DESC");
   if (q.status === "refused") return <p>Not answered: {q.refused.construct}. {q.refused.why}</p>;
   if (q.status === "error") return <p role="alert">{q.error.message}</p>;
   if (!q.data) return <p>Reading the footers…</p>;
@@ -27,16 +19,31 @@ function Orders() {
 }
 ```
 
+The table and its query in one hook. For SQL over several tables, open each with `useParquet(store, path)` and run
+`useQuery(sql)`, which sees every open table:
+
+```jsx
+const orders = useParquet(sales, "orders/");
+const customers = useParquet(sales, "customers.parquet");
+const q = useQuery("SELECT c.country, count(*) FROM orders o JOIN customers c USING (customer_id) GROUP BY 1", {
+  enabled: orders.status === "ready" && customers.status === "ready",
+});
+```
+
+The hooks need no provider: without one they share one engine for the page (a Worker, a 512 MB budget per query).
+`<ParisProvider engine={createEngine({ budget, worker })}>` gives a tree an engine of its own.
+
 ## The hooks
 
 | hook | returns | what it does |
 |---|---|---|
-| `useParquet(store, path, { as, enabled })` | `{ status, table, error }` | Opens one object, or every readable object under a prefix ending in `/` (Hive partitions become columns), by its footers. Shared by every component that asks for the same store, path and name; closed when the last unmounts. |
+| `useParquet(store, path, { as, enabled })` | `{ status, table, error }` | Opens one object, or every readable object under a prefix ending in `/` (Hive partitions become columns), by its footers. SQL reads it by its last name without the extension (`orders/`, `orders.parquet`: `orders`), or by `as`. Shared by every component that asks for the same store, path and name; closed when the last unmounts. |
+| `useParquet(store, path, sql, opts)` | `useQuery`'s state, with `table` | The table and a query over it: the query runs once the table is open and again when the text changes. `status` is the table's until it is open, then the query's. |
 | `useQuery(sql, { enabled, limit, keepPrevious })` | `{ status, data, report, refused, error, isStale, refetch, cancel }` | Runs PostgreSQL's SQL over the open tables when the text or `enabled` changes. The run before is cancelled in the engine, not only ignored. The last answer stays, `isStale`, until the next arrives. |
 | `useDiagnostics(sql, { debounceMs })` | `{ diagnostics, error }` | What the SQL front end says of the text once the typing pauses (150 ms), read against the open tables: an unknown column with the name it probably meant, a statement that ends too early. |
 | `useTables()` | the open tables | Every table open or opening, with its rows, row groups, files, size and columns. |
 | `useStoreList(store, prefix, { deep, limit })` | `{ status, entries, prefixes, hasMore, more }` | A store's listing a level of `/` at a time, the next page on demand. |
-| `useEngine()` | the engine | The engine `ParisProvider` gives, for what the hooks do not cover (`engine.query`, `engine.list`). |
+| `useEngine()` | the engine | The engine `ParisProvider` gives, or the page's own, for what the hooks do not cover (`engine.query`, `engine.list`). |
 
 `status` is `idle` until there is something to do, then `loading`, then `ready` (a table), `success` (a query),
 `refused` or `error`. A query is **refused** when the engine will not answer it as PostgreSQL would (`refused.construct`,

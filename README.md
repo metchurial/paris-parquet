@@ -12,19 +12,21 @@ Cloud Storage, any HTTPS server that answers range requests, or files picked fro
 ## In React
 
 ```jsx
-import { createEngine, s3, sts } from "paris-parquet";
-import { ParisProvider, useParquet, useQuery } from "paris-parquet/react";
+import { s3, sts } from "paris-parquet";
+import { useParquet } from "paris-parquet/react";
 
-const engine = createEngine();   // the engine in its own Worker
+const sales = s3({ bucket: "sales", region: "eu-west-1", auth: sts(getCredentials) });
 
-function Orders({ store }) {
-  const orders = useParquet(store, "orders/", { as: "orders" });
-  const q = useQuery("SELECT status, count(*) AS n FROM orders GROUP BY status", { enabled: orders.status === "ready" });
-  return q.data ? <Table columns={q.data.columns} rows={q.data.rows} /> : <p>{q.status}</p>;
+function Orders() {
+  const { data, error } = useParquet(sales, "orders/", "SELECT status, count(*) AS n FROM orders GROUP BY status");
+  if (error) return <p>{error.message}</p>;
+  return data ? <Table columns={data.columns} rows={data.rows} /> : <p>Reading…</p>;
 }
-
-<ParisProvider engine={engine}><Orders store={s3({ bucket: "sales", region: "eu-west-1", auth: sts(getCredentials) })} /></ParisProvider>
 ```
+
+`orders/` is every Parquet file under that prefix, read as one table, `orders`. The engine runs in its own Worker; one
+engine serves the page unless a `<ParisProvider engine={createEngine({ budget })}>` gives another. For SQL over
+several tables, open each with `useParquet` and ask `useQuery`.
 
 Two small apps show it whole: [examples/local](examples/local) (files picked on the computer) and
 [examples/minio](examples/minio) (a MinIO bucket, each request signed by the app's server).

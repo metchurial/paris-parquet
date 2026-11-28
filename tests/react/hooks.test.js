@@ -1,5 +1,6 @@
 // The hooks under React (happy-dom, @testing-library/react), the engine on this thread over a range server: a table's
-// lifetime follows its components (StrictMode opens it once), a query follows its text (the one before is cancelled,
+// lifetime follows its components (StrictMode opens it once), a table and its SQL in one hook, no provider needed, a
+// query follows its text (the one before is cancelled,
 // and the last answer stays, stale, until the next), refused and failed apart, diagnostics once the typing pauses.
 import assert from "node:assert/strict";
 import path from "node:path";
@@ -60,6 +61,38 @@ describe("useParquet", () => {
     unmount();
     await act(async () => {});
     assert.equal(engine.table(store, "customers.parquet").getSnapshot().status, "idle", "closed once nothing holds it");
+  });
+
+  it("given SQL, opens the table and answers the query over it, in one state", async () => {
+    const store = https({ base: server.url });
+    const seen = [];
+    const { result, rerender } = renderHook(({ sql }) => {
+      const s = useParquet(store, "orders.parquet", sql);
+      seen.push(s.status);
+      return s;
+    }, { wrapper: tree(createEngine({ worker: false }), true), initialProps: { sql: "SELECT count(*) AS n FROM orders" } });
+    await waitFor(() => assert.equal(result.current.status, "success"));
+    assert.equal(result.current.data.rows[0].n, 600);
+    assert.equal(result.current.table.name, "orders");
+    assert.deepEqual([...new Set(seen)], ["idle", "loading", "success"], "loading while the table opens and while the query runs");
+    rerender({ sql: "SELECT count(*) AS n FROM orders WHERE status = 'pending'" });
+    await waitFor(() => assert.equal(result.current.data.rows[0].n, 107));
+    rerender({ sql: "SELECT * FROM no_such_table" });
+    await waitFor(() => assert.equal(result.current.status, "refused"));
+    assert.equal(result.current.error, null, "refused, not failed");
+  });
+
+  it("needs no ParisProvider: without one, the hooks share one engine", async () => {
+    const store = https({ base: server.url });
+    const { result } = renderHook(() => ({
+      t: useParquet(store, "customers.parquet"),
+      q: useParquet(store, "products.parquet", "SELECT count(*) AS n FROM products"),
+    }));
+    await waitFor(() => assert.equal(result.current.q.status, "success"));
+    assert.equal(result.current.q.data.rows[0].n, 12);
+    const both = renderHook(() => useQuery("SELECT (SELECT count(*) FROM customers) + (SELECT count(*) FROM products) AS n"));
+    await waitFor(() => assert.equal(both.result.current.status, "success"));
+    assert.equal(both.result.current.data.rows[0].n, 52, "a hook elsewhere in the page sees both tables");
   });
 
   it("is idle while there is no store yet", () => {
