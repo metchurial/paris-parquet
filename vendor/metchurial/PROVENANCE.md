@@ -39,6 +39,6 @@ model. The licence requires the notices to travel with every copy: `index.html` 
 To update: in metchurial-js run `node build/bundle.mjs --dialects postgres`, copy
 `dist/{metchurial-postgres.js,metchurial-client.js,metchurial.d.ts,manifest.json,THIRD_PARTY_NOTICES.txt}` and
 `LICENSE-BUNDLE.md` here, update the commit and hashes above, and run `npm run build`. A change of `MODEL_VERSION` is
-read by `src/page/infrastructure/sql-frontend/dialect.js`, `src/page/application/engine/expressions/expr.js` and
-`src/page/application/engine/executor/exec.js`: a field the engine does not run is refused there by name (`rxUnrun`,
+read by `src/infrastructure/sql-frontend/dialect.js`, `src/application/engine/expressions/expr.js` and
+`src/application/engine/executor/exec.js`: a field the engine does not run is refused there by name (`rxUnrun`,
 `bindCall`), never ignored.

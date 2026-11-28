@@ -1,13 +1,13 @@
 // The replay harness of the SQL box's suggestions (docs/corpus-intelligence.md §6.7, §6.8): every slot a person
 // filled, in time order, the ranking computed from earlier events only, and hit@1 / hit@3 per kind of slot, adding
-// one tier or level at a time. The ranking is the page's own (src/page/domain/assist: roles, value index, slotRank),
+// one tier or level at a time. The ranking is the page's own (src/domain/assist: roles, value index, slotRank),
 // so what it measures is what the page does.
 //
 // The events are the log's shape (who, team, when, and per query the slots it filled: its table, the columns it
 // filtered with their operators and values, its GROUP BY, its JOIN): a synthetic corpus for CI (`syntheticCorpus`,
 // deterministic), or an export of the real log in the same shape.
 
-import { columnRole, operatorOrder, rankByRole, SLOT_FACTORS, SLOT_LEVELS, slotRank } from "../../src/page/domain/assist/index.js";
+import { columnRole, operatorOrder, rankByRole, SLOT_FACTORS, SLOT_LEVELS, slotRank } from "../../src/domain/assist/index.js";
 
 /** A small deterministic generator (mulberry32). */
 function rng(seed) {

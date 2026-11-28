@@ -8,8 +8,8 @@
  * Nothing here knows the engine: run.mjs hands it `runScript`'s output.
  */
 
-import { valueText } from "../../src/page/application/engine/expressions/core.js";
-import { arrayShape } from "../../src/page/domain/values/index.js";
+import { valueText } from "../../src/application/engine/expressions/core.js";
+import { arrayShape } from "../../src/domain/values/index.js";
 import { evaluateFrontend, frontendText } from "../../tools/build/library-facts.mjs";
 
 // front-end in node

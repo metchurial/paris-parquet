@@ -6,9 +6,7 @@
       "src/**/*.mjs",
       "tests/**/*.js",
       "tests/**/*.mjs",
-      "tools/**/*.mjs",
-      "deploy/**/*.mjs",
-      "!src/page/*.html"
+      "tools/**/*.mjs"
     ]
   },
   "formatter": {
@@ -36,8 +34,7 @@
   "overrides": [
     {
       "includes": [
-        "src/page/**",
-        "!src/page/vendor/**"
+        "src/**"
       ],
       "linter": {
         "rules": {
@@ -49,7 +46,7 @@
     },
     {
       "includes": [
-        "src/page/infrastructure/trace/**"
+        "src/infrastructure/trace/**"
       ],
       "linter": {
         "rules": {

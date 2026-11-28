@@ -2,7 +2,7 @@
 /**
  * The codec kernels against the JavaScript decoders and encoders (P7, decision 8): each decoder and encoder at page sizes
  * (64 KB to 1 MB) and over a whole column chunk (sixteen 512 KB pages), then small pages, which decide the routing
- * thresholds in src/page/infrastructure/kernels/codecs.js. The kernel columns are what the page pays: copying the bytes
+ * thresholds in src/infrastructure/kernels/codecs.js. The kernel columns are what the page pays: copying the bytes
  * into the arena, running, and copying the result out into a new Uint8Array.
  *
  * Brotli has no JS decoder: its comparison is DecompressionStream("brotli") (native code; Node and Safari have it,
@@ -19,9 +19,9 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
-import { CODEC_ENCODE_MIN_BYTES, CODEC_KERNEL_MIN_BYTES, codecCompressKernel, codecDecompressKernel, KERNEL_CLANG, KERNELS, kernelArena, kernelsBudget } from "../../../src/page/infrastructure/kernels/index.js";
-import { inflate, lz4BlockDecompress, lz4HadoopDecompress, snappyDecompress, zstdDecompress } from "../../../src/page/infrastructure/parquet/codecs.js";
-import { encLz4Raw, encSnappy } from "../../../src/page/infrastructure/parquet/codecs-encode.js";
+import { CODEC_ENCODE_MIN_BYTES, CODEC_KERNEL_MIN_BYTES, codecCompressKernel, codecDecompressKernel, KERNEL_CLANG, KERNELS, kernelArena, kernelsBudget } from "../../../src/infrastructure/kernels/index.js";
+import { inflate, lz4BlockDecompress, lz4HadoopDecompress, snappyDecompress, zstdDecompress } from "../../../src/infrastructure/parquet/codecs.js";
+import { encLz4Raw, encSnappy } from "../../../src/infrastructure/parquet/codecs-encode.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);

@@ -17,9 +17,9 @@
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { newSession, runScript } from "../../src/page/application/engine/scripts/script.js";
-import { expandExampleLines } from "../../src/page/application/examples/commands.js";
-import { readDataset } from "../../src/page/infrastructure/sources/dataset.js";
+import { newSession, runScript } from "../../src/application/engine/scripts/script.js";
+import { expandExampleLines } from "../../src/application/examples/commands.js";
+import { readDataset } from "../../src/infrastructure/sources/dataset.js";
 import { compareResult, loadMetchurial, normalizeSql, orderDependentLimit, orderDependentRows, orderMode, parseGolden, pct, selectAliases, splitSqlRanges, statementFeatures, wilson } from "./lib.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));

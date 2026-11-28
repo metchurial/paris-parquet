@@ -1,0 +1,43 @@
+{
+  "name": "paris-parquet",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Parquet, CSV, Iceberg and PostgreSQL queried in PostgreSQL's SQL, in the browser and in Node, with the paris-kernels WebAssembly kernels: the engine paris-parquet-ui shows, and React hooks over it.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/metchurial/paris-parquet.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./domain/*": "./src/domain/*",
+    "./application/*": "./src/application/*",
+    "./infrastructure/*": "./src/infrastructure/*",
+    "./bootstrap/*": "./src/bootstrap/*",
+    "./node": "./src/node/index.mjs"
+  },
+  "files": [
+    "src/",
+    "vendor/metchurial/metchurial-postgres.js",
+    "vendor/metchurial/LICENSE-BUNDLE.md",
+    "vendor/metchurial/THIRD_PARTY_NOTICES.txt",
+    "vendor/paris-kernels/"
+  ],
+  "scripts": {
+    "build:kernels": "node tools/build/kernels.mjs",
+    "check:kernels": "node tools/build/kernels.mjs --check",
+    "bench:kernels": "node tests/bench/kernels/rle-hybrid.mjs && node tests/bench/kernels/codecs.mjs && node tests/bench/kernels/pages.mjs && node tests/bench/kernels/predicates.mjs",
+    "lint": "biome check src/ tests/ tools/ && node tools/build/check-comments.mjs",
+    "lint:fix": "biome check --write src/ tests/ tools/ && node tools/build/check-comments.mjs --fix",
+    "test": "node tests/run.mjs",
+    "test:conformance": "node tests/conformance/run.mjs --set all"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.13",
+    "acorn": "^8.18.0"
+  }
+}

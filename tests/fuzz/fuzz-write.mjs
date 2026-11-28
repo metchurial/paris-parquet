@@ -8,9 +8,9 @@
  * The seed is fixed and printed with any failure, so a case can be replayed.
  */
 
-import { pwEncode } from "../../src/page/infrastructure/parquet/write.js";
-import { loadMore } from "../../src/page/infrastructure/sources/columns.js";
-import { newTable, readDataset } from "../../src/page/infrastructure/sources/dataset.js";
+import { pwEncode } from "../../src/infrastructure/parquet/write.js";
+import { loadMore } from "../../src/infrastructure/sources/columns.js";
+import { newTable, readDataset } from "../../src/infrastructure/sources/dataset.js";
 
 const iterations = +(process.argv[2] || 300);
 let seed = 0x5eed1234;

@@ -241,7 +241,7 @@ the bucket holding the place it wants, with each bucket's least and greatest wor
   without a dictionary compares its first four bytes as one, then its bytes on a tie.
 
 The builder's streamed percentiles (groups too large to keep) count over the same double words in
-`src/page/domain/statistics/radix.js`.
+`src/domain/statistics/radix.js`.
 
 ## 8. Fallback
 

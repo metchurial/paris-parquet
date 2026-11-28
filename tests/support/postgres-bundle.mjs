@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const POSTGRES_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "src", "page", "infrastructure", "postgres");
+export const POSTGRES_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "src", "infrastructure", "postgres");
 
 /* the same patterns as tools/build/compose.mjs, plus the index's re-export lines */
 const IMPORT_RE = /^import\s*\{[^}]*\}\s*from\s*"(?:\.\.?\/)+(?:[\w-]+\/)*[\w-]+\.js";\n?/gm;

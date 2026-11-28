@@ -77,7 +77,7 @@ function interval(months, days, micros) {
 
 /**
  * The value at row `i` of a batch column, as psql's text, or null for NULL. Floats come back as numbers.
- * @param {import("../../src/page/infrastructure/postgres/batch.js").PgColumn} col
+ * @param {import("../../src/infrastructure/postgres/batch.js").PgColumn} col
  * @param {number} i
  * @returns {string | number | null}
  */

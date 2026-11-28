@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The other side of the Avro interop test (tests/unit/page/infrastructure/avro/interop.test.js).
+"""The other side of the Avro interop test (tests/unit/infrastructure/avro/interop.test.js).
 
     python3 tests/support/avro-interop.py generate <dir>   Iceberg tables written by PyIceberg, PyIceberg's reading of
                                                            their manifests, and files fastavro writes

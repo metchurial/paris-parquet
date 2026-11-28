@@ -1,5 +1,5 @@
 -- PostgreSQL's pattern matches beyond LIKE: the regular expression operators ~ ~* !~ !~* and SIMILAR TO,
--- which the engine reads as PostgreSQL does and runs as JavaScript's RegExp (src/page/application/engine/expressions/
+-- which the engine reads as PostgreSQL does and runs as JavaScript's RegExp (src/application/engine/expressions/
 -- regex.js). Each line is one behaviour: an ARE's own escapes and classes, case folding one character at a time, a
 -- newline that `.` matches, the word boundaries, the directors and embedded options, SIMILAR TO's translation and its
 -- escape, the errors PostgreSQL raises, and a construct the engine refuses by name ([[:punct:]]).

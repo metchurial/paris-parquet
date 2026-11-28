@@ -1,5 +1,5 @@
 -- The page's TPC-DS example in PostgreSQL: the tables @paris::examples::tpc-ds::generate makes (the page's seeded
--- generator, src/page/application/examples/tpcds.js), as temporary tables, then the 99 queries query-N writes. The runner expands the
+-- generator, src/application/examples/tpcds.js), as temporary tables, then the 99 queries query-N writes. The runner expands the
 -- commands as the SQL box does; the answers are PostgreSQL 18.6's own, recorded by: node tools/generators/examples-tpcds-pg.mjs --record
 -- @paris::examples::tpc-ds::generate
 -- @paris::examples::tpc-ds::query-1

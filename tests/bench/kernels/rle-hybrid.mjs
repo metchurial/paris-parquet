@@ -14,8 +14,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { KERNEL_CLANG, KERNELS, kernelArena, kernelsBudget, rleHybridKernel, rleKernelPays } from "../../../src/page/infrastructure/kernels/index.js";
-import { rleHybridJs } from "../../../src/page/infrastructure/parquet/encoding.js";
+import { KERNEL_CLANG, KERNELS, kernelArena, kernelsBudget, rleHybridKernel, rleKernelPays } from "../../../src/infrastructure/kernels/index.js";
+import { rleHybridJs } from "../../../src/infrastructure/parquet/encoding.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);

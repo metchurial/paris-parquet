@@ -1,12 +1,12 @@
 /**
  * The contract of a BlobStore adapter (application/ports/blob-store.js) against the in-memory store of its dialect
  * (fake-object-store.mjs): puts, heads, ranged reads, a refused overwrite, listings, large puts, retries and signed
- * URLs renewed after a 403. tests/unit/page/infrastructure/blob-store/blob-store.test.js runs it on S3's adapter; an
+ * URLs renewed after a 403. tests/unit/infrastructure/blob-store/blob-store.test.js runs it on S3's adapter; an
  * extension that registers a store of another kind (registerBlobStore) runs it on its own.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { BlobStoreError } from "../../src/page/application/ports/index.js";
+import { BlobStoreError } from "../../src/application/ports/index.js";
 import { fakeObjectStore } from "./fake-object-store.mjs";
 
 const bytes = (n, seed = 1) => Uint8Array.from({ length: n }, (_, i) => (i * 31 + seed) & 255);
@@ -22,7 +22,7 @@ const noSleep = { sleep: async () => {} };
  * Describes the adapter suite for one dialect.
  *
  * @param {string} dialect the in-memory store's dialect: "s3" or "azure"
- * @param {(options: object) => import("../../src/page/application/ports/blob-store.js").BlobStore} adapter the adapter's factory
+ * @param {(options: object) => import("../../src/application/ports/blob-store.js").BlobStore} adapter the adapter's factory
  */
 export function describeBlobStore(dialect, adapter) {
   const make = (fake, extra = {}) => adapter({ sign: fake.sign, http: { fetch: fake.fetch, ...noSleep }, ...extra });

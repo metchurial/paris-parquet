@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The other side of the Iceberg interop tests (tests/unit/page/infrastructure/iceberg/interop.test.js, tests/live/blob/iceberg.test.js,
+"""The other side of the Iceberg interop tests (tests/unit/infrastructure/iceberg/interop.test.js, tests/live/blob/iceberg.test.js,
 tests/browser/lake/iceberg.mjs).
 
     python3 -I tests/support/iceberg-interop.py generate <dir> [<warehouse>]
-    python3 -I tests/support/iceberg-interop.py fixtures tests/unit/page/infrastructure/iceberg/fixtures
+    python3 -I tests/support/iceberg-interop.py fixtures tests/unit/infrastructure/iceberg/fixtures
 
 Builds tables with PyIceberg (SqlCatalog over sqlite in <dir>, data in <warehouse>, by default the folder
 <dir>/warehouse; an s3://bucket/prefix warehouse writes to MinIO through pyarrow's S3, configured by PARIS_S3_URL and
