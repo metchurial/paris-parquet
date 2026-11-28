@@ -2,10 +2,26 @@
 // the same one, queries and their cancelling, diagnostics, listings. Each table is a small store of its own state
 // (subscribe, getSnapshot) for React's useSyncExternalStore, or anything else that watches.
 
-import { resultData } from "./values.js";
-import { localTransport, workerTransport } from "./worker/transport.js";
+import { resultData } from "./result.js";
+import { storeOut, workerTransport } from "./worker/transport.js";
 
 const IDLE = Object.freeze({ status: "idle", table: null, error: null });
+
+/* the engine on this thread, imported on its first call: a page that runs it in a Worker never loads it */
+function lazyLocal(o) {
+  let local = null;
+  const ready = () => (local ??= import("./worker/local.js").then((m) => m.localTransport({ budget: o.budget, lib: o.lib })));
+  const registered = new Map();
+  return {
+    call: async (method, args) => (await ready()).call(method, args),
+    register: (store) => {
+      registered.set(store.id, store);
+      ready().then((t) => t.register(store));
+      return storeOut(store);
+    },
+    terminate: () => {},
+  };
+}
 
 /**
  * @param {{ worker?: boolean | Worker, budget?: number, lib?: any }} [o] `worker`: true (the default where there are
@@ -14,7 +30,7 @@ const IDLE = Object.freeze({ status: "idle", table: null, error: null });
  */
 export function createEngine(o = {}) {
   const useWorker = o.worker ?? typeof Worker !== "undefined";
-  const transport = useWorker ? workerTransport({ budget: o.budget, worker: typeof useWorker === "object" ? useWorker : undefined }) : localTransport({ budget: o.budget, lib: o.lib });
+  const transport = useWorker ? workerTransport({ budget: o.budget, worker: typeof useWorker === "object" ? useWorker : undefined }) : lazyLocal(o);
   const entries = new Map(); // key -> table entry
   const named = new Map(); // table name -> key of the entry holding it
   const tableWatchers = new Set();
@@ -55,13 +71,19 @@ export function createEngine(o = {}) {
   function open(e) {
     const holder = named.get(e.as);
     if (holder && holder !== e.key) {
-      e.set({ status: "error", table: null, error: new Error(`a table named ${e.as} is already open from another store or path; give this one another name (as)`) });
-      return;
+      const h = entries.get(holder);
+      /* a name held by a table nothing holds any more (released in this same render, its close a microtask away)
+         passes to the new one: an app that makes its store again (a new files() for more files) keeps its names */
+      if (h && h.refs === 0) close(h);
+      else {
+        e.set({ status: "error", table: null, error: new Error(`a table named ${e.as} is already open from another store or path; give this one another name (as)`) });
+        return;
+      }
     }
     named.set(e.as, e.key);
     e.set({ status: "loading", table: null, error: null });
     const desc = transport.register(e.store);
-    const opening = transport.call("open", { as: e.as, store: desc, path: e.path }).then(
+    const opening = transport.call("open", { as: e.as, store: desc, path: e.path, owner: e.key }).then(
       (table) => {
         if (e.opening !== opening) return;
         e.opening = null;
@@ -90,7 +112,9 @@ export function createEngine(o = {}) {
 
   function close(e) {
     if (named.get(e.as) === e.key) named.delete(e.as);
-    transport.call("close", { as: e.as }).catch(() => {});
+    /* a table still opening is dropped as it arrives; the engine closes a name only for the entry that opened it */
+    e.opening = null;
+    transport.call("close", { as: e.as, owner: e.key }).catch(() => {});
     e.set(IDLE);
   }
 

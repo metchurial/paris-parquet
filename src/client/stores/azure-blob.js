@@ -2,7 +2,7 @@
 // Entra ID bearer token, the app's own presigner or broker, or nothing for a public container. Azurite works the same
 // with its endpoint (http://127.0.0.1:10000/devstoreaccount1).
 
-import { sasSigner } from "../../infrastructure/sources/index.js";
+import { sasSigner } from "../../infrastructure/sources/store-source.js";
 import { checkRead, keyPath, makeStore, signed, unsupported } from "./store.js";
 
 /* the REST version a bearer token is accepted from; a SAS names its own */

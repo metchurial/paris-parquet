@@ -1,0 +1,16 @@
+:root { font-family: system-ui, sans-serif; color: #1d232a; background: #f6f7f9; }
+main { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+h2 { font-size: 1rem; margin: 0 0 .5rem; }
+.lede, .muted { color: #5b6672; }
+.muted { font-size: .875rem; font-weight: normal; }
+.drop { border: 2px dashed #b9c2cc; border-radius: 10px; padding: 1.5rem; text-align: center; background: #fff; margin: 1rem 0; }
+.drop.over { border-color: #0b5cad; background: #eef5fd; }
+.button { display: inline-block; margin: 0 .35rem; padding: .35rem .8rem; border: 1px solid #b9c2cc; border-radius: 6px; background: #fff; cursor: pointer; }
+.tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .75rem; }
+.card { background: #fff; border: 1px solid #dde2e8; border-radius: 8px; padding: .75rem 1rem; margin: 0 0 1rem; }
+textarea { width: 100%; box-sizing: border-box; font: .9rem ui-monospace, monospace; padding: .5rem; }
+button { font: inherit; padding: .3rem .7rem; margin-top: .5rem; border: 1px solid #b9c2cc; border-radius: 6px; background: #fff; cursor: pointer; }
+.refused { background: #fff4e5; padding: .5rem .75rem; border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; margin-top: .75rem; font-size: .9rem; }
+th, td { text-align: left; padding: .25rem .5rem; border-bottom: 1px solid #eef1f4; font-variant-numeric: tabular-nums; }

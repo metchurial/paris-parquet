@@ -1,0 +1,10 @@
+# MinIO for the example, on loopback only, with CORS open to the example's dev and preview origins. The keys are
+# test-only, for a local emulator: the app's server (server.mjs) holds them, the browser never does.
+services:
+  minio:
+    image: bitnamilegacy/minio@sha256:451fe6858cb770cc9d0e77ba811ce287420f781c7c1b806a386f6896471a349c
+    ports: ["127.0.0.1:9000:9000"]
+    environment:
+      MINIO_ROOT_USER: parisdev
+      MINIO_ROOT_PASSWORD: parisdev-secret-not-real
+      MINIO_API_CORS_ALLOW_ORIGIN: http://localhost:5175,http://localhost:4175

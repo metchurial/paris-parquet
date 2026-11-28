@@ -1,6 +1,6 @@
 // A result as it leaves the engine: column by column, every value something postMessage carries and React can show
 // (numbers and booleans as they are, BigInt as BigInt, decimals as their exact text, dates as YYYY-MM-DD, timestamps
-// as ISO 8601, bytes as hex), and as it is read here: rows made only when asked for, one object per row.
+// as ISO 8601, bytes as hex). The page reads it with result.js.
 
 import { typeText } from "../application/engine/expressions/index.js";
 import { rowsReader } from "../domain/values/index.js";
@@ -32,31 +32,4 @@ export function columnsOut(result, limit) {
     return { name: c.name, type: typeText(c.type), values };
   });
   return { columns, numRows: n, truncated: result.n > n };
-}
-
-/**
- * A result to read: its columns' names and types, `column(name)` for one column's values, and `rows`, an array of
- * one object per row, made the first time it is read.
- * @param {ReturnType<typeof columnsOut>} out
- */
-export function resultData(out) {
-  let rows = null;
-  const byName = new Map(out.columns.map((c) => [c.name, c]));
-  return {
-    columns: out.columns.map((c) => ({ name: c.name, type: c.type })),
-    numRows: out.numRows,
-    truncated: out.truncated,
-    /** @param {string} name */
-    column: (name) => byName.get(name)?.values ?? null,
-    get rows() {
-      if (rows) return rows;
-      rows = new Array(out.numRows);
-      for (let i = 0; i < out.numRows; i++) {
-        const row = {};
-        for (const c of out.columns) row[c.name] = c.values[i];
-        rows[i] = row;
-      }
-      return rows;
-    },
-  };
 }

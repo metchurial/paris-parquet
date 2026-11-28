@@ -6,8 +6,12 @@ import { StoreError } from "../errors.js";
 
 let next = 0;
 
-/** A key's path in a URL: each segment encoded, the slashes kept. @param {string} key */
-export const keyPath = (key) => String(key).split("/").map(encodeURIComponent).join("/");
+/**
+ * A key's path in a URL: each segment encoded, the slashes kept, and the characters a path segment may hold as they
+ * are (= : @ ,), so a Hive partition's year=2024/ reaches a server that does not decode %3D as itself.
+ * @param {string} key
+ */
+export const keyPath = (key) => String(key).split("/").map((seg) => encodeURIComponent(seg).replace(/%3D/g, "=").replace(/%3A/g, ":").replace(/%40/g, "@").replace(/%2C/g, ",")).join("/");
 
 /**
  * @param {{ kind: string, name: string, sign?: (request: any) => Promise<any>, blobs?: Map<string, Blob>, keys?: string[], where: string }} o

@@ -2,7 +2,7 @@
 // app presigns, temporary keys signed here (SigV4), the app's broker, or nothing for a public bucket. AWS is addressed
 // virtual-hosted (bucket.s3.<region>.amazonaws.com); another endpoint path style, unless `pathStyle: false`.
 
-import { s3BucketBase } from "../../infrastructure/sources/index.js";
+import { s3BucketBase } from "../../infrastructure/sources/store-source.js";
 import { presignV4 } from "../auth/sigv4.js";
 import { checkRead, keyPath, makeStore, signed, unsupported } from "./store.js";
 

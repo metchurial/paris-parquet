@@ -12,6 +12,10 @@ describe("S3", () => {
     assert.equal(list.origin + list.pathname, "http://127.0.0.1:9000/sales/");
     assert.deepEqual([list.searchParams.get("list-type"), list.searchParams.get("prefix"), list.searchParams.get("delimiter"), list.searchParams.get("max-keys")], ["2", "orders/", "/", "10"]);
   });
+  it("keeps a Hive partition's = in the path, and encodes what a path must not hold", async () => {
+    const store = s3({ bucket: "b", endpoint: "http://127.0.0.1:9000", auth: anonymous() });
+    assert.equal((await store.sign({ op: "read", key: "events/year=2024/a b#c?.parquet" })).url, "http://127.0.0.1:9000/b/events/year=2024/a%20b%23c%3F.parquet");
+  });
   it("signs with temporary keys: a SigV4 URL that expires before the keys do", async () => {
     const store = s3({ bucket: "b", region: "us-east-1", auth: sts(async () => ({ accessKeyId: "AK", secretAccessKey: "SK", sessionToken: "T", expiresAt: Date.now() + 120_000 })) });
     const s = await store.sign({ op: "read", key: "k.parquet" });

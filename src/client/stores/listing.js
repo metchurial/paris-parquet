@@ -1,7 +1,7 @@
 // One level of a store's listing, as each store answers it: S3's ListObjectsV2 and Azure's List Blobs in XML (the
 // engine's parser), GCS's JSON API, and the keys a plain HTTPS store or a set of files was given.
 
-import { storeListPage } from "../../infrastructure/sources/index.js";
+import { storeListPage } from "../../infrastructure/sources/store-source.js";
 
 /**
  * @param {string} kind
