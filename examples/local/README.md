@@ -18,17 +18,14 @@ FROM events e JOIN customers c ON c.customer_id = e.customer_id
 GROUP BY e.month, c.country ORDER BY e.month, events DESC
 ```
 
-The whole integration is three steps:
+The whole integration is two steps:
 
 ```jsx
-// 1. one engine for the app
-<ParisProvider engine={createEngine()}>
-
-// 2. the picked files as a store: a file is a table, a folder (a path ending in /) is one table of its files
+// 1. the picked files as a store: a file is a table, a folder (a path ending in /) is one table of its files
 const store = useMemo(() => files(picked), [picked]);
 const orders = useParquet(store, "orders.parquet");
 const events = useParquet(store, "events/");
 
-// 3. SQL over the tables
+// 2. SQL over the open tables
 const result = useQuery("SELECT * FROM orders LIMIT 10");
 ```
