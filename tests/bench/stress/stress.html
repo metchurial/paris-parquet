@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>paris-parquet stress</title>
+<script type="module">
+  // One engine in its own Worker, as an app gets it by default. The runner (stress.mjs) opens tables and runs queries
+  // through window.bench and times each from here, so a time includes moving the answer back to the page.
+  import { createEngine, https } from "/src/client/index.js";
+  const budget = Number(new URLSearchParams(location.search).get("budget")) || undefined;
+  const engine = createEngine(budget ? { budget: budget * 1024 * 1024 } : {});
+  const held = [];
+  window.bench = {
+    /** Opens tables by their footers: { name: key } from the data server. */
+    async open(base, tables) {
+      const store = https({ base, keys: Object.values(tables) });
+      const t0 = performance.now();
+      const entries = Object.entries(tables).map(([as, key]) => engine.table(store, key, { as }));
+      for (const e of entries) held.push(e.acquire());
+      while (entries.some((e) => e.getSnapshot().status === "loading")) await new Promise((r) => setTimeout(r, 5));
+      const ms = performance.now() - t0;
+      const failed = entries.find((e) => e.getSnapshot().status === "error");
+      if (failed) throw new Error(failed.getSnapshot().error.message);
+      return { ms, tables: entries.map((e) => e.getSnapshot().table) };
+    },
+    async query(sql) {
+      const t0 = performance.now();
+      try {
+        const { data, report } = await engine.query(sql, { limit: 1000 });
+        const ms = performance.now() - t0;
+        const rows = data.rows.slice(0, 20).map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === "bigint" ? Number(v) : v])));
+        return {
+          ms,
+          engineMs: report.ms,
+          rows,
+          bytes: report.sources.reduce((n, s) => n + s.bytesFetched, 0),
+          requests: report.sources.reduce((n, s) => n + s.requests, 0),
+          groupsRead: report.steps.reduce((n, s) => n + (s.groupsRead ?? 0), 0),
+          groupsSkipped: report.steps.reduce((n, s) => n + (s.groupsSkipped ?? 0), 0),
+        };
+      } catch (e) {
+        return { ms: performance.now() - t0, error: `${e.name}: ${e.message}` };
+      }
+    },
+  };
+  window.ready = true;
+</script>

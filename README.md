@@ -34,6 +34,8 @@ The hooks, what a result holds and how long a table lives are in [docs/hooks.md]
 of signing it (presigned URLs and SAS, OAuth tokens, temporary keys signed with SigV4 in the browser, a broker) and the
 CORS each needs are in [docs/stores-and-auth.md](docs/stores-and-auth.md). Credentials stay on the page's thread: the
 engine's worker asks for one signed request at a time.
+How it holds up as a table grows to 100 M rows or 200 columns, joins included, and where it stops, is in
+[docs/performance.md](docs/performance.md).
 
 ## In Node
 
