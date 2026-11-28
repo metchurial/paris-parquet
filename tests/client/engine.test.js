@@ -74,6 +74,26 @@ describe("a table", () => {
     release();
   });
 
+  it("keeps its name when the app makes its store again, and closes only for the store that opened it", async () => {
+    const first = https({ base: server.url });
+    const a = engine.table(first, "events/year=2024/month=01/part-0.parquet", { as: "goods" });
+    const ra = a.acquire();
+    await ready(a);
+    /* the same render releases the table of the old store and takes the one of the new store under the same name */
+    const again = https({ base: server.url });
+    const b = engine.table(again, "events/year=2024/month=01/part-0.parquet", { as: "goods" });
+    ra();
+    const rb = b.acquire();
+    const s = await ready(b);
+    assert.equal(s.status, "ready", String(s.error));
+    await new Promise((r) => setTimeout(r, 0));
+    assert.equal(a.getSnapshot().status, "idle");
+    const { data } = await engine.query("SELECT count(*) AS n FROM goods");
+    assert.ok(data.rows[0].n > 0, "the new table answers: the old one's close did not close it");
+    rb();
+    await new Promise((r) => setTimeout(r, 0));
+  });
+
   it("is an error, not a crash, when the object is not there", async () => {
     const t = engine.table(store, "nothing.parquet");
     const release = t.acquire();

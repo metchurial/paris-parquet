@@ -27,7 +27,9 @@ function Orders({ store }) {
 <ParisProvider engine={engine}><Orders store={s3({ bucket: "sales", region: "eu-west-1", auth: sts(getCredentials) })} /></ParisProvider>
 ```
 
-A whole app, with a store picker, a listing, tables, diagnostics and results, is [examples/react-vite](examples/react-vite).
+Three apps show it whole: [examples/react-vite](examples/react-vite) (every store in one app, with a listing,
+diagnostics and results), [examples/local-files](examples/local-files) (files and folders from disk, nothing uploaded)
+and [examples/minio](examples/minio) (a MinIO bucket with temporary keys from its STS, or through a broker).
 The hooks, what a result holds and how long a table lives are in [docs/hooks.md](docs/hooks.md); each store, each way
 of signing it (presigned URLs and SAS, OAuth tokens, temporary keys signed with SigV4 in the browser, a broker) and the
 CORS each needs are in [docs/stores-and-auth.md](docs/stores-and-auth.md). Credentials stay on the page's thread: the
@@ -64,7 +66,7 @@ the construct and why), never answered differently.
 | `vendor/paris-kernels` | the WebAssembly kernels, a tagged release checked by its sha256 (`npm run check:kernels`) |
 | `vendor/metchurial` | metchurial's PostgreSQL front end, distributed files only, unmodified |
 | `data` | a small sample corpus the tests read |
-| `examples/react-vite` | a React app over the hooks: stores, listing, tables, SQL with diagnostics, results |
+| `examples/` | React apps over the hooks: `react-vite` (every store), `local-files`, `minio` |
 | `tests` | `unit` mirrors `src`; `conformance` holds answers recorded from PostgreSQL 18.6; `architecture` the layer rules |
 
 The dependency rule is in [docs/architecture.md](docs/architecture.md) and `tests/architecture/layers.test.js`.

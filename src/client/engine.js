@@ -71,13 +71,19 @@ export function createEngine(o = {}) {
   function open(e) {
     const holder = named.get(e.as);
     if (holder && holder !== e.key) {
-      e.set({ status: "error", table: null, error: new Error(`a table named ${e.as} is already open from another store or path; give this one another name (as)`) });
-      return;
+      const h = entries.get(holder);
+      /* a name held by a table nothing holds any more (released in this same render, its close a microtask away)
+         passes to the new one: an app that makes its store again (a new files() for more files) keeps its names */
+      if (h && h.refs === 0) close(h);
+      else {
+        e.set({ status: "error", table: null, error: new Error(`a table named ${e.as} is already open from another store or path; give this one another name (as)`) });
+        return;
+      }
     }
     named.set(e.as, e.key);
     e.set({ status: "loading", table: null, error: null });
     const desc = transport.register(e.store);
-    const opening = transport.call("open", { as: e.as, store: desc, path: e.path }).then(
+    const opening = transport.call("open", { as: e.as, store: desc, path: e.path, owner: e.key }).then(
       (table) => {
         if (e.opening !== opening) return;
         e.opening = null;
@@ -106,7 +112,9 @@ export function createEngine(o = {}) {
 
   function close(e) {
     if (named.get(e.as) === e.key) named.delete(e.as);
-    transport.call("close", { as: e.as }).catch(() => {});
+    /* a table still opening is dropped as it arrives; the engine closes a name only for the entry that opened it */
+    e.opening = null;
+    transport.call("close", { as: e.as, owner: e.key }).catch(() => {});
     e.set(IDLE);
   }
 

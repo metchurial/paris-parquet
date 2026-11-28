@@ -64,7 +64,7 @@ export function createCore(o) {
    * Opens a table: one object, or every readable object under a prefix (a path ending in /), by its footers alone.
    * @param {{ as: string, store: any, path: string }} a
    */
-  async function open({ as, store, path }) {
+  async function open({ as, store, path, owner = null }) {
     const folder = path === "" || path.endsWith("/");
     const objects = folder ? await keysUnder(store, path) : [{ key: path, size: undefined }];
     if (!objects.length) throw new StoreError("missing", `nothing readable under ${store.name}/${path}`);
@@ -90,12 +90,14 @@ export function createCore(o) {
       rowGroups: dataset.numGroups ?? null,
       columns: cols.map((c) => ({ name: c.name, type: c.spec?.label ?? String(c.spec?.kind ?? "") })),
     };
-    tables.set(as, { dataset, sources, info });
+    tables.set(as, { dataset, sources, info, owner });
     return info;
   }
 
-  function close({ as }) {
-    tables.delete(as);
+  /* only the table the asking entry opened: a name another entry has opened since is not closed by the old one */
+  function close({ as, owner = null }) {
+    const t = tables.get(as);
+    if (t && (owner === null || t.owner === owner)) tables.delete(as);
     return true;
   }
 

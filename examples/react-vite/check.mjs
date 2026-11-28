@@ -5,8 +5,20 @@ import { spawn } from "node:child_process";
 import { chromium, webkit } from "playwright";
 
 /* vite itself, not npx, so that stopping it stops the server */
-const preview = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "preview"], { stdio: ["ignore", "pipe", "inherit"] });
-await new Promise((resolve) => preview.stdout.on("data", (d) => /localhost:4173/.test(String(d)) && resolve()));
+const preview = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "preview"], { stdio: ["ignore", "ignore", "inherit"] });
+/* the server is up when it answers (its output is coloured on CI), and the whole check stops after three minutes */
+setTimeout(() => {
+  console.log("FAIL the check took more than three minutes");
+  preview.kill();
+  process.exit(1);
+}, 180_000).unref();
+for (let i = 0; ; i++) {
+  try {
+    if ((await fetch("http://localhost:4173/")).ok) break;
+  } catch {}
+  if (i > 100) throw new Error("vite preview did not start");
+  await new Promise((r) => setTimeout(r, 200));
+}
 let failed = 0, checked = 0, page = null;
 const logs = [];
 const check = (ok, what, why) => {
