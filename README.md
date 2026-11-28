@@ -6,7 +6,6 @@ browser and in Node. Parquet pages, codecs, predicates, aggregates, joins and ra
 PostgreSQL front end. A file over HTTP is read by range requests: its footer first, then only the row groups and
 pages a query's conditions can match.
 
-It is the engine [paris-parquet-ui](https://github.com/metchurial/paris-parquet-ui), the single-HTML page, shows.
 `paris-parquet/react` puts it in a React app as a few hooks, over tables in Azure Blob, S3 (and MinIO, R2), Google
 Cloud Storage, any HTTPS server that answers range requests, or files picked from disk.
 

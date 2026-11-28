@@ -25,8 +25,3 @@ one fails the test, and so does a listed one that no longer breaks a rule, so th
 
 Only `infrastructure/trace` calls `console`. The per-row, per-value and per-page files (the parquet reader and
 writer, the PostgreSQL wire, Avro, the executor) never write the trace; their callers write one line per job.
-
-## Where the engine came from
-
-It was the engine half of the single-HTML page, now `metchurial/paris-parquet-ui`, which depends on a tagged release
-of this repository. The history of every file here is kept from there.

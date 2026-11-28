@@ -2,8 +2,8 @@
 
 Every query that needs more than one pass first runs a pass over its keys alone, in their encoded form. That pass
 decides what the payload pass reads and how many slices it needs, so the payload pass reads only surviving rows, once
-each. This page gives the reasoning, the design, where it loses and what was measured. P6 (one SQL dialect), P7 (the
-WebAssembly kernels) and P8 (the database source) decide the parts it rests on. Every claim about prior work cites a
+each. This page gives the reasoning, the design, where it loses and what was measured. It rests on one SQL dialect
+(PostgreSQL's), the WebAssembly kernels and the database source. Every claim about prior work cites a
 paper that was read.
 
 ## 1. Contradiction
@@ -12,7 +12,7 @@ Bounding memory (A) costs time (B), because an operator whose state outgrows the
 out and read it back, or read the source again once per slice, and both move every byte again (C).
 
 The source is an immutable random-access file, so a `GROUP BY` that does not fit reads the file again in `P` hash
-slices and never writes (`docs/bounded-memory-plan.md`). That removes the write, not the cost: each of the `P` passes
+slices and never writes. That removes the write, not the cost: each of the `P` passes
 decompresses and decodes the key column in full, hashes every row's key, and throws away `(P-1)/P` of them. In the JS
 path, on the 10 M-row stress file, `GROUP BY id` (10 M groups) takes 24 s and `COUNT(DISTINCT ...)` 11 s.
 
@@ -138,7 +138,7 @@ transfer is the exception. It pays off even in memory, so it runs whenever a joi
 
 ### The database source
 
-For a query over database tables only, the database does the work (P8). For a mixed query:
+For a query over database tables only, the database does the work. For a mixed query:
 
 - Phase K's key sets become `= ANY($1)` or a key range pushed into the database query.
 - Each pass runs in one `REPEATABLE READ` snapshot, exported with `pg_export_snapshot()` for a second connection.
@@ -188,7 +188,7 @@ How the build differs from the design above:
   makes `GROUP BY id` fast.
 - Two cases go to the JS fold: an aggregate with no GROUP BY whose arena fills, and one under a budget too small for
   the arena to slice (about 32 MB) whose answer still fits. Under a 1 MB budget `COUNT(*), AVG(id), STDDEV_SAMP(id)`
-  and `COUNT(DISTINCT id)` over 200,000 rows answer that way (`tests/browser/files/memory.mjs`).
+  and `COUNT(DISTINCT id)` over 200,000 rows answer that way.
 
 ### Joins
 
