@@ -2,23 +2,19 @@
 // temp tables), listed on the left and put back on screen from there; and the key-first join below, which
 // tests/integration/check-joins.mjs and tests/browser/files/key-join.mjs reach as window.PARIS.joinKernel.
 
-import { adoptDataset, placeMsgs, updateButtons } from "../../../bootstrap/main.js";
 import { BitRank, FactorizedJoin, KeyRows, packBuckets, transferPays } from "../../../domain/join/index.js";
 import { sqlLineageOf } from "../../../domain/sql/index.js";
+import { num } from "../../../domain/text/index.js";
 import { rowsReader } from "../../../domain/values/index.js";
 import { AGG_BUCKETS, AGG_DOMAIN, AggDecline, AggFull, AggInstance, aggDomOfSpec, KernelSketch } from "../../../infrastructure/kernels/aggregate.js";
 import { BLOOM_BITS_PER_KEY, JOIN_NONE, KernelBloom, KernelJoinKeys } from "../../../infrastructure/kernels/join.js";
 import { KERNELS, kernelArena } from "../../../infrastructure/kernels/loader.js";
 import { bitsToIndex } from "../../../infrastructure/kernels/predicates.js";
-import { $, groupSelection, loadMore, readSelected } from "../../../infrastructure/sources/columns.js";
+import { groupSelection, loadMore, readSelected } from "../../../infrastructure/sources/columns.js";
 import { newTable } from "../../../infrastructure/sources/dataset.js";
-import { renderQuery, renderQueryColumns } from "../../../interface/builder/query-builder.js";
-import { baseView, esc, newDisplay, num, setView, state } from "../../../interface/grid/view.js";
-import { tableChanged } from "../../../interface/panels/explore.js";
-import { renderMeta } from "../../../interface/panels/metadata.js";
 import { databaseOf } from "../../ports/index.js";
 import { budgetBytes, bytesText, groupsAhead, groupsBytes, MB, Refusal } from "../budget/index.js";
-import { newQuery, textOf } from "../builder/index.js";
+import { textOf } from "../builder/index.js";
 import { chunkBounds, planScan } from "../scan/index.js";
 
 /**
@@ -39,7 +35,7 @@ export const joined = [];
  * goes on top and pushes the others down; the tables one run makes at once (a script's temp tables) go on top together,
  * in the order they were made. A re-run of the same statement keeps its place. Dragging a row moves it (moveJoined).
  */
-const joinedOrder = [];
+export const joinedOrder = [];
 let freshAt = 0, freshing = false;
 function placeOnTop(id) {
   if (joinedOrder.includes(id)) return;
@@ -71,22 +67,6 @@ export function moveJoined(id, target, after) {
   return true;
 }
 
-/** The file on screen before a derived relation was put there: closing that relation goes back to it. */
-let before = null;
-
-/**
- * Puts a derived relation back on screen, from the panel's list of them; the rows of a script result are the whole
- * answer, so nothing here is re-read.
- */
-export function openJoined(id) {
-  const j = joined.find((x) => x.id === id);
-  if (!j) return;
-  /* a part a script result is made of is materialised on the first click, by running the statement again for just that part */
-  if (j.ensure && !j.loaded) { j.ensure().then((ok) => { if (ok) openJoined(id); }); return; }
-  if (!before && state.table && state.dataset.parts.length) before = { dataset: state.dataset, table: state.table, name: partsName(state.dataset) };
-  adoptDerived(j.dataset, j.table, j.name);
-  if (derivedHooks.onOpen) derivedHooks.onOpen();
-}
 /** One of the parts a derived table is made of (a CTE, a derived table, a subquery): it stays in the SQL view when opened from it. */
 export function isPart(id) {
   return joined.some((x) => x.id === id && x.parent);
@@ -119,55 +99,6 @@ export function registerDerived(entry) {
     joined[at] = entry;
   } else joined.push(entry);
   if (!entry.parent) placeOnTop(entry.id);
-}
-
-/**
- * Closes a derived table: it leaves the list with the parts it is made of, and the memory they hold goes with them.
- * One on screen gives way to the file that was open before it, when there was one. Returns the entries that went.
- */
-export function closeDerived(id) {
-  const drop = new Set([id]);
-  for (let grew = true; grew;) {
-    grew = false;
-    for (const j of joined) if (j.parent && drop.has(j.parent) && !drop.has(j.id)) { drop.add(j.id); grew = true; }
-  }
-  const gone = joined.filter((j) => drop.has(j.id));
-  for (let i = joined.length - 1; i >= 0; i--) if (drop.has(joined[i].id)) joined.splice(i, 1);
-  for (let i = joinedOrder.length - 1; i >= 0; i--) if (drop.has(joinedOrder[i])) joinedOrder.splice(i, 1);
-  if (gone.some((j) => j.table === state.table) && before) {
-    const { dataset, table, name } = before;
-    before = null;
-    /* a real file again -- adoptDataset knows how to show it (row groups, its footer and all) */
-    adoptDataset(dataset, table, name, dataset.parts.length > 1);
-  }
-  return gone;
-}
-
-/** A file's name as the page shows it: its path, or how many files a folder read as one table holds. */
-function partsName(dataset) {
-  return dataset.parts.length > 1 ? dataset.parts.length + " files" : dataset.parts[0].path;
-}
-
-/** A derived relation as the table on screen: the grid, the builder and the SQL view take it like any file's. */
-function adoptDerived(dataset, table, description) {
-  state.dataset = dataset;
-  /* a derived relation has no parts and no footer: nothing for renderMeta() to read */
-  state.src = dataset.parts.length ? dataset.parts[0].src : null;
-  state.meta = dataset.reference || null;
-  state.table = table;
-  state.display = newDisplay(table.cols);
-  setView(baseView(table));
-  state.query = newQuery();
-  $("qstat").textContent = "";
-  renderQueryColumns();
-  renderQuery();
-  renderMeta();
-  /* the query builder opens with it, as with a file (unless the person shut it), and the messages sit in it */
-  updateButtons();
-  $("fileline").innerHTML = "<b>" + esc(description) + "</b> &middot; " +
-    num(table.rowsLoaded) + " rows x " + num(table.cols.length) + " cols";
-  placeMsgs(false);
-  tableChanged();                    /* the SQL view takes it too */
 }
 
 /* The key-first join (the key-first memo, phase K item 4 and phase P items 2 to 4). The smaller side's keys are
