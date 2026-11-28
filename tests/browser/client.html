@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>paris-parquet client in a browser</title>
+<script type="module">
+  // The engine in its own Worker, as a page gets it by default: a table by its footer over HTTP ranges, a query, a
+  // refusal, a cancelled query and diagnostics. The test reads window.result.
+  import { createEngine, https, QueryRefused } from "/src/client/index.js";
+  const out = {};
+  try {
+    window.stage = "engine";
+    const engine = createEngine();
+    out.inWorker = typeof Worker !== "undefined";
+    const store = https({ base: location.origin + "/data", keys: ["orders.parquet"] });
+    window.stage = "open";
+    const t = engine.table(store, "orders.parquet");
+    const release = t.acquire();
+    while (t.getSnapshot().status === "loading") await new Promise((r) => setTimeout(r, 10));
+    out.table = t.getSnapshot();
+    window.stage = "query";
+    const { data, report } = await engine.query("SELECT status, count(*) AS n FROM orders GROUP BY status ORDER BY n DESC");
+    out.rows = data.rows;
+    out.steps = report.steps.map((s) => s.op);
+    out.requests = report.sources.reduce((n, s) => n + s.requests, 0);
+    window.stage = "refusal";
+    try {
+      await engine.query("SELECT * FROM not_here");
+    } catch (e) {
+      out.refused = e instanceof QueryRefused ? e.why : "not refused: " + e.message;
+    }
+    window.stage = "cancel";
+    const c = new AbortController();
+    /* half a second of work (9 million rows), stopped 50 ms in: the worker stops at its next row group's tick */
+    const p = engine.query("SELECT sum(g % 7) FROM generate_series(1, 9000000) AS g", { signal: c.signal });
+    setTimeout(() => c.abort(), 50);
+    out.cancelled = await p.then(() => "finished first", (e) => e.name);
+    window.stage = "diagnostics";
+    out.diagnostics = (await engine.diagnostics("SELECT statu FROM orders")).map((d) => d.code);
+    release();
+  } catch (e) {
+    out.error = String(e?.stack || e);
+  }
+  window.result = out;
+</script>
