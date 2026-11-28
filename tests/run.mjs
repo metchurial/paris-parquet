@@ -20,7 +20,7 @@ function run(label, args) {
 
 const unitFiles = ["tests/unit/**/*.test.js", "tests/architecture/*.test.js", "tests/conformance/*.test.js"].flatMap((glob) => globSync(glob, { cwd: root }).sort());
 let ok = run("unit, architecture and conformance-runner tests", ["--test", ...unitFiles]);
-ok = run("conformance against PostgreSQL 18.6's recorded answers", ["tests/conformance/run.mjs", "--set", "all"]) && ok;
+ok = run("conformance against PostgreSQL 18.6's recorded answers", ["--max-old-space-size=8192", "tests/conformance/run.mjs", "--set", "all", "--strict"]) && ok;
 
 console.log(ok ? "\nAll tests passed." : "\nSome tests failed.");
 process.exit(ok ? 0 : 1);

@@ -1,7 +1,7 @@
 {
   "name": "paris-parquet",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "Apache-2.0",
   "type": "module",
   "description": "Parquet, CSV, Iceberg and PostgreSQL queried in PostgreSQL's SQL, in the browser and in Node, with the paris-kernels WebAssembly kernels: the engine paris-parquet-ui shows, and React hooks over it.",
@@ -18,7 +18,8 @@
     "./application/*": "./src/application/*",
     "./infrastructure/*": "./src/infrastructure/*",
     "./bootstrap/*": "./src/bootstrap/*",
-    "./node": "./src/node/index.mjs"
+    "./node": "./src/node/index.mjs",
+    "./tests/*": "./tests/*"
   },
   "files": [
     "src/",
@@ -34,7 +35,7 @@
     "lint": "biome check src/ tests/ tools/ && node tools/build/check-comments.mjs",
     "lint:fix": "biome check --write src/ tests/ tools/ && node tools/build/check-comments.mjs --fix",
     "test": "node tests/run.mjs",
-    "test:conformance": "node tests/conformance/run.mjs --set all"
+    "test:conformance": "node --max-old-space-size=8192 tests/conformance/run.mjs --set all --strict"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.13",

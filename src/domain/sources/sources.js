@@ -41,7 +41,7 @@ export const SOURCE_FILES_NAME = "this-page";
  * as the guided steps say them under each box.
  */
 export const SOURCE_DB_FIELDS = Object.freeze({
-  relay: { what: "The ws:// address the relay printed when it started (paris-parquet relay).", example: "ws://127.0.0.1:8787" },
+  relay: { what: "The ws:// address the relay printed when it started (paris-parquet-ui relay).", example: "ws://127.0.0.1:8787" },
   token: { what: "The token the relay printed beside its address: it lets this page through, nothing more." },
   label: { what: "A name shown on the left and in the network line, for you; the relay alone decides which server is reached.", example: "sales on db1" },
   database: { what: "The database's name on the server. Left empty, the user's name.", example: "sales" },
