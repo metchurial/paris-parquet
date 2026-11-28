@@ -55,7 +55,7 @@ export function dbProblemOf(error, where = {}) {
     return { kind: "closed", sqlstate, text: "The connection through the relay at " + relay + " closed while it was in use (the relay stopped, or the backend restarted or ended the sign-in). Connect again." };
   }
   if (/could not reach the relay|did not answer within/.test(message) || e.name === "SyntaxError") {
-    return { kind: "unreachable", sqlstate, text: "No relay answers at " + relay + ". Start one (npx paris-parquet relay --target host:port) and copy the address it prints, ws://host:port." };
+    return { kind: "unreachable", sqlstate, text: "No relay answers at " + relay + ". Start one (npx paris-parquet-ui relay --target host:port) and copy the address it prints, ws://host:port." };
   }
   if ((close === DB_RELAY_UPSTREAM && /TLS/i.test(message)) || /does not offer TLS|database TLS/.test(message)) {
     return { kind: "tls", sqlstate, text: "The relay was told to reach PostgreSQL over TLS, and that failed: " + message.replace(/^.*?closed: /, "") + "." };
