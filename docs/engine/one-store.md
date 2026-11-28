@@ -1,7 +1,7 @@
 # One store: small writes live where the commit already is
 
 A shared table keeps its recent rows in the same transactional store as its catalog pointer, so one transaction
-commits both and one read sees both. Files are only ever added. P11 decides this; this page gives the reasoning, the
+commits both and one read sees both. Files are only ever added. This page gives the reasoning, the
 mechanism in each shape, where it loses, and what was measured. It follows the method of
 `docs/engine/key-first-execution.md`: the contradiction, its bound, the assumption that creates it, one idea, and where
 that idea still loses. Claims about other systems cite what was read.
@@ -17,7 +17,7 @@ Committing one row to an Iceberg table through files alone writes:
 - a manifest;
 - a manifest list;
 - a metadata file;
-- then one compare-and-swap on the catalog row (P10).
+- then one compare-and-swap on the catalog row.
 
 That is four object-store writes and two catalog round trips for one row. A thousand such writes leave thousands of
 tiny files that compaction must later rewrite.
@@ -64,7 +64,7 @@ A files-only design sits against coordination: every write pays the full file-an
 |---|---|
 | A write is visible only once it is in a file | No. Every surveyed HTAP system drops it: readers see a row delta and the files under one snapshot (HANA, SQL Server, TiFlash, DuckLake) |
 | The catalog and the row store are different systems | No. The catalog is PostgreSQL |
-| A transaction is one engine's transaction | No. The catalog swap is a PostgreSQL transaction (P10) |
+| A transaction is one engine's transaction | No. The catalog swap is a PostgreSQL transaction |
 | The browser has no durable transactional store | No. IndexedDB transactions are atomic and survive a restart in Chromium and WebKit, from `file://` too (probed 2026-11-03) |
 | Placement is the engine's business | No. PostgreSQL delegates it: a tablespace is a directory, and the file system under it decides the rest |
 
@@ -108,7 +108,7 @@ reads only the pointer and version. The scan makes the inline rows' file once pe
 each metadata file it has read, by table and location, since a metadata file never changes once written.
 
 The catalog's row-level security asks once per statement: the policies test whether a row's namespace is among the
-role's (`paris_namespaces` in `deploy/catalog/rights.sql`), so PostgreSQL reads the grants once and probes a hash table
+role's (`paris_namespaces`), so PostgreSQL reads the grants once and probes a hash table
 per row.
 
 - Prior work: the delta-plus-main read of SAP HANA (Sikka et al. 2012), SQL Server's delta rowgroups and delete buffers
@@ -154,7 +154,7 @@ choice, not a speed claim.
 | One container (the image's default) | `index_acid.html` | IndexedDB | the same IndexedDB database | one origin |
 | Compose | `index_acid.html` | PostgreSQL 18, inline tables in tablespace `paris_inline` on their own volume | a directory volume the backend serves as a store with signed, create-only URLs, in S3's protocol | many, through the backend |
 
-The Enterprise Kubernetes shape commits the same way as Compose, with `paris_inline` on its own volume and the files
+A Kubernetes deployment commits the same way as Compose, with `paris_inline` on its own volume and the files
 on object storage.
 
 `index.html` has no store: it reads files and databases and writes nothing shared.
@@ -188,14 +188,13 @@ folder of Iceberg files.
   the tables' versions from the store every two seconds while it is shown.
 - The tablespace gives no speed by itself. Expect a separate volume, quota and backup class for small writes, and no
   measurable scan gain.
-- Isolation is per table. A flush and a concurrent delete of the same file conflict (P10, decision 3). The store
+- Isolation is per table. A flush and a concurrent delete of the same file conflict. The store
   offers no cross-table transactions.
 
 ## 7. Measurements
 
 Apple M4, 10 cores, 16 GiB; Chromium 153 and WebKit 26.6; 2026-11-04. The machine ran other jobs, so each number
-carries the one-minute load average it was taken under. The bench is `tests/bench/one-store/one-store.mjs`; its raw
-numbers are in `tests/bench/one-store/results/`.
+carries the one-minute load average it was taken under.
 
 - File: `index_acid.html` from `file://`. The Package and One container shapes run the same page with the same
   IndexedDB store.
@@ -219,10 +218,10 @@ numbers are in `tests/bench/one-store/results/`.
 | scan of 10,010,000 rows, 10,000 of them inline, against flushed (medians of 15, 9 and 21 scans) | File, Chromium | 130.1 / 130.7 ms = 1.00, load 10.8; 139.7 / 132.7 = 1.05, load 7.9 | ≤ 10% slower | > 25% slower | met |
 | | File, WebKit | 146 / 140 ms = 1.04, load 10.2; 147 / 128 = 1.15, load 7.9 (spread 134 to 200 against 112 to 160) | | | met in one run, within the noise in the other |
 | | Compose, Chromium | 507.9 / 472.5 ms = 1.07, load 11.9; 0.75 and 1.28 at loads 11.6 and 17.2 (single scans 240 to 1,570 ms) | | | met by the part the inline rows cost; the 10M-row ratio is noise |
-| two tabs, 1,000 inline writes each, one flushing every 50 (`tests/browser/lake-local`) | File, Chromium | 2,000 commits and 20 flushes in 5.1 s (`file://`) and 5.2 s (http): about 390 commits/s; 0 violations, exactly 2,001 rows | exact count, 0 violations | any lost or doubled row | met |
+| two tabs, 1,000 inline writes each, one flushing every 50 | File, Chromium | 2,000 commits and 20 flushes in 5.1 s (`file://`) and 5.2 s (http): about 390 commits/s; 0 violations, exactly 2,001 rows | exact count, 0 violations | any lost or doubled row | met |
 | | File, WebKit | the same in 13.3 s and 12.8 s: about 150 commits/s; 0 violations | | | met |
 
-The Enterprise ACID test ran 321 operations by 6 writers and 3 readers with inline writes, flushes and maintenance
+An ACID test ran 321 operations by 6 writers and 3 readers with inline writes, flushes and maintenance
 on Kubernetes (kind) with 0 violations, and its interoperability suite checks that PyIceberg reads every flushed
 snapshot equal.
 
