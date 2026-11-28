@@ -2,9 +2,8 @@
 // (via `loadMore`), catches columns up that were skipped earlier (via
 // `fillColumns`), and tracks how much of the dataset is left to read.
 
-import { sourceReaderOf } from "../../application/ports/index.js";
+import { progressStopAsked, sourceReaderOf } from "../../application/ports/index.js";
 import { batchRows, cellReader, codesSegment, int64AsDouble, physicalReader, rowsConcat, rowsOf, rowsReader, rowsSlice } from "../../domain/values/index.js";
-import { progressCancelled } from "../../interface/panels/progress.js";
 import { KERNELS, KernelDecline, pageKernelReady, pageKernelTakes, predicateDictionaryBits, predicateMatchRows } from "../kernels/index.js";
 import { assemble, batchPlan, becomesText, intersectRanges, rangeCount, readColumnChunk, readColumnChunkBatch, readColumnSelectedBatch, readPage, readRowsRanges, readRowsRangesBatch } from "../parquet/index.js";
 import { chunkFor, groupSource, pool, poolWorthIt, readGroupBytes, workerCan, workerColumn } from "../workers/index.js";
@@ -267,7 +266,7 @@ export async function loadMore(dataset, table, maxRows, onProgress, ahead = 0) {
     if (r.at.nextRow === 0) table.groupsLoaded++;
   };
   while (table.nextPart < dataset.parts.length && asked < maxRows) {
-    if (progressCancelled()) break;         /* the popup's Cancel: stop at a row group boundary */
+    if (progressStopAsked()) break;         /* the popup's Cancel: stop at a row group boundary */
     const part = dataset.parts[table.nextPart];
     const meta = part.meta;
     if (table.nextGroup >= meta.rowGroups.length) { table.nextPart++; table.nextGroup = 0; continue; }
