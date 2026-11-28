@@ -6,7 +6,6 @@
  */
 
 export { bodyChunks, bodyHead, concatBytes, fixedParts, mapLimited } from "./body.js";
-export { brokerSigner } from "./broker-signer.js";
 export { blobBackoff, blobError, blobFetch, blobSend, signedUrls } from "./http.js";
 export { indexedDbBlobStore } from "./indexeddb.js";
 export { deleteIfOrphan, prepend, readRange } from "./operations.js";

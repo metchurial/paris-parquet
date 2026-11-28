@@ -1,9 +1,6 @@
-// The relations the page derived and holds in memory (a script's result and the parts it is made of, the session's
-// temp tables), listed on the left and put back on screen from there; and the key-first join below, which
-// tests/integration/check-joins.mjs and tests/browser/files/key-join.mjs reach as window.PARIS.joinKernel.
+// The key-first join of two tables: keys first, rows only for the keys both sides have, within the memory budget.
 
 import { BitRank, FactorizedJoin, KeyRows, packBuckets, transferPays } from "../../../domain/join/index.js";
-import { sqlLineageOf } from "../../../domain/sql/index.js";
 import { num } from "../../../domain/text/index.js";
 import { rowsReader } from "../../../domain/values/index.js";
 import { AGG_BUCKETS, AGG_DOMAIN, AggDecline, AggFull, AggInstance, aggDomOfSpec, KernelSketch } from "../../../infrastructure/kernels/aggregate.js";
@@ -17,99 +14,6 @@ import { budgetBytes, bytesText, groupsAhead, groupsBytes, MB, Refusal } from ".
 import { textOf } from "../builder/index.js";
 import { chunkBounds, planScan } from "../scan/index.js";
 
-/**
- * Told when a derived relation is put back on screen (the panel on the left marks it). The panel is built later than
- * this module (see the manifest in tools/build/compose.mjs), so it registers itself here rather than being imported.
- */
-export const derivedHooks = { onOpen: null };
-
-/**
- * Every relation the page derived this load, in the order they were made, each a table like any other -- already
- * whole, in memory, no file behind it -- so the panel on the left can list them and hand one back to be opened.
- * `kind` says which: a script's result ("script") or a temp table ("temp"); a part of a script result has a `parent`.
- */
-export const joined = [];
-
-/**
- * The order of the tables at the top of the list on the left (not their parts): ids, top first. A table new to the list
- * goes on top and pushes the others down; the tables one run makes at once (a script's temp tables) go on top together,
- * in the order they were made. A re-run of the same statement keeps its place. Dragging a row moves it (moveJoined).
- */
-export const joinedOrder = [];
-let freshAt = 0, freshing = false;
-function placeOnTop(id) {
-  if (joinedOrder.includes(id)) return;
-  joinedOrder.splice(freshAt++, 0, id);
-  /* what one synchronous run registers is one batch: the next one starts on top again */
-  if (!freshing) { freshing = true; queueMicrotask(() => { freshAt = 0; freshing = false; }); }
-}
-/** The tables at the top of the list (no part), in the order the list shows them. */
-export function joinedInOrder() {
-  const top = joined.filter((j) => !j.parent);
-  const at = (j) => { const i = joinedOrder.indexOf(j.id); return i < 0 ? -1 : i; };
-  return top.sort((a, b) => at(a) - at(b));
-}
-/**
- * Moves a table of the list to just before (or, with `after`, just after) another; its parts go with it, since they are
- * drawn under it. Returns whether anything moved.
- * @param {string} id
- * @param {string} target
- * @param {boolean} after
- */
-export function moveJoined(id, target, after) {
-  if (id === target) return false;
-  for (const j of joinedInOrder()) if (!joinedOrder.includes(j.id)) joinedOrder.push(j.id);
-  const from = joinedOrder.indexOf(id);
-  if (from < 0 || !joinedOrder.includes(target)) return false;
-  joinedOrder.splice(from, 1);
-  const to = joinedOrder.indexOf(target) + (after ? 1 : 0);
-  joinedOrder.splice(to, 0, id);
-  return true;
-}
-
-/** One of the parts a derived table is made of (a CTE, a derived table, a subquery): it stays in the SQL view when opened from it. */
-export function isPart(id) {
-  return joined.some((x) => x.id === id && x.parent);
-}
-/**
- * A part's lineage among the parts of its derived table: `up` is every part it reads, directly or through another (its
- * children, and a CTE another part made first), `down` every part that reads it, up to the result. The tree hangs a CTE
- * under its first reader only; this follows every read. Null unless the table is a part.
- */
-export function partLineage(table) {
-  const center = joined.find((j) => j.table === table);
-  /* the result itself reads every part: marking them all would say nothing, so only a part has a lineage */
-  if (!center || !center.parent) return null;
-  let root = center;
-  while (root.parent) root = joined.find((j) => j.id === root.parent) || { id: root.parent };
-  const family = joined.filter((j) => j.id === root.id || j.id.startsWith(root.id + ">"));
-  const reads = new Map(family.map((j) => [j.id, new Set(j.reads || [])]));
-  for (const j of family) if (j.parent && reads.has(j.parent)) reads.get(j.parent).add(j.id);
-  return { center, family: new Set(family.map((j) => j.id)), ...sqlLineageOf(reads, center.id) };
-}
-/** Adds or replaces a derived relation in the list (a script result or a temp table); `id` is stable per source. */
-export function registerDerived(entry) {
-  const at = joined.findIndex((x) => x.id === entry.id);
-  /* a re-run of a script result drops the parts it was made of before the new ones come */
-  if (at >= 0 && entry.kind === "script") for (let i = joined.length - 1; i >= 0; i--) if (joined[i].parent && (joined[i].id.startsWith(entry.id + ">"))) joined.splice(i, 1);
-  if (at >= 0) {
-    const was = joined[at];
-    /* a name the person gave it outlives a re-run of the same statement */
-    if (was.renamed) { entry.renamed = was.renamed; entry.table.joinFrom = was.renamed; entry.label = was.renamed + " · " + entry.label.split(" · ").slice(1).join(" · "); entry.name = entry.name.replace(/^derived \d+/, was.renamed); }
-    joined[at] = entry;
-  } else joined.push(entry);
-  if (!entry.parent) placeOnTop(entry.id);
-}
-
-/* The key-first join (the key-first memo, phase K item 4 and phase P items 2 to 4). The smaller side's keys are
-   numbered in a key table in the kernels' arena, with a Bloom filter of them; the larger side (the root of the
-   transfer tree: the largest input) streams its key columns past the filter and looks the survivors up. What is kept
-   is row ids by key on both sides (domain/join KeyRows), never the pairs: the result's size is exact before any row of
-   it is read, and a page of it is the rows on that page, fetched by row ranges. When the key table would not fit, the
-   keys alone are read first (phase K: a sketch of their hash buckets) and packed into slices that each fit; each slice
-   reads both sides' key columns again rather than writing anything down. */
-
-/** The most passes a sliced join may take: each reads both sides' key columns again. */
 const KJ_MAX_SLICES = 64;
 /** The share of the budget the key table and the smaller side's row ids may take. */
 const KJ_TABLE_SHARE = 0.4;

@@ -18,7 +18,6 @@ import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, s
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { newSession, runScript } from "../../src/application/engine/scripts/script.js";
-import { expandExampleLines } from "../../src/application/examples/commands.js";
 import { readDataset } from "../../src/infrastructure/sources/dataset.js";
 import { compareResult, loadMetchurial, normalizeSql, orderDependentLimit, orderDependentRows, orderMode, parseGolden, pct, selectAliases, splitSqlRanges, statementFeatures, wilson } from "./lib.mjs";
 
@@ -41,7 +40,7 @@ const SETS = [
      `python3 tests/support/tpcds.py /tmp/fx/tpcds --sf 1` writes it (TPCDS_DIR to point elsewhere); without it the set
      is skipped and says so. */
   { name: "tpcds-pg", dialect: "postgres", inputs: path.join(here, "tpcds-pg"), results: path.join(here, "tpcds-pg", "results"), timeZone: "UTC", tables: TPCDS_DIR, budget: TPCDS_BUDGET, source: "TPC-DS sf=1, recorded from PostgreSQL 18.6 over the same data" },
-  { name: "examples-tpcds-pg", dialect: "postgres", inputs: path.join(here, "examples-tpcds-pg"), results: path.join(here, "examples-tpcds-pg", "results"), timeZone: "UTC", source: "the page's TPC-DS example in PostgreSQL text, recorded from PostgreSQL 18.6" },
+  { name: "examples-tpcds-pg", dialect: "postgres", inputs: path.join(here, "examples-tpcds-pg"), results: path.join(here, "examples-tpcds-pg", "results"), timeZone: "UTC", source: "a TPC-DS-schema data set and its 99 queries in PostgreSQL text, recorded from PostgreSQL 18.6" },
   { name: "regress-pg", dialect: "postgres", inputs: path.join(here, "regress-pg"), results: path.join(here, "regress-pg", "results"), timeZone: "UTC", source: "cases ported from PostgreSQL 18.6's regression suite, recorded from PostgreSQL 18.6" },
 ];
 const lib = loadMetchurial();
@@ -197,8 +196,7 @@ async function runSet(set) {
   for (const f of files) {
     const goldenPath = path.join(set.results, f + ".out");
     if (!existsSync(goldenPath)) { out.files.push({ file: f, skipped: "no golden at " + path.relative(root, goldenPath) }); continue; }
-    /* a page command on a line of its own (-- @paris::examples::tpc-ds::generate) is what the SQL box writes for it on Enter */
-    const text = expandExampleLines(withImports(readFileSync(path.join(set.inputs, f), "utf-8"), path.dirname(path.join(set.inputs, f))));
+    const text = withImports(readFileSync(path.join(set.inputs, f), "utf-8"), path.dirname(path.join(set.inputs, f)));
     const golden = parseGolden(readFileSync(goldenPath, "utf-8"));
     let statements = [];
     let fatal = null;

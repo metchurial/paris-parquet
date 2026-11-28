@@ -241,7 +241,7 @@ export function lakeEngine(options) {
       return { ...(await committed(entry, namespace, table, r)), note: describe(r) };
     },
     /**
-     * Runs a maintenance command on one table: `options` as application/examples/commands.js reads them (`olderThanAgeMs` is an
+     * Runs a maintenance command on one table: `options` as the maintenance command gives them (`olderThanAgeMs` is an
      * age, made a cut-off here). Returns what was done and `note`, one line that says it.
      *
      * @param {{ action: "expire" | "orphans" | "compact" | "flush", name: any[], options?: Record<string, any> }} o
