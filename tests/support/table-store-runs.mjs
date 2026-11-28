@@ -5,7 +5,7 @@
 // give exactly the rows of the serial order of those commits; a commit that did not apply must have lost to one that
 // did, and changed nothing. The in-memory store runs it in tests/unit, PostgreSQL's in tests/live/lake.
 import assert from "node:assert/strict";
-import { readTableRows } from "../../src/page/domain/lake/index.js";
+import { readTableRows } from "../../src/domain/lake/index.js";
 
 const enc = new TextEncoder(), dec = new TextDecoder();
 

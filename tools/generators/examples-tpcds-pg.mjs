@@ -3,7 +3,7 @@
  * The page's TPC-DS example in PostgreSQL: the queries `@paris::examples::tpc-ds::query-N` writes, and the
  * conformance set that holds the example's commands with PostgreSQL 18.6's answers.
  *
- *   node tools/generators/examples-tpcds-pg.mjs            # write src/page/application/examples/tpcds-queries.js (from tests/conformance/tpcds-pg) and
+ *   node tools/generators/examples-tpcds-pg.mjs            # write src/application/examples/tpcds-queries.js (from tests/conformance/tpcds-pg) and
  *                                               # tests/conformance/examples-tpcds-pg/all.sql (the commands)
  *   node tools/generators/examples-tpcds-pg.mjs --check    # exit 1 if either is not what tpcds-pg and the commands say
  *   node tools/generators/examples-tpcds-pg.mjs --record   # and record PostgreSQL's answers to the commands' SQL in results/all.sql.out
@@ -16,12 +16,12 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { expandExampleLines } from "../../src/page/application/examples/commands.js";
+import { expandExampleLines } from "../../src/application/examples/commands.js";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const set = path.join(root, "tests", "conformance", "examples-tpcds-pg");
 const OUT = path.join(set, "all.sql");
-const QUERIES = path.join(root, "src", "page", "application", "examples", "tpcds-queries.js");
+const QUERIES = path.join(root, "src", "application", "examples", "tpcds-queries.js");
 
 const query = (n) => readFileSync(path.join(root, "tests", "conformance", "tpcds-pg", "q" + String(n).padStart(2, "0") + ".sql"), "utf-8").replace(/^(--[^\n]*\n)+/, "").replace(/\s+$/, "");
 const queriesJs = [
@@ -36,7 +36,7 @@ const queriesJs = [
 ].join("\n");
 const text = [
   "-- The page's TPC-DS example in PostgreSQL: the tables @paris::examples::tpc-ds::generate makes (the page's seeded",
-  "-- generator, src/page/application/examples/tpcds.js), as temporary tables, then the 99 queries query-N writes. The runner expands the",
+  "-- generator, src/application/examples/tpcds.js), as temporary tables, then the 99 queries query-N writes. The runner expands the",
   "-- commands as the SQL box does; the answers are PostgreSQL 18.6's own, recorded by: node tools/generators/examples-tpcds-pg.mjs --record",
   "-- @paris::examples::tpc-ds::generate",
   ...Array.from({ length: 99 }, (_x, i) => "-- @paris::examples::tpc-ds::query-" + (i + 1)),
@@ -47,7 +47,7 @@ if (process.argv.includes("--check")) {
   const now = (f) => { try { return readFileSync(f, "utf-8"); } catch (_e) { return ""; } };
   const bad = [[QUERIES, queriesJs], [OUT, text]].filter(([f, want]) => now(f) !== want).map(([f]) => path.relative(root, f));
   if (bad.length) { console.error(bad.join(" and ") + " not in step: node tools/generators/examples-tpcds-pg.mjs"); process.exit(1); }
-  console.log("src/page/application/examples/tpcds-queries.js and tests/conformance/examples-tpcds-pg/all.sql are in step (99 queries)");
+  console.log("src/application/examples/tpcds-queries.js and tests/conformance/examples-tpcds-pg/all.sql are in step (99 queries)");
   process.exit(0);
 }
 writeFileSync(QUERIES, queriesJs);

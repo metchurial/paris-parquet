@@ -1,8 +1,8 @@
 // An in-memory lake for the unit tests: a catalog that is the in-memory table store (the pointer and the inline part,
 // committed by the commit rule of domain/lake), with a hook to let another writer in just before a commit that moves the
 // pointer; and file access that, like the BlobStore port, never replaces a file. What it holds can be listed, so a test can count orphans.
-import { memoryTableStore } from "../../src/page/infrastructure/lake-catalog/index.js";
-import { pwWrite } from "../../src/page/infrastructure/parquet/write.js";
+import { memoryTableStore } from "../../src/infrastructure/lake-catalog/index.js";
+import { pwWrite } from "../../src/infrastructure/parquet/write.js";
 import { ICE_TEST_CODECS, ICE_TEST_PARQUET } from "./iceberg-local.mjs";
 
 /** The parquet reader and writer the lake functions are handed, as the page hands them. */

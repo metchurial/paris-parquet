@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Fuzzes the order kernel (paris-kernels src/order) through its wrapper (src/page/infrastructure/kernels/order.js):
+ * Fuzzes the order kernel (paris-kernels src/order) through its wrapper (src/infrastructure/kernels/order.js):
  *   - damaged inputs: dictionary codes past the dictionary, selections naming rows past the call: the kernel refuses
  *     (the wrapper answers null, and JS ranks), and never traps;
  *   - text against JS: random byte strings (ASCII, other UTF-8, invalid sequences, byte order marks) as views and as
@@ -12,11 +12,11 @@
  *   node tests/fuzz/fuzz-order.mjs [cases]     (default 2000)
  */
 import { pathToFileURL } from "node:url";
-import { buildComparator } from "../../src/page/application/engine/builder/query.js";
-import { ColumnBatch, rowsReader } from "../../src/page/domain/values/index.js";
-import { openKernelOrder } from "../../src/page/infrastructure/kernels/index.js";
-import { typeSpec } from "../../src/page/infrastructure/parquet/types.js";
-import { rowsFromBatch } from "../../src/page/infrastructure/sources/columns.js";
+import { buildComparator } from "../../src/application/engine/builder/query.js";
+import { ColumnBatch, rowsReader } from "../../src/domain/values/index.js";
+import { openKernelOrder } from "../../src/infrastructure/kernels/index.js";
+import { typeSpec } from "../../src/infrastructure/parquet/types.js";
+import { rowsFromBatch } from "../../src/infrastructure/sources/columns.js";
 
 function prng(seed) {
   let s = seed >>> 0;

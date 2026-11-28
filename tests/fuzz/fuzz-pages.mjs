@@ -10,15 +10,15 @@
  *
  *   node tests/fuzz/fuzz-pages.mjs [cases]     (default 3000 of each)
  *
- * tests/unit/page/infrastructure/kernels/pages.test.js runs the same harness with fewer cases on every `npm test`.
+ * tests/unit/infrastructure/kernels/pages.test.js runs the same harness with fewer cases on every `npm test`.
  */
 
-import { rowReader } from "../../src/page/domain/values/index.js";
-import { KERNELS, kernelArena } from "../../src/page/infrastructure/kernels/index.js";
-import { assemble, batchPlan, readColumnChunk, readColumnChunkBatch } from "../../src/page/infrastructure/parquet/encoding.js";
-import { readFooter } from "../../src/page/infrastructure/parquet/thrift.js";
-import { typeSpec } from "../../src/page/infrastructure/parquet/types.js";
-import { pwEncode } from "../../src/page/infrastructure/parquet/write.js";
+import { rowReader } from "../../src/domain/values/index.js";
+import { KERNELS, kernelArena } from "../../src/infrastructure/kernels/index.js";
+import { assemble, batchPlan, readColumnChunk, readColumnChunkBatch } from "../../src/infrastructure/parquet/encoding.js";
+import { readFooter } from "../../src/infrastructure/parquet/thrift.js";
+import { typeSpec } from "../../src/infrastructure/parquet/types.js";
+import { pwEncode } from "../../src/infrastructure/parquet/write.js";
 
 /** A deterministic generator, so a failure names a case that can be run again. */
 export function prng(seed) {

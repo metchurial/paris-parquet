@@ -4,12 +4,12 @@
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { avroSnappyCodec, avroZstandardCodec } from "../../src/page/infrastructure/avro/index.js";
-import { snappyDecompress, zstdDecompress } from "../../src/page/infrastructure/parquet/codecs.js";
-import { assemble, readColumnChunk } from "../../src/page/infrastructure/parquet/encoding.js";
-import { readFooter } from "../../src/page/infrastructure/parquet/thrift.js";
-import { loadMore } from "../../src/page/infrastructure/sources/columns.js";
-import { newTable } from "../../src/page/infrastructure/sources/dataset.js";
+import { avroSnappyCodec, avroZstandardCodec } from "../../src/infrastructure/avro/index.js";
+import { snappyDecompress, zstdDecompress } from "../../src/infrastructure/parquet/codecs.js";
+import { assemble, readColumnChunk } from "../../src/infrastructure/parquet/encoding.js";
+import { readFooter } from "../../src/infrastructure/parquet/thrift.js";
+import { loadMore } from "../../src/infrastructure/sources/columns.js";
+import { newTable } from "../../src/infrastructure/sources/dataset.js";
 
 /** The parquet reader the Iceberg module is given (the page wires the same three functions). */
 export const ICE_TEST_PARQUET = { readFooter, readColumnChunk, assemble };

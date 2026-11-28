@@ -1,0 +1,6 @@
+# fixtures are generated where a test needs them; the sample corpus and the Iceberg fixtures are checked in
+*.parquet
+!data/**/*.parquet
+!tests/unit/infrastructure/iceberg/fixtures/**/*.parquet
+node_modules
+__pycache__/

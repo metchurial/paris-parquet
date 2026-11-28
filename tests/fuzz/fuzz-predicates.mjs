@@ -12,14 +12,14 @@
  *   node tests/fuzz/fuzz-predicates.mjs [cases]     (default 3000 of each)
  */
 import { pathToFileURL } from "node:url";
-import { likeRegex, simpleLower } from "../../src/page/application/engine/builder/query.js";
-import { compareText } from "../../src/page/application/engine/expressions/core.js";
-import { likeMatcher } from "../../src/page/application/engine/expressions/expr.js";
-import { isAsciiText, likeTokens, predCompile, predLeaf, textExact } from "../../src/page/domain/predicates/index.js";
-import { ColumnBatch, rowsReader } from "../../src/page/domain/values/index.js";
-import { bitsToIndex, kernelArena, predicateBits } from "../../src/page/infrastructure/kernels/index.js";
-import { typeSpec } from "../../src/page/infrastructure/parquet/types.js";
-import { rowsFromBatch } from "../../src/page/infrastructure/sources/columns.js";
+import { likeRegex, simpleLower } from "../../src/application/engine/builder/query.js";
+import { compareText } from "../../src/application/engine/expressions/core.js";
+import { likeMatcher } from "../../src/application/engine/expressions/expr.js";
+import { isAsciiText, likeTokens, predCompile, predLeaf, textExact } from "../../src/domain/predicates/index.js";
+import { ColumnBatch, rowsReader } from "../../src/domain/values/index.js";
+import { bitsToIndex, kernelArena, predicateBits } from "../../src/infrastructure/kernels/index.js";
+import { typeSpec } from "../../src/infrastructure/parquet/types.js";
+import { rowsFromBatch } from "../../src/infrastructure/sources/columns.js";
 
 function prng(seed) {
   let s = seed >>> 0;

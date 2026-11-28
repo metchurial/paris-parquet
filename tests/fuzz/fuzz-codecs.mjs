@@ -11,12 +11,12 @@
  *
  *   node tests/fuzz/fuzz-codecs.mjs [cases per codec]     (default 5000)
  *
- * tests/unit/page/infrastructure/kernels/codecs.test.js runs the same harness with fewer cases on every `npm test`.
+ * tests/unit/infrastructure/kernels/codecs.test.js runs the same harness with fewer cases on every `npm test`.
  */
 import zlib from "node:zlib";
-import { codecCompressKernel, KERNEL_STATUS, kernelArena } from "../../src/page/infrastructure/kernels/index.js";
-import { lz4BlockDecompress, lz4HadoopDecompress, snappyDecompress, zstdDecompress } from "../../src/page/infrastructure/parquet/codecs.js";
-import { encLz4Raw, encSnappy } from "../../src/page/infrastructure/parquet/codecs-encode.js";
+import { codecCompressKernel, KERNEL_STATUS, kernelArena } from "../../src/infrastructure/kernels/index.js";
+import { lz4BlockDecompress, lz4HadoopDecompress, snappyDecompress, zstdDecompress } from "../../src/infrastructure/parquet/codecs.js";
+import { encLz4Raw, encSnappy } from "../../src/infrastructure/parquet/codecs-encode.js";
 
 /** A deterministic generator, so a failure names a case that can be run again. */
 export function prng(seed) {

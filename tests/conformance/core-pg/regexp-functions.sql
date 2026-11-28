@@ -1,6 +1,6 @@
 -- PostgreSQL's functions that return a match of a regular expression: regexp_replace, regexp_match, regexp_count,
 -- regexp_instr, regexp_substr, regexp_like, regexp_split_to_array, regexp_split_to_table in FROM, and substring by a
--- pattern, run by src/page/application/engine/expressions/regex.js's matcher. A match's text depends on which match
+-- pattern, run by src/application/engine/expressions/regex.js's matcher. A match's text depends on which match
 -- PostgreSQL prefers: the leftmost, the longest or the shortest by the pattern's first quantifier, each part of a
 -- sequence by its own preference, a repeat's capture the last repeat. Each line is one such rule or one argument form,
 -- then the flags, the errors PostgreSQL raises, regexp_matches (a set of rows, #2), and what the engine refuses by

@@ -103,7 +103,7 @@ the rest of the read needs no transaction.
 The inline part changes only with a commit, and every commit takes the next version. A store keeps the last read of
 each table and gives it back, frozen, while the pointer and version are unchanged: IndexedDB reads the catalog row
 only, and PostgreSQL's one statement leaves the rows out. A store's own commit moves its kept read forward when the
-commit took the next version (`advance` in `src/page/infrastructure/lake-catalog/last-reads.js`), so the next `INSERT`
+commit took the next version (`advance` in `src/infrastructure/lake-catalog/last-reads.js`), so the next `INSERT`
 reads only the pointer and version. The scan makes the inline rows' file once per inline part. The engine also keeps
 each metadata file it has read, by table and location, since a metadata file never changes once written.
 
@@ -120,7 +120,7 @@ per row.
 ### Flushing
 
 A flush runs when a table's inline part passes 10,000 rows and deletes or 8 MiB of rows (`LAKE_INLINE_LIMIT` in
-`src/page/infrastructure/iceberg/lake.js`), on demand (`-- @paris::lake::flush`), and before compacting a file that has
+`src/infrastructure/iceberg/lake.js`), on demand (`-- @paris::lake::flush`), and before compacting a file that has
 inline deletes. A statement whose own change passes that limit writes files directly. A flush does this:
 1. Write the inline rows as new data files, and the inline deletes as delete files (deletion vectors on v3 tables),
    plus the manifests and the metadata file. All are uniquely named and written create-only, outside any transaction.

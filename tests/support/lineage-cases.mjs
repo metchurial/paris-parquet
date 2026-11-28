@@ -1,6 +1,6 @@
 /**
  * The cases that trip a SQL reader up, each with the tables it reads and writes as PostgreSQL folds their names: held
- * to the page's readers by tests/unit/page/domain/sql/lineage.test.js and to PostgreSQL's own plan by
+ * to the page's readers by tests/unit/domain/sql/lineage.test.js and to PostgreSQL's own plan by
  * tests/live/postgres/lineage-oracle.test.js, over the tables `LINEAGE_SCHEMA` makes.
  */
 

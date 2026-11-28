@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Writes `src/page/infrastructure/kernels/binary.js` from the vendored paris-kernels release
+ * Writes `src/infrastructure/kernels/binary.js` from the vendored paris-kernels release
  * (`vendor/paris-kernels/`): the WebAssembly module as base64, which `tools/build/compose.mjs` inlines like any other
  * module. No compiler is needed; the kernels' C++ and its build live in the paris-kernels repository (O1, decision 8).
  *
  * ```sh
- * node tools/build/kernels.mjs            # write src/page/infrastructure/kernels/binary.js
+ * node tools/build/kernels.mjs            # write src/infrastructure/kernels/binary.js
  * node tools/build/kernels.mjs --check    # fail if the committed binary.js is not the one the vendored wasm gives
  * ```
  *
@@ -23,7 +23,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..")
 const vendorDir = path.join(root, "vendor", "paris-kernels");
 const wasmFile = path.join(vendorDir, "paris-kernels.wasm");
 const versionFile = path.join(vendorDir, "VERSION");
-const outFile = path.join(root, "src", "page", "infrastructure", "kernels", "binary.js");
+const outFile = path.join(root, "src", "infrastructure", "kernels", "binary.js");
 
 /** The fields `VERSION` must name. */
 const VERSION_FIELDS = Object.freeze({ tag: "tag", commit: "commit", clang: "clang", sha256: "sha256" });

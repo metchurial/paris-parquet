@@ -18,13 +18,13 @@ import { closeSync, mkdirSync, openSync, readSync, statSync, writeFileSync } fro
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { filterProgram, matchIndexJs } from "../../../src/page/application/engine/builder/query.js";
-import { ColumnBatch, cellReader, rowsConcat } from "../../../src/page/domain/values/index.js";
-import { KERNEL_CLANG, KERNELS, kernelArena, kernelsBudget, predicateIndex } from "../../../src/page/infrastructure/kernels/index.js";
-import { batchPlan, readColumnChunkBatch } from "../../../src/page/infrastructure/parquet/encoding.js";
-import { readFooter } from "../../../src/page/infrastructure/parquet/thrift.js";
-import { typeSpec } from "../../../src/page/infrastructure/parquet/types.js";
-import { dictionaryChunk, rowsFromBatch } from "../../../src/page/infrastructure/sources/columns.js";
+import { filterProgram, matchIndexJs } from "../../../src/application/engine/builder/query.js";
+import { ColumnBatch, cellReader, rowsConcat } from "../../../src/domain/values/index.js";
+import { KERNEL_CLANG, KERNELS, kernelArena, kernelsBudget, predicateIndex } from "../../../src/infrastructure/kernels/index.js";
+import { batchPlan, readColumnChunkBatch } from "../../../src/infrastructure/parquet/encoding.js";
+import { readFooter } from "../../../src/infrastructure/parquet/thrift.js";
+import { typeSpec } from "../../../src/infrastructure/parquet/types.js";
+import { dictionaryChunk, rowsFromBatch } from "../../../src/infrastructure/sources/columns.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
