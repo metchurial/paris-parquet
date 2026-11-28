@@ -4,7 +4,7 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { chromium, webkit } from "playwright";
-import { check, preview, root, run, start, up } from "./harness.mjs";
+import { check, preview, root, run, shows, start, up } from "./harness.mjs";
 
 const dir = path.join(root, "examples", "minio");
 let container = null;
@@ -25,8 +25,8 @@ await run(async () => {
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(url);
-    await page.getByText(/orders · 600 rows in 1 file/).waitFor({ timeout: 30_000 });
-    await page.getByText(/events · 256 rows in 4 file/).waitFor({ timeout: 30_000 });
+    await shows(page, /orders · 600 rows in 1 file/);
+    await shows(page, /events · 256 rows in 4 file/);
     check(true, `${name} ${browser.version()}: orders and the events/ folder opened from the bucket, every request signed by the server`);
     await page.getByRole("button", { name: "Run" }).click();
     await page.locator("tbody tr").first().waitFor({ timeout: 30_000 });
