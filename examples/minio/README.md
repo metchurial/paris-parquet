@@ -1,32 +1,29 @@
 # Query a MinIO bucket
 
-A React app that reads a MinIO bucket from the browser by HTTP range and runs PostgreSQL's SQL over it, in two ways
-that keep MinIO's own keys on the app's server:
-
-| mode | the page asks the app's server for | the page signs | the page holds |
-|---|---|---|---|
-| temporary keys | keys from MinIO's STS (`AssumeRole`), 15 minutes (`GET /api/credentials`) | each range read, with SigV4 (`sts()`) | keys that expire |
-| broker | one signed request at a time (`POST /api/sign`) | nothing (`broker()`) | nothing |
+Read Parquet files straight from a MinIO bucket and query them with SQL in the browser. The app's server signs each
+request, so the browser never holds a storage key.
 
 ```
-cd examples/minio
 npm install
-npm run minio          # MinIO in Docker at 127.0.0.1:9000 (compose.yaml), CORS open to this app
-npm run seed           # the repository's data/ into the bucket "lake"
-npm run server         # the app's server at 127.0.0.1:8795: /api/credentials, /api/sign, /api/config
-npm run dev            # http://localhost:5175
+npm run minio     # MinIO in Docker at 127.0.0.1:9000
+npm run seed      # the repository's data/ into the bucket "lake"
+npm run server    # the signing server
+npm run dev
 ```
 
-The page lists the bucket, opens `events/` (four Hive-partitioned files, one table), `orders` and `customers`, and runs
-SQL over them; switch the mode and the same tables open again through the other kind of signing.
+The whole integration:
 
-| file | what it shows |
-|---|---|
-| `src/App.jsx` | `s3({ endpoint, bucket, auth })` with `sts(...)` or `broker(...)`; `useStoreList`, `useParquet` for a folder and a file, `useQuery` |
-| `server.mjs` | the app's server: temporary keys from MinIO's STS, or a presigned URL per request (`presignV4`) |
-| `sts.mjs` | `AssumeRole` as MinIO wants it: a form POST signed with SigV4 in its header |
-| `seed.mjs` | the bucket and the sample files, by presigned PUTs |
-| `check.mjs` | everything above in Chromium and WebKit, with MinIO on a port of its own: `npm run build && npm run check` |
+```jsx
+// the bucket, each request signed by the app's server
+const lake = s3({ bucket: "lake", endpoint: "http://127.0.0.1:9000", auth: broker("/sign") });
 
-A real server checks who is asking, and what they may read, before it hands out keys or signs a request. On AWS the
-same page works with `s3({ bucket, region, auth })` and keys from AWS STS or Cognito; nothing else changes.
+// a file and a folder as tables
+const orders = useParquet(lake, "orders.parquet");
+const events = useParquet(lake, "events/", { as: "events" });
+
+// SQL over them
+const result = useQuery("SELECT event, count(*) FROM events GROUP BY event");
+```
+
+`server.mjs` is the signing side, a few lines with `presignV4`. On AWS the page is the same with `s3({ bucket, region,
+auth })`; for temporary keys instead of a broker, see `docs/stores-and-auth.md`.

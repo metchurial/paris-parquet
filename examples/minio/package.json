@@ -1,17 +1,14 @@
 {
   "name": "paris-parquet-example-minio",
   "private": true,
-  "version": "0.0.0",
   "type": "module",
-  "description": "paris-parquet's hooks over a MinIO bucket: temporary keys from MinIO's STS, or a broker that signs each request, so the browser never holds MinIO's own keys.",
   "scripts": {
     "minio": "docker compose up -d",
     "seed": "node seed.mjs",
     "server": "node server.mjs",
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
-    "check": "node check.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
     "paris-parquet": "file:../..",

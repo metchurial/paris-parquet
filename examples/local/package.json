@@ -1,14 +1,11 @@
 {
-  "name": "paris-parquet-example-local-files",
+  "name": "paris-parquet-example-local",
   "private": true,
-  "version": "0.0.0",
   "type": "module",
-  "description": "paris-parquet's hooks over files on this computer: pick or drop parquet and CSV files, or a whole folder, and query them with SQL. Nothing is uploaded.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
-    "check": "node check.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
     "paris-parquet": "file:../..",

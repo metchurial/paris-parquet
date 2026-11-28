@@ -50,7 +50,7 @@ function Picker() {
 }
 ```
 
-Nothing is uploaded: a file is read in place, by slice. [examples/local-files](../examples/local-files) is a whole app.
+Nothing is uploaded: a file is read in place, by slice. [examples/local](../examples/local) is a whole app.
 
 ### Amazon S3 with temporary keys (Cognito)
 
@@ -83,8 +83,7 @@ const lake = s3({ bucket: "lake", endpoint: "http://127.0.0.1:9000", auth: sts(g
 const r2 = s3({ bucket: "lake", region: "auto", endpoint: "https://<account>.r2.cloudflarestorage.com", auth: presigned(signOnServer) });
 ```
 
-MinIO's own STS (`AssumeRole`) hands out temporary keys from the server's: [examples/minio](../examples/minio) does it,
-and reads the same bucket through a broker too.
+[examples/minio](../examples/minio) reads a MinIO bucket with each request signed by the app's server (a broker).
 
 ### S3 with URLs the app's server presigns
 
@@ -231,8 +230,8 @@ A browser reads a store only if the store allows the page's origin. Each needs `
 
 ## Checks
 
-The examples run in CI: [examples/react-vite](../examples/react-vite) (every store in one app),
-[examples/local-files](../examples/local-files) and [examples/minio](../examples/minio) (STS keys and a broker).
+The examples run in CI: [examples/local](../examples/local) and [examples/minio](../examples/minio)
+(`tests/examples/`).
 
 `tests/client/stores.test.js` holds each store's addresses and each auth's signing to what the vendors document, and
 `tests/client/sigv4.test.js` the SigV4 signature to AWS's own worked example. `npm run test:live` runs every store and
