@@ -14,6 +14,5 @@ export { PGS_PAGE_BYTES, PGS_PAGE_ROWS, pgsBlockPages, pgsBlocksPerPage, pgsKeys
 export { PGS_ROW_COUNT, PGS_ROW_FACTS, PGS_ROW_FACTS_JOIN, pgsCountStatements, pgsCountsExactly, pgsRowEstimate, pgsRowFacts, pgsRowsShown } from "./postgres-row-count.js";
 export { pgsBlockCounts, pgsFold, pgsIdent, pgsKeyArray, pgsKeysetMarks, pgsLiteral, pgsPageSelect, pgsPushablePredicates, pgsSelect, pgsTableName } from "./postgres-sql.js";
 export { pgSourceSpec, pgsColumnValues, pgsNumericModifier, pgsWireWidth } from "./postgres-types.js";
-export { PGS_DISTINCT_ROWS, PGS_PREFIX_MS, PGS_SAMPLE_ROWS, pgsArrayText, pgsColumnStats, pgsDistinctValues, pgsForeignKeys, pgsPrefixValues } from "./postgres-values.js";
 export { publicS3Signer, s3BucketBase, sasParts, sasSigner, storeListPage, storeReader, storeWhere } from "./store-source.js";
 export { openBlobSource, openUrlSource, urlContentRange } from "./url-source.js";

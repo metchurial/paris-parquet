@@ -10,7 +10,7 @@ The measuring stick of the page's SQL engine. Every statement here has an answer
 |---|---|---|
 | `core-pg/` | portable statements in PostgreSQL text, over inline `VALUES` tables (each file's header names what it is about) | PostgreSQL 18.6 |
 | `tpcds-pg/` | the 99 TPC-DS queries in PostgreSQL form (DuckDB's text as it is, `tools/generators/tpcds-queries.mjs`) and `joins.sql`, over sf=1 | PostgreSQL 18.6 over the same data (`tools/generators/tpcds-pg.mjs`) |
-| `examples-tpcds-pg/` | the page's TPC-DS example as its commands (`-- @paris::examples::tpc-ds::generate`, `query-1` to `query-99`), which the runner expands as the SQL box does: the generator's 24 tables as temporary tables, then the 99 queries (`tools/generators/examples-tpcds-pg.mjs`) | PostgreSQL 18.6 |
+| `examples-tpcds-pg/` | a TPC-DS-schema data set of 24 tables (`tpcds-data.sql`, 2,173 rows chosen so each query meets rows; not TPC's own generator) as temporary tables, then the 99 queries (`all.sql`) | PostgreSQL 18.6 |
 | `regress-pg/` | statements ported from PostgreSQL's own regression suite at `REL_18_6`, what was kept and dropped and why in its README (see `regress-pg/NOTICE`) | PostgreSQL 18.6 |
 | `lib.mjs` | golden parser, comparison rules, statement splitter, construct attribution, Wilson interval | |
 | `run.mjs` | the runner, the scoreboard writer, and `LISTED`: the known differences, each with its reason | |
@@ -48,7 +48,6 @@ is skipped and says so. `python3 tests/support/tpcds.py /tmp/fx/tpcds --sf 1` wr
    python3 tests/support/tpcds.py /tmp/fx/tpcds --sf 1 --csv && node tools/generators/tpcds-pg.mjs /tmp/fx/tpcds/sf1
    node tools/oracles/record-oracle.mjs --postgres tests/conformance/tpcds-pg/*.sql --database paris_tpcds --timeout 600 --set enable_nestloop=off
    node tools/generators/tpcds-pg.mjs --drop
-   node tools/generators/examples-tpcds-pg.mjs --record
    node tools/oracles/regress-pg.mjs
    ```
 3. Run `node tests/conformance/run.mjs --scoreboard` and commit the case, its golden and the scoreboard together. A

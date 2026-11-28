@@ -1,11 +1,10 @@
 // Object storage's trace: one debug line per request with the path and never the query string (where a signed
 // URL keeps its signature), the range asked for, the status and the bytes; a 4xx that is the store refusing is a warn
-// with the store's error code, while a missing object or a failed precondition (an answer to a question) is not; the
-// broker's signing is the backend's chatter, by table and operation, never the URL it returns.
+// with the store's error code, while a missing object or a failed precondition (an answer to a question) is not.
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 import { traceInstall, traceSet } from "../../../../src/application/ports/index.js";
-import { blobError, blobFetch, brokerSigner } from "../../../../src/infrastructure/blob-store/index.js";
+import { blobError, blobFetch } from "../../../../src/infrastructure/blob-store/index.js";
 import { SECRET_PATTERNS } from "../../../support/console.mjs";
 
 /** @type {{ name: string, level: string, text: string }[]} */
@@ -52,20 +51,9 @@ describe("object storage's trace", () => {
     assert.deepEqual(lines, [{ name: "lake", level: "warn", text: 'the object store answered 403 AccessDenied to read "sales/orders/a.parquet"' }]);
   });
 
-  it("says the broker's signing by table and operation, never the URL it returns", async () => {
-    const fetch = async () => new Response(JSON.stringify({ url: SIGNED, method: "GET", expiresAt: Date.now() + 60000 }), { status: 200 });
-    const sign = brokerSigner({ endpoint: "/broker/sign", store: "minio", namespace: "sales", table: "orders", fetch });
-    const signed = await sign({ op: "read", key: "data/a.parquet" });
-    assert.equal(signed.url, SIGNED);
-    assert.equal(lines.length, 1);
-    assert.equal(lines[0].name, "backend");
-    assert.match(lines[0].text, /^broker signs read in store minio, sales\.orders data\/a\.parquet: 200, \d+ ms$/);
-  });
-
   it("says nothing while off", async () => {
     traceSet("");
     await blobFetch(SIGNED, { method: "GET" }, { fetch: async () => new Response("x", { status: 200 }) });
-    await brokerSigner({ endpoint: "/b", store: "s", namespace: "n", fetch: async () => new Response(JSON.stringify({ url: SAS }), { status: 200 }) })({ op: "read", key: "k" });
     assert.deepEqual(lines, []);
   });
 });

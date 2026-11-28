@@ -9,10 +9,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { TPCDS_QUERIES } from "../../../../src/application/examples/tpcds-queries.js";
 import { sqlLineageOf, sqlName, sqlNameFolded, sqlNameKey, sqlNamesOf, sqlNamesOfText, sqlPlanOf, sqlPlanTree, sqlTablesOf, sqlTablesOfText } from "../../../../src/domain/sql/index.js";
 import { loadMetchurial } from "../../../conformance/lib.mjs";
 import { LINEAGE_CASES } from "../../../support/lineage-cases.mjs";
+import { TPCDS_QUERIES } from "../../../support/tpcds-queries.js";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 const SCORECARD = readFileSync(path.join(root, "data", "customer-scorecard.sql"), "utf8");

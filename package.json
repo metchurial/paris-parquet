@@ -1,7 +1,7 @@
 {
   "name": "paris-parquet",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.3.0",
   "license": "Apache-2.0",
   "type": "module",
   "description": "Parquet, CSV, Iceberg and PostgreSQL queried in PostgreSQL's SQL, in the browser and in Node, with the paris-kernels WebAssembly kernels; and React hooks over it, for tables in Azure Blob, S3, GCS, over HTTPS or picked from disk.",
