@@ -1,10 +1,10 @@
 {
   "name": "paris-parquet",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "type": "module",
-  "description": "Parquet, CSV, Iceberg and PostgreSQL queried in PostgreSQL's SQL, in the browser and in Node, with the paris-kernels WebAssembly kernels: the engine paris-parquet-ui shows, and React hooks over it.",
+  "description": "Parquet, CSV, Iceberg and PostgreSQL queried in PostgreSQL's SQL, in the browser and in Node, with the paris-kernels WebAssembly kernels; and React hooks over it, for tables in Azure Blob, S3, GCS, over HTTPS or picked from disk.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/metchurial/paris-parquet.git"
@@ -13,6 +13,9 @@
     "node": ">=22"
   },
   "exports": {
+    ".": "./src/client/index.js",
+    "./react": "./src/react/index.js",
+    "./worker": "./src/client/worker/engine.worker.js",
     "./package.json": "./package.json",
     "./domain/*": "./src/domain/*",
     "./application/*": "./src/application/*",
@@ -28,6 +31,14 @@
     "vendor/metchurial/THIRD_PARTY_NOTICES.txt",
     "vendor/paris-kernels/"
   ],
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
   "scripts": {
     "build:kernels": "node tools/build/kernels.mjs",
     "check:kernels": "node tools/build/kernels.mjs --check",
@@ -35,10 +46,18 @@
     "lint": "biome check src/ tests/ tools/ && node tools/build/check-comments.mjs",
     "lint:fix": "biome check --write src/ tests/ tools/ && node tools/build/check-comments.mjs --fix",
     "test": "node tests/run.mjs",
-    "test:conformance": "node --max-old-space-size=8192 tests/conformance/run.mjs --set all --strict"
+    "test:conformance": "node --max-old-space-size=8192 tests/conformance/run.mjs --set all --strict",
+    "test:browser": "node tests/browser/client.mjs",
+    "test:live": "node --test --test-timeout=300000 \"tests/live/*.test.js\""
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.13",
-    "acorn": "^8.18.0"
+    "@happy-dom/global-registrator": "^15.11.7",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.1.0",
+    "acorn": "^8.18.0",
+    "playwright": "^1.63.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   }
 }

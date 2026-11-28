@@ -7,7 +7,30 @@ PostgreSQL front end. A file over HTTP is read by range requests: its footer fir
 pages a query's conditions can match.
 
 It is the engine [paris-parquet-ui](https://github.com/metchurial/paris-parquet-ui), the single-HTML page, shows.
-React hooks over it are under way (`paris-parquet/react`).
+`paris-parquet/react` puts it in a React app as a few hooks, over tables in Azure Blob, S3 (and MinIO, R2), Google
+Cloud Storage, any HTTPS server that answers range requests, or files picked from disk.
+
+## In React
+
+```jsx
+import { createEngine, s3, sts } from "paris-parquet";
+import { ParisProvider, useParquet, useQuery } from "paris-parquet/react";
+
+const engine = createEngine();   // the engine in its own Worker
+
+function Orders({ store }) {
+  const orders = useParquet(store, "orders/", { as: "orders" });
+  const q = useQuery("SELECT status, count(*) AS n FROM orders GROUP BY status", { enabled: orders.status === "ready" });
+  return q.data ? <Table columns={q.data.columns} rows={q.data.rows} /> : <p>{q.status}</p>;
+}
+
+<ParisProvider engine={engine}><Orders store={s3({ bucket: "sales", region: "eu-west-1", auth: sts(getCredentials) })} /></ParisProvider>
+```
+
+The hooks, what a result holds and how long a table lives are in [docs/hooks.md](docs/hooks.md); each store, each way
+of signing it (presigned URLs and SAS, OAuth tokens, temporary keys signed with SigV4 in the browser, a broker) and the
+CORS each needs are in [docs/stores-and-auth.md](docs/stores-and-auth.md). Credentials stay on the page's thread: the
+engine's worker asks for one signed request at a time.
 
 ## In Node
 
@@ -35,6 +58,8 @@ the construct and why), never answered differently.
 | `src/infrastructure` | the adapters: Parquet, Avro, Iceberg, the PostgreSQL wire client, the sources, the kernels' glue |
 | `src/bootstrap` | the wiring of a lake (`lake.js`) and of a decoding worker (`worker.js`) |
 | `src/node` | the engine in Node: the SQL front end, the script runner, the lake's parquet and codecs |
+| `src/client` | the engine as an app reaches it: `createEngine`, the stores and their auth, the worker, the dialects |
+| `src/react` | the hooks over the client |
 | `vendor/paris-kernels` | the WebAssembly kernels, a tagged release checked by its sha256 (`npm run check:kernels`) |
 | `vendor/metchurial` | metchurial's PostgreSQL front end, distributed files only, unmodified |
 | `data` | a small sample corpus the tests read |
@@ -47,7 +72,9 @@ The dependency rule is in [docs/architecture.md](docs/architecture.md) and `test
 ```
 npm ci
 npm run lint
-npm test                # unit, architecture and conformance (core-pg, examples-tpcds-pg, regress-pg)
+npm test                # unit, client, hooks, architecture and conformance (core-pg, examples-tpcds-pg, regress-pg)
+npm run test:browser    # the client in Chromium and WebKit, the engine in its Worker
+npm run test:live       # every store and auth against MinIO, Azurite and fake-gcs-server (Docker)
 npm run check:kernels   # the inlined kernels are the vendored release
 ```
 

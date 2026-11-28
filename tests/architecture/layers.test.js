@@ -2,8 +2,9 @@
 //
 // src/ is the engine, in layers: domain (pure), application (ports, use cases, the SQL engine), infrastructure (the
 // adapters: parquet, Avro, Iceberg, PostgreSQL, the sources, the kernels' glue), bootstrap (the wiring of a lake and of
-// a decoding worker), and node (the engine in Node). The WebAssembly kernels are the vendored paris-kernels release
-// (vendor/paris-kernels), which infrastructure/kernels/binary.js carries.
+// a decoding worker), node (the engine in Node), client (the engine as an app reaches it: stores, auth, a worker, the
+// tables and queries a page holds) and react (hooks over the client). The WebAssembly kernels are the vendored
+// paris-kernels release (vendor/paris-kernels), which infrastructure/kernels/binary.js carries.
 import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -12,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const src = path.join(root, "src");
-const LAYERS = ["domain", "application", "infrastructure", "bootstrap", "node"];
+const LAYERS = ["domain", "application", "infrastructure", "bootstrap", "node", "client", "react"];
 const debt = JSON.parse(readFileSync(path.join(root, "tests", "architecture", "legacy-imports.json"), "utf8"));
 
 /** What each layer may import, by the imported file's layer and module. */
@@ -20,8 +21,12 @@ const ALLOWED = {
   domain: (to) => to.layer === "domain",
   application: (to) => to.layer === "domain" || to.layer === "application",
   infrastructure: (to) => to.layer === "domain" || to.layer === "infrastructure" || to.module === "application/ports",
-  bootstrap: (to) => to.layer !== "node",
+  bootstrap: (to) => to.layer !== "node" && to.layer !== "client" && to.layer !== "react",
   node: () => true,
+  /* the client composes the engine for an app: any engine layer (node only by a computed import, frontend.js) */
+  client: (to) => to.layer !== "node" && to.layer !== "react",
+  /* the hooks know the client alone */
+  react: (to) => to.layer === "client",
 };
 
 /** A file's layer and module (its folder): `infrastructure/kernels/loader.js` is module `infrastructure/kernels`. */
@@ -56,7 +61,7 @@ function violations() {
       const broken = [];
       if (!ALLOWED[from.layer](to)) broken.push("layer");
       /* bootstrap and node are the composition roots: they name the files they wire */
-      if (!target.endsWith("/index.js") && from.layer !== "bootstrap" && from.layer !== "node") broken.push("index");
+      if (!target.endsWith("/index.js") && !["bootstrap", "node", "client", "react"].includes(from.layer)) broken.push("index");
       if (broken.length) out.push({ edge: `${file} -> ${target}`, broken });
     }
   }

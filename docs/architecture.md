@@ -10,6 +10,9 @@ another module imports it through its `index.js` only.
 - `infrastructure` imports `domain`, `infrastructure` and `application/ports`.
 - `bootstrap` wires a lake and a decoding worker, and may import any layer but `node`.
 - `node` is the engine in Node and may import anything.
+- `client` is the engine as an app reaches it (stores, auth, the worker, the tables and queries a page holds): it may
+  import any engine layer, and `node` only by a computed import, so a browser bundle leaves Node's modules out.
+- `react` is the hooks: it imports `client` and React, nothing else.
 - `src/` imports nothing outside itself. The kernels are a vendored WebAssembly module and import nothing.
 - Nothing the engine imports starts a page: it runs in a worker, in Node, or under a page that asks it through
   parameters and ports (progress through `onProgress`, a stop through an `AbortSignal` or the progress port).
