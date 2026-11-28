@@ -29,6 +29,9 @@ after(async () => {
   await GlobalRegistrator.unregister();
 });
 
+/* the first query of a file loads the SQL front end, which can take more than waitFor's default second on CI */
+const SLOW = { timeout: 15_000 };
+
 /** A tree with one engine, StrictMode or not. */
 function tree(engine, strict) {
   return ({ children }) => {
@@ -71,14 +74,14 @@ describe("useParquet", () => {
       seen.push(s.status);
       return s;
     }, { wrapper: tree(createEngine({ worker: false }), true), initialProps: { sql: "SELECT count(*) AS n FROM orders" } });
-    await waitFor(() => assert.equal(result.current.status, "success"));
+    await waitFor(() => assert.equal(result.current.status, "success"), SLOW);
     assert.equal(result.current.data.rows[0].n, 600);
     assert.equal(result.current.table.name, "orders");
     assert.deepEqual([...new Set(seen)], ["idle", "loading", "success"], "loading while the table opens and while the query runs");
     rerender({ sql: "SELECT count(*) AS n FROM orders WHERE status = 'pending'" });
-    await waitFor(() => assert.equal(result.current.data.rows[0].n, 107));
+    await waitFor(() => assert.equal(result.current.data.rows[0].n, 107), SLOW);
     rerender({ sql: "SELECT * FROM no_such_table" });
-    await waitFor(() => assert.equal(result.current.status, "refused"));
+    await waitFor(() => assert.equal(result.current.status, "refused"), SLOW);
     assert.equal(result.current.error, null, "refused, not failed");
   });
 
@@ -88,10 +91,10 @@ describe("useParquet", () => {
       t: useParquet(store, "customers.parquet"),
       q: useParquet(store, "products.parquet", "SELECT count(*) AS n FROM products"),
     }));
-    await waitFor(() => assert.equal(result.current.q.status, "success"));
+    await waitFor(() => assert.equal(result.current.q.status, "success"), SLOW);
     assert.equal(result.current.q.data.rows[0].n, 12);
     const both = renderHook(() => useQuery("SELECT (SELECT count(*) FROM customers) + (SELECT count(*) FROM products) AS n"));
-    await waitFor(() => assert.equal(both.result.current.status, "success"));
+    await waitFor(() => assert.equal(both.result.current.status, "success"), SLOW);
     assert.equal(both.result.current.data.rows[0].n, 52, "a hook elsewhere in the page sees both tables");
   });
 

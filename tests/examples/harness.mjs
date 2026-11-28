@@ -35,6 +35,24 @@ export async function preview(example, port, env = {}) {
   return url;
 }
 
+/**
+ * Waits for `text` on the page; when it does not come, the error says what the page showed and logged instead, so a
+ * failure on CI can be read without running it again.
+ */
+export async function shows(page, text, timeout = 60_000) {
+  const logs = [];
+  const log = (m) => logs.push(`${m.type()}: ${m.text()}`);
+  page.on("console", log);
+  try {
+    await page.getByText(text).first().waitFor({ timeout });
+  } catch (e) {
+    const body = await page.locator("body").innerText().catch(() => "(no body)");
+    throw new Error(`${text} not shown within ${timeout / 1000} s. The page showed: ${body.replace(/\s+/g, " ").slice(0, 400)}. Console: ${logs.slice(-8).join(" | ") || "nothing"}`, { cause: e });
+  } finally {
+    page.off("console", log);
+  }
+}
+
 /** Runs the checks, stops everything, and exits with their result. */
 export async function run(body, cleanup = () => {}) {
   setTimeout(() => (console.log("FAIL the check took more than four minutes"), finish()), 240_000).unref();

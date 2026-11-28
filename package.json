@@ -43,6 +43,7 @@
     "build:kernels": "node tools/build/kernels.mjs",
     "check:kernels": "node tools/build/kernels.mjs --check",
     "bench:kernels": "node tests/bench/kernels/rle-hybrid.mjs && node tests/bench/kernels/codecs.mjs && node tests/bench/kernels/pages.mjs && node tests/bench/kernels/predicates.mjs",
+    "bench:stress": "node tests/bench/stress/generate.mjs && node tests/bench/stress/stress.mjs && node tests/bench/stress/report.mjs",
     "lint": "biome check src/ tests/ tools/ && node tools/build/check-comments.mjs",
     "lint:fix": "biome check --write src/ tests/ tools/ && node tools/build/check-comments.mjs --fix",
     "test": "node tests/run.mjs",

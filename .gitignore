@@ -5,3 +5,4 @@
 node_modules
 __pycache__/
 examples/*/dist/
+tests/bench/stress/.data/
