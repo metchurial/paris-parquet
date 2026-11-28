@@ -1,0 +1,23 @@
+{
+  "name": "paris-parquet-example-react-vite",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "paris-parquet's hooks in a React app: tables in a bucket, a container or on disk, PostgreSQL's SQL over them.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "broker": "node broker.mjs",
+    "check": "node check.mjs"
+  },
+  "dependencies": {
+    "paris-parquet": "file:../..",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.3.4",
+    "vite": "6.0.11"
+  }
+}

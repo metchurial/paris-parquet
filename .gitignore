@@ -4,3 +4,4 @@
 !tests/unit/infrastructure/iceberg/fixtures/**/*.parquet
 node_modules
 __pycache__/
+examples/*/dist/

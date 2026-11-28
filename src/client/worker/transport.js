@@ -1,16 +1,14 @@
-// How the page's side reaches the engine: in a worker (the browser's default), or on the same thread (Node, a test,
-// a page that asks for it). Both answer the same calls and both sign each store request on this thread, with the
-// store's own signer, so the app's credentials stay here.
+// How the page's side reaches the engine in a worker (the browser's default); local.js is the same calls on this
+// thread (Node, a test, a page that asks for it). Both sign each store request on this thread, with the store's own
+// signer, so the app's credentials stay here.
 
-import { createCore } from "../core.js";
 import { errorIn, errorOut } from "../errors.js";
-import { loadFrontend } from "../frontend.js";
 
 /** A store as the engine needs it: what it is and what it holds, never its signer. @param {any} store */
-const storeOut = (store) => ({ id: store.id, kind: store.kind, name: store.name, keys: store.keys, blobs: store.blobs });
+export const storeOut = (store) => ({ id: store.id, kind: store.kind, name: store.name, keys: store.keys, blobs: store.blobs });
 
 /** Signs one request with the store's signer, or says why it cannot. */
-async function signWith(stores, storeId, request) {
+export async function signWith(stores, storeId, request) {
   const store = stores.get(storeId);
   if (!store?.sign) throw Object.assign(new Error(`store ${storeId} cannot sign`), { name: "StoreError", code: "refused" });
   return store.sign(request);
@@ -51,23 +49,5 @@ export function workerTransport(o = {}) {
     }),
     register: (store) => (stores.set(store.id, store), storeOut(store)),
     terminate: () => worker.terminate(),
-  };
-}
-
-/** @param {{ budget?: number, lib?: any }} o `lib`, the front end already loaded; else it loads on first use */
-export function localTransport(o = {}) {
-  const stores = new Map();
-  const core = createCore({ lib: o.lib ?? loadFrontend, sign: (storeId, request) => signWith(stores, storeId, request), budget: o.budget });
-  return {
-    /* errors leave the core as they would leave a worker, so a caller sees the same kinds either way */
-    call: async (method, args) => {
-      try {
-        return await core[method](args);
-      } catch (e) {
-        throw errorIn(errorOut(e));
-      }
-    },
-    register: (store) => (stores.set(store.id, store), storeOut(store)),
-    terminate: () => {},
   };
 }

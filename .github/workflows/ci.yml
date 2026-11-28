@@ -38,6 +38,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:browser
+      # the example app, built with Vite and run in both browsers
+      - run: cd examples/react-vite && npm install --no-audit --no-fund && npm run build && npm run check
 
   # every store and auth against its emulator (MinIO, Azurite, fake-gcs-server), in Docker
   live:
